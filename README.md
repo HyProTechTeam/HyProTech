@@ -6,14 +6,14 @@
   HyProTech <br>
   <sub>Modern industrial progression for Hytale — energy, item networks, machines & UI</sub>
   <br><br>
-  <a href="https://github.com/YoofeCZ/HyProTech/releases">
-    <img src="https://img.shields.io/github/v/release/YoofeCZ/HyProTech?label=Release&style=flat" alt="Release">
+  <a href="https://github.com/HyProTechTeam/HyProTech/releases">
+    <img src="https://img.shields.io/github/v/release/HyProTechTeam/HyProTech?label=Release&style=flat" alt="Release">
   </a>
-  <a href="https://github.com/YoofeCZ/HyProTech/issues">
-    <img src="https://img.shields.io/github/issues/YoofeCZ/HyProTech?label=Issues&style=flat" alt="Issues">
+  <a href="https://github.com/HyProTechTeam/HyProTech/issues">
+    <img src="https://img.shields.io/github/issues/HyProTechTeam/HyProTech?label=Issues&style=flat" alt="Issues">
   </a>
-  <a href="https://github.com/YoofeCZ/HyProTech/stargazers">
-    <img src="https://img.shields.io/github/stars/YoofeCZ/HyProTech?label=Stars&style=flat" alt="Stars">
+  <a href="https://github.com/HyProTechTeam/HyProTech/stargazers">
+    <img src="https://img.shields.io/github/stars/HyProTechTeam/HyProTech?label=Stars&style=flat" alt="Stars">
   </a>
   <a href="https://discord.gg/Mjmj8gmAPT">
     <img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord">
@@ -28,7 +28,7 @@
 
 <p>
   <b>HyProTech</b> is a Hytale mod/plugin focused on scalable automation:
-  <b>energy networks</b>, <b>item transport</b>, <b>machines</b> (Quarry / Electric Furnace),
+  <b>energy networks</b>, <b>item transport</b>, <b>machines</b> (Quarry, Electric Furnace and more),
   <b>tiered upgrades</b>, and <b>custom UI</b>.
 </p>
 
@@ -91,10 +91,13 @@ This section reflects the actual state of the project based on:
 ### 🎨 Content / Assets (resources)
 
 - **Server item JSON**
-  - Battery **T0–T5**
+  - Battery Rack: Small **T0–T5**
   - Electric Furnace **T0–T5**
+  - Alloy Smelter **T0–T5**
+  - Ore Crusher **T0–T5**
   - Solar Panel **T0–T5**
-  - Quarry **T0–T5** + `Quarry_Border`
+  - Wind Turbine **T0–T5**
+  - Quarry **T0–T5** + `Quarry_Torch`
   - Energy Cable **T0–T5**
   - Item Cable **T0–T5**
   - Electrical Workbench
@@ -102,7 +105,7 @@ This section reflects the actual state of the project based on:
   **Path:** `src/main/resources/Server/Item/Items`
 
 - **Models / Textures**
-  - HyProTech blocks: Alloy Smelter, BasicBattery, border, cable tiers,
+  - HyProTech blocks: Alloy Smelter, Ore Crusher, BasicBattery, border, cable tiers,
     ElectricalWorkbench, ElectricFurnace, OreCrusher, Quarry, SolarPanel  
   **Paths:**  
   `src/main/resources/Common/Blocks/HyProTech`  
@@ -128,9 +131,11 @@ This section reflects the actual state of the project based on:
 - **HyProTech_Cable_Tool**
   - has server item JSON, **but missing Icon/Model/Texture** → asset mismatch
 
-- **Alloy Smelter + Ore Crusher**
-  - have models/textures, **but no matching item JSON and no code registration found**
-  - currently treated as **assets-only** (not usable in-game yet)
+- **Battery Rack: Large**
+  - has full asset, not implementation
+
+- **Press + Extractor**
+  - has server item JSON, but other is placeholders
 
 ---
 
@@ -149,13 +154,12 @@ This section reflects the actual state of the project based on:
 ## 🧩 Roadmap (near-term)
 
 - Fix Cable Tool asset mismatch (icon/model/texture)
-- Register Alloy Smelter + Ore Crusher as actual items/blocks (or remove assets)
 - Improve distribution logic / priority UI for item networks
 
 ---
 
 ## 🐞 Issues / Feedback
 
-- Report bugs: https://github.com/YoofeCZ/HyProTech/issues or   <a href="https://discord.gg/Mjmj8gmAPT">
+- Report bugs: https://github.com/HyProTechTeam/HyProTech/issues or   <a href="https://discord.gg/Mjmj8gmAPT">
     <img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord">
   </a>
