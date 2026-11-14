@@ -107,6 +107,9 @@ public final class BlockAccessor {
         if (blockType == null) {
             return false;
         }
+        if (blockType == BlockType.EMPTY || BlockType.EMPTY_KEY.equals(blockType.getId())) {
+            return setBlock(x, y, z, BlockType.EMPTY_ID, BlockType.EMPTY, 0, 0, 0);
+        }
         return setBlock(x, y, z, indexOf(blockType.getId()), blockType, 0, 0, 0);
     }
 
@@ -124,10 +127,16 @@ public final class BlockAccessor {
 
     public boolean setBlock(int x, int y, int z, int blockIndex, BlockType blockType,
             int rotationIndex, int filler, int settings) {
-        try {
-            return BlockOperations.setBlock(chunkStore, chunkRef, x, y, z, blockIndex, blockType,
+        try {            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+            if (sectionRef == null || !sectionRef.isValid()) {
+                return false;
+            }
+            return BlockOperations.setBlock(chunkStore, sectionRef, x, y, z, blockIndex, blockType,
                     rotationIndex, filler, settings);
         } catch (RuntimeException e) {
+            com.hypixel.hytale.logger.HytaleLogger.forEnclosingClass()
+                    .atWarning().withCause(e)
+                    .log("BlockOperations.setBlock failed at (%d,%d,%d) id=%d", x, y, z, blockIndex);
             return false;
         }
     }
@@ -135,7 +144,11 @@ public final class BlockAccessor {
     public void setBlockInteractionState(int x, int y, int z, BlockType blockType, String state,
             boolean force) {
         try {
-            BlockOperations.setBlockInteractionState(chunkStore, chunkRef, x, y, z, blockType, state,
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+            if (sectionRef == null || !sectionRef.isValid()) {
+                return;
+            }
+            BlockOperations.setBlockInteractionState(chunkStore, sectionRef, x, y, z, blockType, state,
                     force);
         } catch (RuntimeException ignored) {
             // best effort, matches the old interface's lenient behaviour
@@ -177,7 +190,7 @@ public final class BlockAccessor {
     }
 
     private static int indexOf(String blockId) {
-        if (blockId == null) {
+        if (blockId == null || blockId.isEmpty() || BlockType.EMPTY_KEY.equals(blockId)) {
             return BlockType.EMPTY_ID;
         }
         int index = BlockType.getAssetMap().getIndex(blockId);

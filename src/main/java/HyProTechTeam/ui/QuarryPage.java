@@ -165,7 +165,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         boolean newVisible = visible;
         Vector3i pos = resolveBlockPosition(world);
         QuarryAreaManager.TorchBounds torchBounds =
-                pos == null ? null : QuarryAreaManager.getTorchBounds(world, pos);
+                pos == null ? null : QuarryAreaManager.getTorchBounds(world, pos, machine.getTier() );
         boolean hasTorchBounds = torchBounds != null;
 
         String action = data.getAction();
@@ -461,7 +461,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         World world = getWorld(store);
         Vector3i pos = resolveBlockPosition(world);
         QuarryAreaManager.TorchBounds torchBounds =
-                world != null && pos != null ? QuarryAreaManager.getTorchBounds(world, pos) : null;
+                world != null && pos != null ? QuarryAreaManager.getTorchBounds(world, pos, machine.getTier() ) : null;
         String torchText = "";
         if (torchBounds != null) {
             width = torchBounds.getWidth();

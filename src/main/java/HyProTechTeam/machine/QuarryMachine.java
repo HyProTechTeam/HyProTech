@@ -102,7 +102,7 @@ public final class QuarryMachine extends MasterMachine {
 
         Vector3i originPos = new Vector3i(context.getX(), context.getY(), context.getZ());
         QuarryAreaManager.TorchBounds torchBounds =
-                QuarryAreaManager.getTorchBounds(world, originPos);
+                QuarryAreaManager.getTorchBounds(world, originPos, machine.getTier() );
         if (torchBounds != null) {
             machine.setAreaWidth(torchBounds.getWidth());
             machine.setAreaDepth(torchBounds.getDepth());
@@ -688,6 +688,7 @@ public final class QuarryMachine extends MasterMachine {
                 clearBlockComponents(world, x, y, z);
                 accessor.setBlock(x, y, z, BlockType.EMPTY);
             }
+            clearBlockComponents(world, x, y, z);
         });
     }
 

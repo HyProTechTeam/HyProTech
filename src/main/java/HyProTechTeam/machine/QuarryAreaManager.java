@@ -47,8 +47,13 @@ public final class QuarryAreaManager {
     private static final int BORDER_OFFSET_Z = -2;
     private static final int BORDER_ROTATION_INDEX = RotationTuple.NONE_INDEX;
     private static final String BORDER_PARTICLE_ID = "Server/Particles/Weapon/LaserRifle/Laser_Impact";
+    @Deprecated 
     private static final int TORCH_SCAN_RADIUS = 64;
+    private static final int TORCH_SCAN_HALF_HEIGHT = 8;
     private static final long TORCH_CACHE_MS = 1000L;
+    // TODO Option to people with powerfull servers
+    private static final boolean TORCH_HEIGHT_UNLIM = false;
+
     private static final Map<World, Map<String, BlockSnapshot>> STORED_BLOCKS = new WeakHashMap<>();
     private static final Map<World, Map<String, BorderRecord>> BORDER_RECORDS = new WeakHashMap<>();
     private static final Map<World, Map<String, BorderRecord>> BORDER_RECORDS_BY_XZ = new WeakHashMap<>();
@@ -80,7 +85,8 @@ public final class QuarryAreaManager {
             return;
         }
         world.execute(() -> {
-            TorchBounds torchBounds = getTorchBoundsInternal(world, origin);
+            // TMP PLaceholder for tier
+            TorchBounds torchBounds = getTorchBoundsInternal(world, origin, QuarryConfig.MIN_TIER);
             if (torchBounds != null) {
                 spawnBorderParticlesInternal(world, torchBounds);
             } else {
@@ -89,11 +95,11 @@ public final class QuarryAreaManager {
         });
     }
 
-    public static TorchBounds getTorchBounds(World world, Vector3i origin) {
+    public static TorchBounds getTorchBounds(World world, Vector3i origin, int tier) {
         if (world == null || origin == null) {
             return null;
         }
-        return getTorchBoundsInternal(world, origin);
+        return getTorchBoundsInternal(world, origin, tier);
     }
 
     private static void clearGhostArea(World world, Vector3i origin, int width, int depth) {
@@ -118,7 +124,7 @@ public final class QuarryAreaManager {
         clearBorderAreaSimple(world, origin, w, d, baseY, topY);
     }
 
-    private static TorchBounds getTorchBoundsInternal(World world, Vector3i origin) {
+    private static TorchBounds getTorchBoundsInternal(World world, Vector3i origin, int tier) {
         Map<String, TorchBoundsCache> cache = getTorchBoundsCache(world);
         String key = originKeyXZ(origin);
         TorchBoundsCache cached = cache.get(key);
@@ -126,16 +132,128 @@ public final class QuarryAreaManager {
         if (cached != null && now - cached.lastUpdatedMs < TORCH_CACHE_MS) {
             return cached.bounds;
         }
-        TorchBounds bounds = computeTorchBounds(world, origin);
+        TorchBounds bounds = computeTorchBounds(world, origin, tier);
         cache.put(key, new TorchBoundsCache(bounds, now));
         return bounds;
     }
 
-    private static TorchBounds computeTorchBounds(World world, Vector3i origin) {
+    private static TorchBounds computeTorchBounds(World world, Vector3i origin, int tier) {
         int originX = origin.getX();
         int originY = origin.getY();
         int originZ = origin.getZ();
-        return computeTorchBoundsAnyHeight(world, originX, originY, originZ);
+        TorchBounds tret = null;
+        if ( TORCH_HEIGHT_UNLIM == false ) {
+            tret = computeTorchBoundsLimited(world, origin, tier);
+        } else {
+            tret = computeTorchBoundsAnyHeight(world, originX, originY, originZ);
+        }
+        return tret;
+    }
+
+    private static TorchBounds computeTorchBoundsLimited(World world, Vector3i origin, int tier) {
+        int clampedTier = QuarryConfig.clampTier(tier);
+        int maxTierWidth = QuarryConfig.getMaxAreaForTier(clampedTier); // Для 1 тира = 5
+        int maxTierDepth = QuarryConfig.getMaxAreaForTier(clampedTier); // Для 1 тира = 5
+
+        // Зона поиска: +1 блок по краям вокруг максимальной зоны тира (для 5x5 -> 7x7),
+        // строго от ряда карьера (localZ = 0) вперёд (localZ <= 0), за спину не заходит
+        int halfW = maxTierWidth / 2;
+        int searchMinLocalX = -halfW - 1;
+        int searchMaxLocalX = (maxTierWidth - 1 - halfW) + 1;
+        int searchMaxLocalZ = 0;
+        int searchMinLocalZ = -(maxTierDepth + 1);
+
+        int originX = origin.getX();
+        int originY = origin.getY();
+        int originZ = origin.getZ();
+
+        int minScanY = Math.max(ChunkUtil.MIN_Y, originY - TORCH_SCAN_HALF_HEIGHT);
+        int maxScanY = originY + TORCH_SCAN_HALF_HEIGHT;
+
+        Rotation yaw = getBlockYaw(world, origin);
+        Map<String, Vector3i> torches = new HashMap<>();
+
+        // Сканируем только 17 * (maxTierWidth + 2) * (maxTierDepth + 2) блоков (833 блока для 1 тира!)
+        for (int localZ = searchMinLocalZ; localZ <= searchMaxLocalZ; localZ++) {
+            for (int localX = searchMinLocalX; localX <= searchMaxLocalX; localX++) {
+                Vector3i offset = rotateLocalOffset(localX, localZ, yaw);
+                int worldX = originX + offset.getX();
+                int worldZ = originZ + offset.getZ();
+
+                long chunkIndex = ChunkUtil.indexChunkFromBlock(worldX, worldZ);
+                BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+                if (accessor == null) {
+                    continue;
+                }
+
+                for (int y = minScanY; y <= maxScanY; y++) {
+                    int rawId = accessor.getBlockId(worldX, y, worldZ);
+                    if (rawId == BlockType.EMPTY_ID || rawId == 0) {
+                        continue;
+                    }
+                    BlockType blockType = accessor.getBlockType(worldX, y, worldZ);
+                    if (isBorderTorch(blockType)) {
+                        torches.put(blockKey(worldX, y, worldZ), new Vector3i(worldX, y, worldZ));
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (torches.size() < 2) {
+            return null;
+        }
+
+        TorchBounds best = null;
+        int bestCornerCount = -1;
+        long bestArea = Long.MAX_VALUE;
+        Vector3i[] torchArray = torches.values().toArray(new Vector3i[0]);
+
+        for (int i = 0; i < torchArray.length; i++) {
+            Vector3i a = torchArray[i];
+            for (int j = i + 1; j < torchArray.length; j++) {
+                Vector3i b = torchArray[j];
+                if (a.getX() == b.getX() || a.getZ() == b.getZ()) {
+                    continue;
+                }
+
+                int minX = Math.min(a.getX(), b.getX());
+                int maxX = Math.max(a.getX(), b.getX());
+                int minZ = Math.min(a.getZ(), b.getZ());
+                int maxZ = Math.max(a.getZ(), b.getZ());
+
+                int width = maxX - minX + 1;
+                int depth = maxZ - minZ + 1;
+
+                // Жёсткий лимит по текущему тиру: ближе можно, больше тира — нельзя
+                if (width > maxTierWidth || depth > maxTierDepth) {
+                    continue;
+                }
+
+                boolean hasMinMin = hasTorchAtXZ(torches, minX, minZ);
+                boolean hasMinMax = hasTorchAtXZ(torches, minX, maxZ);
+                boolean hasMaxMin = hasTorchAtXZ(torches, maxX, minZ);
+                boolean hasMaxMax = hasTorchAtXZ(torches, maxX, maxZ);
+
+                int cornerCount = (hasMinMin ? 1 : 0) + (hasMinMax ? 1 : 0)
+                        + (hasMaxMin ? 1 : 0) + (hasMaxMax ? 1 : 0);
+
+                boolean hasOppositeCorners = (hasMinMin && hasMaxMax) || (hasMinMax && hasMaxMin);
+                if (!hasOppositeCorners && cornerCount < 4) {
+                    continue;
+                }
+
+                long area = (long) width * depth;
+                // Выбираем прямоугольник с наибольшим числом подтверждённых углов (и наибольшей площадью при равенстве)
+                if (cornerCount > bestCornerCount || (cornerCount == bestCornerCount && area > bestArea)) {
+                    bestCornerCount = cornerCount;
+                    bestArea = area;
+                    best = new TorchBounds(minX, maxX, minZ, maxZ, originY);
+                }
+            }
+        }
+
+        return best;
     }
 
     private static TorchBounds computeTorchBoundsAnyHeight(
