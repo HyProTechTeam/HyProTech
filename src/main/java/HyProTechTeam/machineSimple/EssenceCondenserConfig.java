@@ -1,10 +1,10 @@
-package HyProTechTeam.furnace;
+package HyProTechTeam.machineSimple;
 
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.simple.IntegerCodec;
 
-public final class FurnaceConfig {
+public final class EssenceCondenserConfig {
     public static final int MIN_TIER = 1;
     public static final int MAX_TIER = 6;
 
@@ -30,7 +30,7 @@ public final class FurnaceConfig {
         }
     }
 
-    private FurnaceConfig() {
+    private EssenceCondenserConfig() {
     }
 
     public static void applyConfig(ConfigData data) {

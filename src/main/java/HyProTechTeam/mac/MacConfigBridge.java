@@ -4,10 +4,11 @@ import HyProTechTeam.energy.BatteryUpgradeConfig;
 import HyProTechTeam.energy.CableUpgradeConfig;
 import HyProTechTeam.energy.SolarUpgradeConfig;
 import HyProTechTeam.energy.WindUpgradeConfig;
-import HyProTechTeam.furnace.FurnaceConfig;
 import HyProTechTeam.machine.AlloySmelterConfig;
 import HyProTechTeam.machine.OreCrusherConfig;
 import HyProTechTeam.machine.QuarryConfig;
+import HyProTechTeam.machineSimple.FurnaceConfig;
+
 import com.hypixel.hytale.common.plugin.PluginIdentifier;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;

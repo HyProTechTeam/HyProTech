@@ -13,7 +13,6 @@ import HyProTechTeam.item.ItemNetworkSystem;
 import HyProTechTeam.item.ItemNodeComponent;
 import HyProTechTeam.item.ItemStorageConfigChunk;
 import HyProTechTeam.item.ItemStorageConfigComponent;
-import HyProTechTeam.furnace.FurnaceConfig;
 import HyProTechTeam.machine.MachineComponent;
 import HyProTechTeam.machine.MachineRegistry;
 import HyProTechTeam.machine.MachineSystem;
@@ -24,6 +23,8 @@ import HyProTechTeam.machine.AlloySmelterMachine;
 import HyProTechTeam.machine.QuarryMachine;
 import HyProTechTeam.machine.OreCrusherConfig;
 import HyProTechTeam.machine.QuarryConfig;
+import HyProTechTeam.machineSimple.FurnaceConfig;
+import HyProTechTeam.machineSimple.EssenceCondenserConfig;
 import HyProTechTeam.mac.MacConfigBridge;
 import HyProTechTeam.sound.HyProTechSounds;
 import HyProTechTeam.interaction.CableSideToolInteraction;
@@ -82,6 +83,7 @@ public class HyProTech extends JavaPlugin {
     private static final String CONFIG_WIND = CONFIG_DIR + "/wind-upgrades";
     private static final String CONFIG_CABLE = CONFIG_DIR + "/cable-upgrades";
     private static final String CONFIG_FURNACE = CONFIG_DIR + "/furnace";
+    private static final String CONFIG_EssenceCondenser = CONFIG_DIR + "/essence-condenser";
     private static final String CONFIG_ORE_CRUSHER = CONFIG_DIR + "/ore-crusher";
     private static final String CONFIG_ALLOY_SMELTER = CONFIG_DIR + "/alloy-smelter";
     private static final String CONFIG_QUARRY = CONFIG_DIR + "/quarry";
@@ -92,6 +94,7 @@ public class HyProTech extends JavaPlugin {
     private final Config<WindUpgradeConfig.ConfigData> windConfig;
     private final Config<CableUpgradeConfig.ConfigData> cableConfig;
     private final Config<FurnaceConfig.ConfigData> furnaceConfig;
+    private final Config<EssenceCondenserConfig.ConfigData> essenceCondenserConfig;
     private final Config<OreCrusherConfig.ConfigData> oreCrusherConfig;
     private final Config<AlloySmelterConfig.ConfigData> alloySmelterConfig;
     private final Config<QuarryConfig.ConfigData> quarryConfig;
@@ -105,6 +108,7 @@ public class HyProTech extends JavaPlugin {
         windConfig = withConfig(CONFIG_WIND, WindUpgradeConfig.ConfigData.CODEC);
         cableConfig = withConfig(CONFIG_CABLE, CableUpgradeConfig.ConfigData.CODEC);
         furnaceConfig = withConfig(CONFIG_FURNACE, FurnaceConfig.ConfigData.CODEC);
+        essenceCondenserConfig = withConfig(CONFIG_EssenceCondenser, EssenceCondenserConfig.ConfigData.CODEC);
         oreCrusherConfig = withConfig(CONFIG_ORE_CRUSHER, OreCrusherConfig.ConfigData.CODEC);
         alloySmelterConfig = withConfig(CONFIG_ALLOY_SMELTER, AlloySmelterConfig.ConfigData.CODEC);
         quarryConfig = withConfig(CONFIG_QUARRY, QuarryConfig.ConfigData.CODEC);
@@ -404,6 +408,7 @@ public class HyProTech extends JavaPlugin {
         WindUpgradeConfig.applyConfig(loadConfig(CONFIG_WIND, windConfig, WindUpgradeConfig.ConfigData::new));
         CableUpgradeConfig.applyConfig(loadConfig(CONFIG_CABLE, cableConfig, CableUpgradeConfig.ConfigData::new));
         FurnaceConfig.applyConfig(loadConfig(CONFIG_FURNACE, furnaceConfig, FurnaceConfig.ConfigData::new));
+        EssenceCondenserConfig.applyConfig(loadConfig(CONFIG_EssenceCondenser, essenceCondenserConfig, EssenceCondenserConfig.ConfigData::new));
         OreCrusherConfig.applyConfig(loadConfig(CONFIG_ORE_CRUSHER, oreCrusherConfig, OreCrusherConfig.ConfigData::new));
         AlloySmelterConfig.applyConfig(loadConfig(
                 CONFIG_ALLOY_SMELTER,

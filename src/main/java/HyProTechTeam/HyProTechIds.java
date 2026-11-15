@@ -27,6 +27,7 @@ public final class HyProTechIds {
     public static final String BLOCK_ITEM_CABLE = "HyProTech_Item_Cable";
     public static final String BLOCK_BATTERY = "HyProTech_Battery_Rack_S";
     public static final String BLOCK_ELECTRIC_FURNACE = "HyProTech_Electric_Furnace";
+    public static final String BLOCK_ESSENCE_CONDENSER = "HyProTech_Essence_Condenser";
     public static final String BLOCK_ORE_CRUSHER = "HyProTech_Ore_Crusher";
     public static final String BLOCK_ALLOY_SMELTER = "HyProTech_Alloy_Smelter";
     public static final String BLOCK_ELECTRICAL_WORKBENCH = "HyProTech_Electrical_Workbench";

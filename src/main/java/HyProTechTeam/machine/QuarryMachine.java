@@ -37,7 +37,7 @@ import java.util.List;
 
 public final class QuarryMachine extends MasterMachine {
     public static final String ID = "HyProTech:quarry";
-    private static final int MINING_OFFSET_Z = -2;
+    private static final int MINING_OFFSET_Z = -1;
     private static final java.util.Map<World, java.util.Map<String, BackfillState>> BACKFILL_STATE =
             new java.util.HashMap<>();
 

@@ -4,7 +4,6 @@ import HyProTechTeam.BlockComponentCompat;
 import HyProTechTeam.BlockIdUtil;
 import HyProTechTeam.HyProTechIds;
 import HyProTechTeam.TieredIdUtil;
-import HyProTechTeam.furnace.FurnaceConfig;
 import HyProTechTeam.sound.HyProTechSounds;
 import com.doctorreborn.hytale.api.energy.v1.EnergyStorage;
 import com.doctorreborn.hytale.api.energy.v1.EnergyStorageLookup;
@@ -52,6 +51,11 @@ import java.util.List;
 import java.util.Map;
 import java.lang.reflect.Field;
 import HyProTechTeam.UpgradePersistence;
+import HyProTechTeam.machineSimple.FurnaceConfig;
+import HyProTechTeam.machineSimple.EssenceCondenserConfig;
+
+// DELETE THAT
+//import com.hypixel.hytale.logger.HytaleLogger;
 
 public class EnergyNetworkSystem extends EntityTickingSystem<ChunkStore> {
     private static final int BASIC_MACHINE_CAPACITY = 50000;
@@ -69,6 +73,8 @@ public class EnergyNetworkSystem extends EntityTickingSystem<ChunkStore> {
     private static final String[] SOLAR_STATE_NAMES = buildTierStateNames("Solar_T", SolarUpgradeConfig.MAX_TIER);
     private static final String[] WIND_STATE_NAMES = buildTierStateNames("Wind_T", WindUpgradeConfig.MAX_TIER);
     private static final String[] FURNACE_STATE_NAMES = buildTierStateNames("Furnace_T", FurnaceConfig.MAX_TIER);
+    private static final String[] CONDENSER_STATE_NAMES = buildTierStateNames("Condenser_T", EssenceCondenserConfig.MAX_TIER);
+
     private static volatile Field benchFuelTimeField;
 
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
@@ -235,8 +241,15 @@ public class EnergyNetworkSystem extends EntityTickingSystem<ChunkStore> {
         } else if (EnergyNodeComponent.isMachineLike(node.getNodeType())) {
             changed |= syncMachineSides(node);
         } else if (node.getNodeType() == EnergyNodeComponent.NodeType.FURNACE) {
-            changed |= syncFurnaceSides(world, worldX, worldY, worldZ, node);
-            changed |= syncFurnaceBench(world, chunkStore, worldX, worldY, worldZ, node, deltaSeconds);
+                changed |= syncFurnaceSides(world, worldX, worldY, worldZ, node);
+            BlockType bt = BlockAccessor.blockTypeAt(world, worldX, worldY, worldZ);
+            boolean isCondenser = bt != null && bt.getId() != null 
+                    && TieredIdUtil.isTieredId(bt.getId(), HyProTechIds.BLOCK_ESSENCE_CONDENSER);
+            if (isCondenser) {
+                changed |= syncCondenserBench(world, chunkStore, worldX, worldY, worldZ, node, deltaSeconds);
+            } else {
+                changed |= syncFurnaceBench(world, chunkStore, worldX, worldY, worldZ, node, deltaSeconds);
+            }
         }
         if (changed) {
             blockComponents.markNeedsSaving(blockIndex);
@@ -450,7 +463,10 @@ public class EnergyNetworkSystem extends EntityTickingSystem<ChunkStore> {
         if (blockType == null || blockType.getId() == null) {
             return null;
         }
-        if (!TieredIdUtil.isTieredId(blockType.getId(), HyProTechIds.BLOCK_ELECTRIC_FURNACE)) {
+        String blockId = blockType.getId();
+        boolean isFurnace = TieredIdUtil.isTieredId(blockId, HyProTechIds.BLOCK_ELECTRIC_FURNACE);
+        boolean isCondenser = TieredIdUtil.isTieredId(blockId, HyProTechIds.BLOCK_ESSENCE_CONDENSER);
+        if (!isFurnace && !isCondenser) {
             return null;
         }
 
@@ -1421,6 +1437,152 @@ public class EnergyNetworkSystem extends EntityTickingSystem<ChunkStore> {
         }
 
         int scaledConsumption = FurnaceConfig.computeConsumption(baseConsumption, tier);
+        if (node.getConsumption() != scaledConsumption) {
+            node.setConsumption(scaledConsumption);
+            changed = true;
+        }
+
+        int consumption = (int) Math.round(scaledConsumption * deltaSeconds);
+        if (scaledConsumption > 0 && consumption < 1) {
+            consumption = 1;
+        }
+
+        boolean hasRecipe = benchState.getRecipe() != null;
+        boolean shouldBeActive = node.isEnabled() && hasRecipe && consumption > 0 && energy >= consumption;
+        long now = System.currentTimeMillis();
+        if (shouldBeActive && node != null) {
+            if (!node.isFurnaceWorking()) {
+                node.setFurnaceWorking(true);
+                node.setFurnaceWorkingStartMs(now);
+            }
+            long startMs = node.getFurnaceWorkingStartMs();
+            if (startMs > 0L && (now - startMs) < 1000L) {
+                // Delay actual processing while the close animation plays.
+                shouldBeActive = false;
+            }
+        } else if (!shouldBeActive && node != null && node.isFurnaceWorking() && !hasRecipe) {
+            node.setFurnaceWorking(false);
+            node.setFurnaceWorkingStartMs(0L);
+        }
+        boolean usesFuel = false;
+        ProcessingBench bench = benchState.getBench() instanceof ProcessingBench
+                ? (ProcessingBench) benchState.getBench()
+                : null;
+        if (bench != null && bench.getFuel() != null && bench.getFuel().length > 0) {
+            usesFuel = true;
+        }
+
+        if (benchState.isActive() != shouldBeActive) {
+            benchState.setActive(shouldBeActive, benchBlock, null);
+            changed = true;
+        }
+        if (shouldBeActive) {
+            node.setEnergy(energy - consumption);
+            energy -= consumption;
+            changed = true;
+        }
+        if (usesFuel) {
+            boolean fuelChanged = setBenchFuelTime(benchState, shouldBeActive ? ELECTRIC_FUEL_TIME : 0f);
+            if (fuelChanged) {
+                benchState.updateFuelValues(benchBlock.getWindows());
+                changed = true;
+            }
+        } else if (!shouldBeActive) {
+            if (setBenchInputProgress(benchState, 0f)) {
+                changed = true;
+            }
+        }
+
+        float inputProgress = benchState.getInputProgress();
+        if (!usesFuel && !shouldBeActive && inputProgress != 0f) {
+            if (setBenchInputProgress(benchState, 0f)) {
+                changed = true;
+            }
+            inputProgress = 0f;
+        }
+
+        int progressMax = node.getProgressMax();
+        if (progressMax > 0) {
+            float progressRatio = 0f;
+            if (hasRecipe) {
+                float recipeTime = benchState.getRecipe().getTimeSeconds();
+                if (recipeTime > 0f) {
+                    progressRatio = Math.max(0f, Math.min(1f, inputProgress / recipeTime));
+                }
+            }
+            int progress = (int) Math.round(progressRatio * progressMax);
+            if (progress < 0) {
+                progress = 0;
+            } else if (progress > progressMax) {
+                progress = progressMax;
+            }
+            if (node.getProgress() != progress) {
+                node.setProgress(progress);
+                changed = true;
+            }
+        }
+
+        syncFurnaceState(world, worldX, worldY, worldZ, Math.max(0, tier - 1), benchState, node);
+        HyProTechSounds.tickLoop(
+                world,
+                worldX,
+                worldY,
+                worldZ,
+                HyProTechSounds.EVENT_ELECTRIC_FURNACE,
+                HyProTechSounds.FILE_ELECTRIC_FURNACE,
+                HyProTechSounds.DEFAULT_LOOP_MS,
+                node != null && node.isFurnaceWorking(),
+                node);
+        syncFurnaceBlockId(world, worldX, worldY, worldZ, tier, benchState, node);
+        return changed;
+    }
+
+    private boolean syncCondenserBench(
+            World world,
+            ChunkStore chunkStore,
+            int worldX,
+            int worldY,
+            int worldZ,
+            EnergyNodeComponent node,
+            float deltaSeconds) {
+        ProcessingBenchBlock benchState = getProcessingBenchState(world, worldX, worldY, worldZ);
+        BenchBlock benchBlock = getBenchBlock(world, worldX, worldY, worldZ);
+        if (benchState == null || benchBlock == null || deltaSeconds <= 0f) {
+            HyProTechSounds.tickLoop(
+                    world,
+                    worldX,
+                    worldY,
+                    worldZ,
+                    HyProTechSounds.EVENT_ELECTRIC_FURNACE,
+                    HyProTechSounds.FILE_ELECTRIC_FURNACE,
+                    HyProTechSounds.DEFAULT_LOOP_MS,
+                    false,
+                    node);
+            return false;
+        }
+
+        boolean changed = false;
+        int energy = node.getEnergy();
+        int baseConsumption = node.getFurnaceBaseConsumption();
+        if (baseConsumption <= 0) {
+            baseConsumption = node.getConsumption() > 0 ? node.getConsumption() : FURNACE_CONSUMPTION;
+            node.setFurnaceBaseConsumption(baseConsumption);
+            changed = true;
+        }
+
+        int rawTier = benchBlock.getTierLevel();
+        int tier = EssenceCondenserConfig.clampTier(rawTier);
+        int overrideTier = getFurnaceTierOverride(world, worldX, worldY, worldZ);
+        if (overrideTier > tier) {
+            benchBlock.setTierLevel(overrideTier);
+            tier = overrideTier;
+            changed = true;
+        } else if (rawTier != tier) {
+            benchBlock.setTierLevel(tier);
+            changed = true;
+        }
+
+        int scaledConsumption = EssenceCondenserConfig.computeConsumption(baseConsumption, tier);
         if (node.getConsumption() != scaledConsumption) {
             node.setConsumption(scaledConsumption);
             changed = true;
