@@ -1,0 +1,38 @@
+{
+    "TimeSeconds": 0,
+    "Input": [
+      {
+        "ItemId": "HyProTech_Electric_Essence",
+        "Quantity": 100
+      },
+      {
+        "ItemId": "Plant_Crop_Rubber_Dandelion_Root",
+        "Quantity": 25
+      },
+      {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion",
+        "Quantity": 10
+      }
+    ],
+    "Output": [
+      {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion_Eternal",
+        "Quantity": 1
+      }
+    ],
+    "PrimaryOutput": {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion_Eternal",
+        "Quantity": 1
+    },
+    "BenchRequirement": [
+      {
+        "RequiredTierLevel": 2,
+        "Type": "Crafting",
+        "Id": "Farmingbench",
+        "Categories": [
+          "Seeds"
+        ]
+      }
+    ],
+    "RequiredMemoriesLevel": 2
+}

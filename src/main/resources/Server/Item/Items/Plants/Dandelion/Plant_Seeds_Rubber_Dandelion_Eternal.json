@@ -47,40 +47,6 @@
   "ItemEntity": {
     "ParticleSystemId": null
   },
-  "Recipe": {
-    "TimeSeconds": 0,
-    "Input": [
-      {
-        "ItemId": "Ingredient_Life_Essence",
-        "Quantity": 200
-      },
-      {
-        "ItemId": "Plant_Crop_Rubber_Dandelion_Root",
-        "Quantity": 20
-      },
-      {
-        "ItemId": "Plant_Seeds_Rubber_Dandelion",
-        "Quantity": 10
-      }
-    ],
-    "Output": [
-      {
-        "ItemId": "Plant_Seeds_Rubber_Dandelion_Eternal",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "RequiredTierLevel": 2,
-        "Type": "Crafting",
-        "Id": "Farmingbench",
-        "Categories": [
-          "Seeds"
-        ]
-      }
-    ],
-    "RequiredMemoriesLevel": 2
-  },
   "ItemLevel": 7,
   "Scale": 1.0,
   "Particles": [
