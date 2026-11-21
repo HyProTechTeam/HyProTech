@@ -29,10 +29,10 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/HyProTech/ElectricalWorkbench/Workbench.blockymodel",
+    "CustomModel": "Blocks/HyProTech/Workbenches/Electrical.blockymodel",
     "CustomModelTexture": [
       {
-        "Texture": "BlockTextures/ElectricalWorkbench.png",
+        "Texture": "BlockTextures/Workbenches/ElectricalWorkbench.png",
         "Weight": 1
       }
     ],
