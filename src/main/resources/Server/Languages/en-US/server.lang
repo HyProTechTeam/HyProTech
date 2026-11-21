@@ -1,6 +1,8 @@
 # Benches and tools
 items.HyProTech_Electrical_Workbench.name = Electrical Workbench
 items.HyProTech_Electrical_Workbench.description = Crafts HyProTech components.
+items.HyProTech_Retrofit_Bench.name = Retrofit Bench
+items.HyProTech_Retrofit_Bench.description = For upgrade HyProTech components.
 items.HyProTech_Cable_Tool.name = Cable Tool
 items.HyProTech_Cable_Tool.description = Toggles cable sides between input and output.
 items.HyProTech_Cable_Upgrade_Tool.name = Wrench
@@ -150,6 +152,8 @@ items.HyProTech_Electric_Furnace_T5.name = Electric Furnace - Quantum
 items.HyProTech_Electric_Furnace_T5.description = Smelts using stored energy.
 
 # Essence Condenser
+items.HyProTech_Essence_Condenser.name = Essence Condenser
+items.HyProTech_Essence_Condenser.description = Condense electric power and some powders to essences 
 server.items.HyProTech_Essence_Condenser.name = Essence Condenser
 server.items.HyProTech_Essence_Condenser.description = Condense electric power and some powders to essences 
 
@@ -1130,6 +1134,14 @@ server.benchCategories.hyprotech.crafting_parts = Parts
 server.benchCategories.hyprotech.crafting_components = Components
 server.benchCategories.hyprotech.crafting_recycle = Recycle
 server.benchCategories.hyprotech.crafting_generators = Generators
+
+# Retrofit Bench Tabs
+benchCategories.hyprotech.retrofit_cables = Cables
+benchCategories.hyprotech.retrofit_machines1 = Machines
+benchCategories.hyprotech.retrofit_generators = Generators
+server.benchCategories.hyprotech.retrofit_cables = Cables
+server.benchCategories.hyprotech.retrofit_machines1 = Machines
+server.benchCategories.hyprotech.retrofit_generators = Generators
 
 # Probably not need
 server.items.HyProTech_Insulated_Cable.name = Insulated Cable
