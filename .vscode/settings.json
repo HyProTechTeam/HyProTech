@@ -2,7 +2,9 @@
     "java.compile.nullAnalysis.mode": "disabled",
     "java.import.gradle.java.home": "C:/Program Files/Java/jdk-25.0.2",
     "cSpell.words": [
-        "Machinarium"
+        "hyprotech",
+        "Machinarium",
+        "WTFS"
     ],
     "java.configuration.updateBuildConfiguration": "interactive",
     "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable"
