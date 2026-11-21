@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+		{
+		"ItemId": "HyProTech_Cable_Copper",
+		"Quantity": 1
+		},
+		{
+		"ItemId": "HyProTech_Wire_Copper",
+		"Quantity": 2
+		},
+		{
+		"ItemId": "HyProTech_Plate_Rubber",
+		"Quantity": 1
+		}
+	],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Cable_Copper_S1",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+		"Type": "Crafting",
+		"Id": "HyProTech_Retrofit",
+		"Categories": [
+		  "HyProTech_Cables_RTF"
+		]
+    }
+  ]
+}
