@@ -7,24 +7,6 @@
   "Categories": [
     "Furniture.Benches"
   ],
-  "Recipe": {
-    "TimeSeconds": 1,
-    "Input": [
-      {
-        "ResourceTypeId": "Wood_Trunk",
-        "Quantity": 5
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "Workbench",
-        "Categories": [
-          "Workbench_Crafting"
-        ]
-      }
-    ]
-  },
   "BlockType": {
     "Material": "Solid",
     "DrawType": "Model",
