@@ -463,12 +463,23 @@ items.HyProTech_Lubricant.description = An industrial fluid used in advanced pro
 server.items.HyProTech_Lubricant.name = Lubricant
 server.items.HyProTech_Lubricant.description = An industrial fluid used in advanced processing.
 
+items.HyProTech_Acid_Solution.name = Acid Solution
+items.HyProTech_Acid_Solution.description = An industrial fluid used in advanced processing.
 server.items.HyProTech_Acid_Solution.name = Acid Solution
 server.items.HyProTech_Acid_Solution.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Coolant_Fluid.name = Coolant Fluid
+items.HyProTech_Coolant_Fluid.description = An industrial fluid used in advanced processing.
 server.items.HyProTech_Coolant_Fluid.name = Coolant Fluid
 server.items.HyProTech_Coolant_Fluid.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Cryogenic_Cooler.name = Cryogenic Cooler
+items.HyProTech_Cryogenic_Cooler.description = An industrial fluid used in advanced processing.
 server.items.HyProTech_Cryogenic_Cooler.name = Cryogenic Cooler
 server.items.HyProTech_Cryogenic_Cooler.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Electrolyte_Gel.name = Electrolyte Gel
+items.HyProTech_Electrolyte_Gel.description = An industrial fluid used in advanced processing.
 server.items.HyProTech_Electrolyte_Gel.name = Electrolyte Gel
 server.items.HyProTech_Electrolyte_Gel.description = An industrial fluid used in advanced processing.
 
