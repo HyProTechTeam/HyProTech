@@ -27,44 +27,55 @@ public class ItemNodeComponent implements Component<ChunkStore> {
 
     public static final BuilderCodec<ItemNodeComponent> CODEC =
             BuilderCodec.<ItemNodeComponent>builder(ItemNodeComponent.class, ItemNodeComponent::new)
-                    .addField(new KeyedCodec<>("Mode", new EnumCodec<>(ItemMode.class)),
+                    .append(new KeyedCodec<>("Mode", new EnumCodec<>(ItemMode.class)),
                             (component, value) -> component.mode = value != null ? value : ItemMode.BOTH,
                             component -> component.mode)
-                    .addField(new KeyedCodec<>("Target", new EnumCodec<>(ItemTarget.class)),
+                    .add()
+                    .append(new KeyedCodec<>("Target", new EnumCodec<>(ItemTarget.class)),
                             (component, value) -> component.target = value != null ? value : ItemTarget.AUTO,
                             component -> component.target)
-                    .addField(new KeyedCodec<>("Distribution", new EnumCodec<>(ItemDistributionMode.class)),
+                    .add()
+                    .append(new KeyedCodec<>("Distribution", new EnumCodec<>(ItemDistributionMode.class)),
                             (component, value) -> component.distributionMode =
                                     value != null ? value : ItemDistributionMode.ROUND_ROBIN,
                             component -> component.distributionMode)
-                    .addField(new KeyedCodec<>("Priority", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Priority", INTEGER_CODEC),
                             (component, value) -> component.priority = clampPriority(
                                     value == null ? DEFAULT_PRIORITY : value),
                             component -> component.priority)
-                    .addField(new KeyedCodec<>("CableTier", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("CableTier", INTEGER_CODEC),
                             (component, value) -> component.cableTier =
                                     value != null ? value : CableUpgradeConfig.MIN_TIER,
                             component -> component.cableTier)
-                    .addField(new KeyedCodec<>("MaxTransfer", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("MaxTransfer", INTEGER_CODEC),
                             (component, value) -> component.maxTransfer = value != null ? value : 0,
                             component -> component.maxTransfer)
-                    .addField(new KeyedCodec<>("InputMask", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("InputMask", INTEGER_CODEC),
                             (component, value) -> component.inputMask =
                                     value != null ? value : EnergySide.ALL_MASK,
                             component -> component.inputMask)
-                    .addField(new KeyedCodec<>("OutputMask", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("OutputMask", INTEGER_CODEC),
                             (component, value) -> component.outputMask =
                                     value != null ? value : EnergySide.ALL_MASK,
                             component -> component.outputMask)
-                    .addField(new KeyedCodec<>("Filters", STRING_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Filters", STRING_CODEC),
                             (component, value) -> component.deserializeFilters(value),
                             ItemNodeComponent::serializeFilters)
-                    .addField(new KeyedCodec<>("FilterModes", STRING_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("FilterModes", STRING_CODEC),
                             (component, value) -> component.deserializeFilterModes(value),
                             ItemNodeComponent::serializeFilterModes)
-                    .addField(new KeyedCodec<>("FilterPresets", STRING_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("FilterPresets", STRING_CODEC),
                             (component, value) -> component.deserializeFilterPresets(value),
                             ItemNodeComponent::serializeFilterPresets)
+                    .add()
                     .build();
 
     private ItemMode mode = ItemMode.BOTH;

@@ -7,9 +7,10 @@ import com.hypixel.hytale.codec.codecs.simple.StringCodec;
 public class CableUpgradeEvent {
     public static final BuilderCodec<CableUpgradeEvent> CODEC =
             BuilderCodec.<CableUpgradeEvent>builder(CableUpgradeEvent.class, CableUpgradeEvent::new)
-                    .addField(new KeyedCodec<>("Action", new StringCodec()),
+                    .append(new KeyedCodec<>("Action", new StringCodec()),
                             (event, value) -> event.action = value,
                             event -> event.action)
+                    .add()
                     .build();
 
     private String action;

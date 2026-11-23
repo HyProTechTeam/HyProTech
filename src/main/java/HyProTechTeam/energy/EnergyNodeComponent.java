@@ -25,58 +25,74 @@ public class EnergyNodeComponent implements Component<ChunkStore> {
 
     public static final BuilderCodec<EnergyNodeComponent> CODEC =
             BuilderCodec.<EnergyNodeComponent>builder(EnergyNodeComponent.class, EnergyNodeComponent::new)
-                    .addField(new KeyedCodec<>("NodeType", new EnumCodec<>(NodeType.class)),
+                    .append(new KeyedCodec<>("NodeType", new EnumCodec<>(NodeType.class)),
                             (component, value) -> component.nodeType = value,
                             component -> component.nodeType)
-                    .addField(new KeyedCodec<>("Energy", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Energy", INTEGER_CODEC),
                             (component, value) -> component.energy = value,
                             component -> component.energy)
-                    .addField(new KeyedCodec<>("Capacity", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Capacity", INTEGER_CODEC),
                             (component, value) -> component.capacity = value,
                             component -> component.capacity)
-                    .addField(new KeyedCodec<>("MaxTransfer", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("MaxTransfer", INTEGER_CODEC),
                             (component, value) -> component.maxTransfer = value,
                             component -> component.maxTransfer)
-                    .addField(new KeyedCodec<>("Generation", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Generation", INTEGER_CODEC),
                             (component, value) -> component.generation = value,
                             component -> component.generation)
-                    .addField(new KeyedCodec<>("Consumption", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Consumption", INTEGER_CODEC),
                             (component, value) -> component.consumption = value,
                             component -> component.consumption)
-                    .addField(new KeyedCodec<>("FurnaceBaseConsumption", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("FurnaceBaseConsumption", INTEGER_CODEC),
                             (component, value) -> component.furnaceBaseConsumption =
                                     value != null ? value : 0,
                             component -> component.furnaceBaseConsumption)
-                    .addField(new KeyedCodec<>("Progress", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Progress", INTEGER_CODEC),
                             (component, value) -> component.progress = value,
                             component -> component.progress)
-                    .addField(new KeyedCodec<>("ProgressMax", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("ProgressMax", INTEGER_CODEC),
                             (component, value) -> component.progressMax = value,
                             component -> component.progressMax)
-                    .addField(new KeyedCodec<>("InputMask", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("InputMask", INTEGER_CODEC),
                             (component, value) -> component.inputMask = value,
                             component -> component.inputMask)
-                    .addField(new KeyedCodec<>("OutputMask", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("OutputMask", INTEGER_CODEC),
                             (component, value) -> component.outputMask = value,
                             component -> component.outputMask)
-                    .addField(new KeyedCodec<>("CableColor", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("CableColor", INTEGER_CODEC),
                             (component, value) -> component.cableColor = value != null ? value : 0,
                             component -> component.cableColor)
-                    .addField(new KeyedCodec<>("CableTier", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("CableTier", INTEGER_CODEC),
                             (component, value) -> component.cableTier =
                                     value != null ? value : CableUpgradeConfig.MIN_TIER,
                             component -> component.cableTier)
-                    .addField(new KeyedCodec<>("SolarTier", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("SolarTier", INTEGER_CODEC),
                             (component, value) -> component.solarTier =
                                     value != null ? value : SolarUpgradeConfig.MIN_TIER,
                             component -> component.solarTier)
-                    .addField(new KeyedCodec<>("WindTier", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("WindTier", INTEGER_CODEC),
                             (component, value) -> component.windTier =
                                     value != null ? value : WindUpgradeConfig.MIN_TIER,
                             component -> component.windTier)
-                    .addField(new KeyedCodec<>("Enabled", BOOLEAN_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Enabled", BOOLEAN_CODEC),
                             (component, value) -> component.enabled = value != null ? value : true,
                             component -> component.enabled)
+                    .add()
                     .build();
 
     private NodeType nodeType = NodeType.CABLE;

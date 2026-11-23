@@ -80,13 +80,15 @@ public final class OreCrusherConfig {
 
         public static final BuilderCodec<Requirement> CODEC =
                 BuilderCodec.builder(Requirement.class, Requirement::new)
-                        .addField(new KeyedCodec<>("ItemId", STRING_CODEC),
-                                (requirement, value) -> requirement.itemId = normalizeItemId(value),
-                                requirement -> requirement.itemId)
-                        .addField(new KeyedCodec<>("Quantity", INTEGER_CODEC),
-                                (requirement, value) -> requirement.quantity = normalizeQuantity(value),
-                                requirement -> requirement.quantity)
-                        .build();
+                    .append(new KeyedCodec<>("ItemId", STRING_CODEC),
+                            (requirement, value) -> requirement.itemId = normalizeItemId(value),
+                            requirement -> requirement.itemId)
+                    .add()
+                    .append(new KeyedCodec<>("Quantity", INTEGER_CODEC),
+                            (requirement, value) -> requirement.quantity = normalizeQuantity(value),
+                            requirement -> requirement.quantity)
+                    .add()
+                    .build();
 
         public Requirement() {
             this("", 0);
@@ -114,19 +116,23 @@ public final class OreCrusherConfig {
 
         public static final BuilderCodec<BonusDrop> CODEC =
                 BuilderCodec.builder(BonusDrop.class, BonusDrop::new)
-                        .addField(new KeyedCodec<>("ItemId", STRING_CODEC),
-                                (drop, value) -> drop.itemId = normalizeItemId(value),
-                                drop -> drop.itemId)
-                        .addField(new KeyedCodec<>("Quantity", INTEGER_CODEC),
-                                (drop, value) -> drop.quantity = normalizeQuantity(value),
-                                drop -> drop.quantity)
-                        .addField(new KeyedCodec<>("BaseChance", DOUBLE_CODEC),
-                                (drop, value) -> drop.baseChance = normalizeChance(value),
-                                drop -> drop.baseChance)
-                        .addField(new KeyedCodec<>("PerTierChance", DOUBLE_CODEC),
-                                (drop, value) -> drop.perTierChance = normalizeChance(value),
-                                drop -> drop.perTierChance)
-                        .build();
+                    .append(new KeyedCodec<>("ItemId", STRING_CODEC),
+                            (drop, value) -> drop.itemId = normalizeItemId(value),
+                            drop -> drop.itemId)
+                    .add()
+                    .append(new KeyedCodec<>("Quantity", INTEGER_CODEC),
+                            (drop, value) -> drop.quantity = normalizeQuantity(value),
+                            drop -> drop.quantity)
+                    .add()
+                    .append(new KeyedCodec<>("BaseChance", DOUBLE_CODEC),
+                            (drop, value) -> drop.baseChance = normalizeChance(value),
+                            drop -> drop.baseChance)
+                    .add()
+                    .append(new KeyedCodec<>("PerTierChance", DOUBLE_CODEC),
+                            (drop, value) -> drop.perTierChance = normalizeChance(value),
+                            drop -> drop.perTierChance)
+                    .add()
+                    .build();
 
         public BonusDrop() {
             this("", 0, 0.0, 0.0);
@@ -230,63 +236,71 @@ public final class OreCrusherConfig {
     public static final class ConfigData {
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
-                        .addField(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.tierNames = value;
-                                    }
-                                },
-                                config -> config.tierNames)
-                        .addField(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.capacity = value;
-                                    }
-                                },
-                                config -> config.capacity)
-                        .addField(new KeyedCodec<>("ConsumptionPerSecond", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.consumptionPerSecond = value;
-                                    }
-                                },
-                                config -> config.consumptionPerSecond)
-                        .addField(new KeyedCodec<>("OutputMultiplier", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.outputMultiplier = value;
-                                    }
-                                },
-                                config -> config.outputMultiplier)
-                        .addField(new KeyedCodec<>("ProcessingSeconds", DOUBLE_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.processingSeconds = value;
-                                    }
-                                },
-                                config -> config.processingSeconds)
-                        .addField(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.upgradeRequirements = value;
-                                    }
-                                },
-                                config -> config.upgradeRequirements)
-                        .addField(new KeyedCodec<>("BonusDrops", BONUS_DROP_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.bonusDrops = value;
-                                    }
-                                },
-                                config -> config.bonusDrops)
-                        .addField(new KeyedCodec<>("PowderBonusDrop", BonusDrop.CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.powderBonusDrop = value;
-                                    }
-                                },
-                                config -> config.powderBonusDrop)
-                        .build();
+                    .append(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.tierNames = value;
+                                }
+                            },
+                            config -> config.tierNames)
+                    .add()
+                    .append(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.capacity = value;
+                                }
+                            },
+                            config -> config.capacity)
+                    .add()
+                    .append(new KeyedCodec<>("ConsumptionPerSecond", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.consumptionPerSecond = value;
+                                }
+                            },
+                            config -> config.consumptionPerSecond)
+                    .add()
+                    .append(new KeyedCodec<>("OutputMultiplier", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.outputMultiplier = value;
+                                }
+                            },
+                            config -> config.outputMultiplier)
+                    .add()
+                    .append(new KeyedCodec<>("ProcessingSeconds", DOUBLE_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.processingSeconds = value;
+                                }
+                            },
+                            config -> config.processingSeconds)
+                    .add()
+                    .append(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.upgradeRequirements = value;
+                                }
+                            },
+                            config -> config.upgradeRequirements)
+                    .add()
+                    .append(new KeyedCodec<>("BonusDrops", BONUS_DROP_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.bonusDrops = value;
+                                }
+                            },
+                            config -> config.bonusDrops)
+                    .add()
+                    .append(new KeyedCodec<>("PowderBonusDrop", BonusDrop.CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.powderBonusDrop = value;
+                                }
+                            },
+                            config -> config.powderBonusDrop)
+                    .add()
+                    .build();
 
         private String[] tierNames = DEFAULT_TIER_NAMES.clone();
         private int[] capacity = DEFAULT_CAPACITY.clone();

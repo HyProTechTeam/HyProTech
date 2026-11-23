@@ -9,15 +9,18 @@ public class ItemNetworkPriorityEvent {
             BuilderCodec.<ItemNetworkPriorityEvent>builder(
                             ItemNetworkPriorityEvent.class,
                             ItemNetworkPriorityEvent::new)
-                    .addField(new KeyedCodec<>("Action", new StringCodec()),
+                    .append(new KeyedCodec<>("Action", new StringCodec()),
                             (event, value) -> event.action = value,
                             event -> event.action)
-                    .addField(new KeyedCodec<>("Index", new StringCodec()),
+                    .add()
+                    .append(new KeyedCodec<>("Index", new StringCodec()),
                             (event, value) -> event.index = value,
                             event -> event.index)
-                    .addField(new KeyedCodec<>("@Value", new StringCodec()),
+                    .add()
+                    .append(new KeyedCodec<>("@Value", new StringCodec()),
                             (event, value) -> event.value = value,
                             event -> event.value)
+                    .add()
                     .build();
 
     private String action;

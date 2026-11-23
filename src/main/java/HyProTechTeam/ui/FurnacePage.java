@@ -482,10 +482,11 @@ public class FurnacePage extends InteractiveCustomUIPage<FurnacePage.FurnaceEven
     public static final class FurnaceEventData {
         public static final BuilderCodec<FurnaceEventData> CODEC =
                 BuilderCodec.<FurnaceEventData>builder(FurnaceEventData.class, FurnaceEventData::new)
-                        .addField(new KeyedCodec<>("Action", new StringCodec()),
-                                (event, value) -> event.action = value,
-                                event -> event.action)
-                        .build();
+                    .append(new KeyedCodec<>("Action", new StringCodec()),
+                            (event, value) -> event.action = value,
+                            event -> event.action)
+                    .add()
+                    .build();
 
         private String action;
 

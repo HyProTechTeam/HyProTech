@@ -15,14 +15,15 @@ public final class FurnaceConfig {
     public static final class ConfigData {
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
-                        .addField(new KeyedCodec<>("ConsumptionMultiplier", INTEGER_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.consumptionMultiplier = value;
-                                    }
-                                },
-                                config -> config.consumptionMultiplier)
-                        .build();
+                    .append(new KeyedCodec<>("ConsumptionMultiplier", INTEGER_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.consumptionMultiplier = value;
+                                }
+                            },
+                            config -> config.consumptionMultiplier)
+                    .add()
+                    .build();
 
         private int consumptionMultiplier = DEFAULT_CONSUMPTION_MULTIPLIER;
 

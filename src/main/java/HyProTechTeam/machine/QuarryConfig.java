@@ -53,13 +53,15 @@ public final class QuarryConfig {
 
         public static final BuilderCodec<Requirement> CODEC =
                 BuilderCodec.builder(Requirement.class, Requirement::new)
-                        .addField(new KeyedCodec<>("ItemId", STRING_CODEC),
-                                (requirement, value) -> requirement.itemId = normalizeItemId(value),
-                                requirement -> requirement.itemId)
-                        .addField(new KeyedCodec<>("Quantity", INTEGER_CODEC),
-                                (requirement, value) -> requirement.quantity = normalizeQuantity(value),
-                                requirement -> requirement.quantity)
-                        .build();
+                    .append(new KeyedCodec<>("ItemId", STRING_CODEC),
+                            (requirement, value) -> requirement.itemId = normalizeItemId(value),
+                            requirement -> requirement.itemId)
+                    .add()
+                    .append(new KeyedCodec<>("Quantity", INTEGER_CODEC),
+                            (requirement, value) -> requirement.quantity = normalizeQuantity(value),
+                            requirement -> requirement.quantity)
+                    .add()
+                    .build();
 
         public Requirement() {
             this("", 0);
@@ -153,91 +155,103 @@ public final class QuarryConfig {
     public static final class ConfigData {
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
-                        .addField(new KeyedCodec<>("BaseArea", INTEGER_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.baseArea = value;
-                                    }
-                                },
-                                config -> config.baseArea)
-                        .addField(new KeyedCodec<>("MinArea", INTEGER_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.minArea = value;
-                                    }
-                                },
-                                config -> config.minArea)
-                        .addField(new KeyedCodec<>("BasicSpeedSeconds", DOUBLE_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.basicSpeedSeconds = value;
-                                    }
-                                },
-                                config -> config.basicSpeedSeconds)
-                        .addField(new KeyedCodec<>("QuantumSpeedSeconds", DOUBLE_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.quantumSpeedSeconds = value;
-                                    }
-                                },
-                                config -> config.quantumSpeedSeconds)
-                        .addField(new KeyedCodec<>("BackfillPlaceDelayTicks", INTEGER_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.backfillPlaceDelayTicks = value;
-                                    }
-                                },
-                                config -> config.backfillPlaceDelayTicks)
-                        .addField(new KeyedCodec<>("BackfillPostDelayTicks", INTEGER_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.backfillPostDelayTicks = value;
-                                    }
-                                },
-                                config -> config.backfillPostDelayTicks)
-                        .addField(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.tierNames = value;
-                                    }
-                                },
-                                config -> config.tierNames)
-                        .addField(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.capacity = value;
-                                    }
-                                },
-                                config -> config.capacity)
-                        .addField(new KeyedCodec<>("ConsumptionPerSecond", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.consumptionPerSecond = value;
-                                    }
-                                },
-                                config -> config.consumptionPerSecond)
-                        .addField(new KeyedCodec<>("MaxArea", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.maxArea = value;
-                                    }
-                                },
-                                config -> config.maxArea)
-                        .addField(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.upgradeRequirements = value;
-                                    }
-                                },
-                                config -> config.upgradeRequirements)
-                        .addField(new KeyedCodec<>("ForceReplaceBlocks", BOOLEAN_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.forceReplaceBlocks = value;
-                                    }
-                                },
-                                config -> config.forceReplaceBlocks)
-                        .build();
+                    .append(new KeyedCodec<>("BaseArea", INTEGER_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.baseArea = value;
+                                }
+                            },
+                            config -> config.baseArea)
+                    .add()
+                    .append(new KeyedCodec<>("MinArea", INTEGER_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.minArea = value;
+                                }
+                            },
+                            config -> config.minArea)
+                    .add()
+                    .append(new KeyedCodec<>("BasicSpeedSeconds", DOUBLE_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.basicSpeedSeconds = value;
+                                }
+                            },
+                            config -> config.basicSpeedSeconds)
+                    .add()
+                    .append(new KeyedCodec<>("QuantumSpeedSeconds", DOUBLE_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.quantumSpeedSeconds = value;
+                                }
+                            },
+                            config -> config.quantumSpeedSeconds)
+                    .add()
+                    .append(new KeyedCodec<>("BackfillPlaceDelayTicks", INTEGER_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.backfillPlaceDelayTicks = value;
+                                }
+                            },
+                            config -> config.backfillPlaceDelayTicks)
+                    .add()
+                    .append(new KeyedCodec<>("BackfillPostDelayTicks", INTEGER_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.backfillPostDelayTicks = value;
+                                }
+                            },
+                            config -> config.backfillPostDelayTicks)
+                    .add()
+                    .append(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.tierNames = value;
+                                }
+                            },
+                            config -> config.tierNames)
+                    .add()
+                    .append(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.capacity = value;
+                                }
+                            },
+                            config -> config.capacity)
+                    .add()
+                    .append(new KeyedCodec<>("ConsumptionPerSecond", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.consumptionPerSecond = value;
+                                }
+                            },
+                            config -> config.consumptionPerSecond)
+                    .add()
+                    .append(new KeyedCodec<>("MaxArea", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.maxArea = value;
+                                }
+                            },
+                            config -> config.maxArea)
+                    .add()
+                    .append(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.upgradeRequirements = value;
+                                }
+                            },
+                            config -> config.upgradeRequirements)
+                    .add()
+                    .append(new KeyedCodec<>("ForceReplaceBlocks", BOOLEAN_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.forceReplaceBlocks = value;
+                                }
+                            },
+                            config -> config.forceReplaceBlocks)
+                    .add()
+                    .build();
 
         private int baseArea = DEFAULT_BASE_AREA;
         private int minArea = DEFAULT_MIN_AREA;

@@ -15,39 +15,50 @@ public class MachineComponent implements Component<ChunkStore> {
 
     public static final BuilderCodec<MachineComponent> CODEC =
             BuilderCodec.<MachineComponent>builder(MachineComponent.class, MachineComponent::new)
-                    .addField(new KeyedCodec<>("MachineId", STRING_CODEC),
+                    .append(new KeyedCodec<>("MachineId", STRING_CODEC),
                             (component, value) -> component.machineId = value == null ? "" : value,
                             component -> component.machineId)
-                    .addField(new KeyedCodec<>("Tier", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Tier", INTEGER_CODEC),
                             (component, value) -> component.tier = value == null ? 0 : value,
                             component -> component.tier)
-                    .addField(new KeyedCodec<>("Progress", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Progress", INTEGER_CODEC),
                             (component, value) -> component.progress = value == null ? 0 : value,
                             component -> component.progress)
-                    .addField(new KeyedCodec<>("ProgressMax", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("ProgressMax", INTEGER_CODEC),
                             (component, value) -> component.progressMax = value == null ? 0 : value,
                             component -> component.progressMax)
-                    .addField(new KeyedCodec<>("Enabled", BOOLEAN_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Enabled", BOOLEAN_CODEC),
                             (component, value) -> component.enabled = value == null || value,
                             component -> component.enabled)
-                    .addField(new KeyedCodec<>("Working", BOOLEAN_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Working", BOOLEAN_CODEC),
                             (component, value) -> component.working = value != null && value,
                             component -> component.working)
-                    .addField(new KeyedCodec<>("LastAnimTier", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("LastAnimTier", INTEGER_CODEC),
                             (component, value) -> component.lastAnimTier = value == null ? 0 : value,
                             component -> component.lastAnimTier)
-                    .addField(new KeyedCodec<>("AreaWidth", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("AreaWidth", INTEGER_CODEC),
                             (component, value) -> component.areaWidth = clampArea(value),
                             component -> component.areaWidth)
-                    .addField(new KeyedCodec<>("AreaDepth", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("AreaDepth", INTEGER_CODEC),
                             (component, value) -> component.areaDepth = clampArea(value),
                             component -> component.areaDepth)
-                    .addField(new KeyedCodec<>("AreaVisible", BOOLEAN_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("AreaVisible", BOOLEAN_CODEC),
                             (component, value) -> component.areaVisible = value != null && value,
                             component -> component.areaVisible)
-                    .addField(new KeyedCodec<>("ReplaceMinedBlocks", BOOLEAN_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("ReplaceMinedBlocks", BOOLEAN_CODEC),
                             (component, value) -> component.replaceMinedBlocks = value != null && value,
                             component -> component.replaceMinedBlocks)
+                    .add()
                     .build();
 
     private String machineId = "";
