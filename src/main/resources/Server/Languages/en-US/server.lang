@@ -622,6 +622,22 @@ items.HyProTech_Strip_Iron.name = Strip - Iron
 items.HyProTech_Strip_Iron.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Strip_Iron.name = Strip - Iron
 server.items.HyProTech_Strip_Iron.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Bronze.name = Strip - Bronze
+items.HyProTech_Strip_Bronze.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Bronze.name = Strip - Bronze
+server.items.HyProTech_Strip_Bronze.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Steel.name = Strip - Steel
+items.HyProTech_Strip_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Steel.name = Strip - Steel
+server.items.HyProTech_Strip_Steel.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Adamantite.name = Strip - Adamantite
+items.HyProTech_Strip_Adamantite.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Adamantite.name = Strip - Adamantite
+server.items.HyProTech_Strip_Adamantite.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Mithril.name = Strip - Mithril
+items.HyProTech_Strip_Mithril.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Mithril.name = Strip - Mithril
+server.items.HyProTech_Strip_Mithril.description = A crafted component used in advanced recipes.
 
 # Spring
 items.HyProTech_Spring_Iron.name = Spring - Iron
