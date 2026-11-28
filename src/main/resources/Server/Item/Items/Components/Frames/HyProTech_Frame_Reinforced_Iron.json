@@ -6,32 +6,6 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 4,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Frame_Iron",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "HyProTech_Rod_Reinforced_Iron",
-        "Quantity": 4
-      },
-      {
-        "ItemId": "HyProTech_Plate_Reinforced_Iron",
-        "Quantity": 2
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Components"
-        ]
-      }
-    ]
-  },
   "Model": "Blocks/HyProTech/MachineFrame/ReinforcedFrame_Base.blockymodel",
   "Texture": "Blocks/HyProTech/MachineFrame/reinforcemachineframe.png",
   "Icon": "Icons/ItemsGenerated/Components/Frame_Reinforced_Iron.png",

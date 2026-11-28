@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 4,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Frame_Iron",
+      "Quantity": 1
+    },
+    {
+      "ItemId": "HyProTech_Rod_Reinforced_Iron",
+      "Quantity": 4
+    },
+    {
+      "ItemId": "HyProTech_Plate_Reinforced_Iron",
+      "Quantity": 2
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Frame_Reinforced_Iron",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}
