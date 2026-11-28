@@ -1,0 +1,21 @@
+{
+  "TimeSeconds": 600,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Voidheart",
+      "Quantity": 1
+    }
+	],
+  "Output": [
+    {
+      "ItemId": "Ingredient_Void_Essence",
+      "Quantity": 100
+    }
+  ],
+  "BenchRequirement": [
+    {
+      "Type": "Processing",
+      "Id": "HyProTech_Essence_Condenser"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "TimeSeconds": 60,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Bone_Fragment",
+      "Quantity": 1
+    }
+	],
+  "Output": [
+    {
+      "ItemId": "Ingredient_Void_Essence",
+      "Quantity": 1
+    }
+  ],
+  "BenchRequirement": [
+    {
+      "Type": "Processing",
+      "Id": "HyProTech_Essence_Condenser"
+    }
+  ]
+}
