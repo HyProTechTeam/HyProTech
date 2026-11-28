@@ -2495,3 +2495,13 @@ interactionHints.HyProTech_open_electric_furnace=Press [{key}] to open Electric 
 interactionHints.HyProTech_open_ore_crusher=Press [{key}] to open Ore Crusher
 interactionHints.HyProTech_open_alloy_smelter=Press [{key}] to open Alloy Smelter
 server.benchCategories.hyprotech.crafting=HyProTech
+
+
+
+
+server.items.HyProTech_Advanced_Machine_Frame.name = Advanced Machine Frame
+server.items.HyProTech_Advanced_Machine_Frame.description = Advanced Machine Frame
+server.items.HyProTech_Shock_Resistant_Frame.name = Shock Resistant Frame
+server.items.HyProTech_Shock_Resistant_Frame.description = Shock Resistant Frame
+server.items.HyProTech_Bolted_Frame.name = Bolted Frame
+server.items.HyProTech_Bolted_Frame.description = Bolted Frame
