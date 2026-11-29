@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Bar_Mithril",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+  "ItemId": "HyProTech_Strip_Mithril",
+  "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}

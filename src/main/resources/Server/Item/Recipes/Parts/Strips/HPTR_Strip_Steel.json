@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Ingot_Steel",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+  "ItemId": "HyProTech_Strip_Steel",
+  "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}
