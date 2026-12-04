@@ -1,8 +1,7 @@
 package HyProTechTeam.machine;
 
 import HyProTechTeam.BlockComponentCompat;
-import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import com.hypixel.hytale.component.Archetype;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -18,20 +17,21 @@ import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
-import HyProTechTeam.BlockComponentCompat;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
 public class MachineSystem extends EntityTickingSystem<ChunkStore> {
     private final ComponentType<ChunkStore, MachineComponent> machineType;
+    private final ComponentType<ChunkStore, AreaMachineComponent> areaMachineType;
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
 
     public MachineSystem(
             ComponentType<ChunkStore, MachineComponent> machineType,
+            ComponentType<ChunkStore, AreaMachineComponent> areaMachineType,
             ComponentType<ChunkStore, EnergyNodeComponent> energyType) {
         this.machineType = machineType;
+        this.areaMachineType = areaMachineType;
         this.energyType = energyType;
     }
 
@@ -79,7 +79,12 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
                 return;
             }
             if (ref != null && holder != null) {
-                // A block entity owns the components; migrate any legacy holder copy onto it.
+                if (areaMachineType != null) {
+                    AreaMachineComponent holderAreaMachine = holder.getComponent(areaMachineType);
+                    if (holderAreaMachine != null) {
+                        store.putComponent(ref, areaMachineType, holderAreaMachine);
+                    }
+                }
                 MachineComponent holderMachine = holder.getComponent(machineType);
                 if (holderMachine != null) {
                     store.putComponent(ref, machineType, holderMachine);
@@ -133,7 +138,6 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         try {
             accessor.setTicking(worldX, localY, worldZ, false);
         } catch (Exception ignored) {
-            // Best-effort only.
         }
     }
 
@@ -151,12 +155,18 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         if (world == null || (holder == null && ref == null)) {
             return;
         }
-
         BlockType blockType = getBlockTypeAt(world, chunkX, chunkZ, blockIndex);
         String blockId = blockType == null ? null : blockType.getId();
 
-        MachineComponent machine = blockComponents.getComponent(blockIndex, machineType);
+        AreaMachineComponent areaMachine = areaMachineType == null
+                ? null
+                : blockComponents.getComponent(blockIndex, areaMachineType);
+        MachineComponent machine = areaMachine != null
+                ? areaMachine
+                : blockComponents.getComponent(blockIndex, machineType);
+
         MachineDefinition definition = machine == null ? null : MachineRegistry.getById(machine.getMachineId());
+
         if (definition == null) {
             definition = MachineRegistry.findByBlockId(blockId);
         }
@@ -167,10 +177,13 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         boolean changed = false;
         if (machine == null) {
             machine = definition.createMachineComponent();
+            if (machine instanceof AreaMachineComponent && areaMachineType != null) {
+                areaMachine = (AreaMachineComponent) machine;
+            }
             if (machine.getMachineId() == null || machine.getMachineId().isEmpty()) {
                 machine.setMachineId(definition.id());
             }
-            putComponent(blockComponents, commandBuffer, holder, ref, machineType, machine);
+            writeMachineComponent(blockComponents, commandBuffer, holder, ref, machine, areaMachine);
             changed = true;
         } else if (!definition.id().equals(machine.getMachineId())) {
             machine.setMachineId(definition.id());
@@ -184,21 +197,10 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
             changed = true;
         }
 
-        if (definition instanceof QuarryMachine) {
-            int parsedTier = TieredIdUtil.parseTierSuffix(blockId, HyProTechIds.BLOCK_QUARRY);
-            if (parsedTier > 0 && machine.getTier() != parsedTier) {
-                machine.setTier(parsedTier);
-                changed = true;
-            }
-        } else if (definition instanceof OreCrusherMachine) {
-            int parsedTier = TieredIdUtil.parseTierSuffix(blockId, HyProTechIds.BLOCK_ORE_CRUSHER);
-            if (parsedTier > 0 && machine.getTier() != parsedTier) {
-                machine.setTier(parsedTier);
-                changed = true;
-            }
-        } else if (definition instanceof AlloySmelterMachine) {
-            int parsedTier = TieredIdUtil.parseTierSuffix(blockId, HyProTechIds.BLOCK_ALLOY_SMELTER);
-            if (parsedTier > 0 && machine.getTier() != parsedTier) {
+        MachineUpgradeAsset upgradeAsset = MachineUpgradeAsset.findForBlockId(blockId);
+        if (upgradeAsset != null) {
+            int parsedTier = upgradeAsset.resolveTierFromBlockId(blockId);
+            if (parsedTier >= 0 && machine.getTier() != parsedTier) {
                 machine.setTier(parsedTier);
                 changed = true;
             }
@@ -230,6 +232,31 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         int worldY = BlockComponentCompat.localY(blockIndex);
         int worldZ = ChunkUtil.worldCoordFromLocalCoord(chunkZ, BlockComponentCompat.localZ(blockIndex));
 
+        // TODO Remove in 1.5.3/4
+        if (definition instanceof QuarryMachine) {
+            AreaMachineComponent area = blockComponents.getComponent(blockIndex, areaMachineType);
+            if (area == null) {
+                MachineComponent legacy = blockComponents.getComponent(blockIndex, machineType);
+                area = (AreaMachineComponent) definition.createMachineComponent();
+                if (legacy != null) {
+                    area.setMachineId(legacy.getMachineId());
+                    area.setTier(legacy.getTier());
+                    area.setProgress(legacy.getProgress());
+                    area.setProgressMax(legacy.getProgressMax());
+                    area.setEnabled(legacy.isEnabled());
+                    area.setWorking(legacy.isWorking());
+                    area.setLastAnimTier(legacy.getLastAnimTier());
+                    if (ref != null && commandBuffer != null) {
+                        commandBuffer.removeComponent(ref, machineType);
+                    } else {
+                        BlockComponentCompat.remove(world, worldX, worldY, worldZ, machineType);
+                    }
+                }
+                putComponent(blockComponents, commandBuffer, holder, ref, areaMachineType, area);
+                changed = true;
+            }
+        }
+
         if (blockType == null || blockType == BlockType.EMPTY || blockId == null) {
             return;
         }
@@ -252,14 +279,18 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
 
         if (changed) {
             if (ref != null && commandBuffer != null) {
-                if (machine != null) {
+                if (areaMachine != null && areaMachineType != null) {
+                    commandBuffer.putComponent(ref, areaMachineType, areaMachine);
+                } else if (machine != null) {
                     commandBuffer.putComponent(ref, machineType, machine);
                 }
                 if (energy != null) {
                     commandBuffer.putComponent(ref, energyType, energy);
                 }
             } else if (holder != null) {
-                if (machine != null) {
+                if (areaMachine != null && areaMachineType != null) {
+                    holder.putComponent(areaMachineType, areaMachine);
+                } else if (machine != null) {
                     holder.putComponent(machineType, machine);
                 }
                 if (energy != null) {
@@ -267,6 +298,20 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
                 }
             }
             blockComponents.markNeedsSaving();
+        }
+    }
+
+    private void writeMachineComponent(
+            BlockComponentCompat.ChunkView blockComponents,
+            CommandBuffer<ChunkStore> commandBuffer,
+            Holder<ChunkStore> holder,
+            Ref<ChunkStore> ref,
+            MachineComponent machine,
+            AreaMachineComponent areaMachine) {
+        if (areaMachine != null && areaMachineType != null) {
+            putComponent(blockComponents, commandBuffer, holder, ref, areaMachineType, areaMachine);
+        } else if (machine != null) {
+            putComponent(blockComponents, commandBuffer, holder, ref, machineType, machine);
         }
     }
 

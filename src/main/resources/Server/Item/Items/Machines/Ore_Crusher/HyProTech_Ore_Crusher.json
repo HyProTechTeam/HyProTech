@@ -106,7 +106,16 @@
           "InputMask": 5,
           "OutputMask": 0,
           "Enabled": true
-        }
+        },
+		"HyProTech:area_machine": {
+			"MachineId": "HyProTech:ore_crusher",
+			"Tier": 0,
+			"Progress": 0,
+			"ProgressMax": 10000,
+			"Enabled": true,
+			"Working": false,
+			"LastAnimTier": 0
+		}
       }
     },
     "HitboxType": "HyProTech_Electric_Furnace_1x1_Tall",

@@ -14,6 +14,7 @@ import HyProTechTeam.item.ItemNodeComponent;
 import HyProTechTeam.item.ItemStorageConfigChunk;
 import HyProTechTeam.item.ItemStorageConfigComponent;
 import HyProTechTeam.machine.MachineComponent;
+import HyProTechTeam.machine.AreaMachineComponent;
 import HyProTechTeam.machine.MachineRegistry;
 import HyProTechTeam.machine.MachineSystem;
 import HyProTechTeam.machine.QuarryAreaManager;
@@ -42,6 +43,8 @@ import HyProTechTeam.ui.WindPage;
 import HyProTechTeam.interaction.OpenPoweredBenchInteraction;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.asset.HytaleAssetStore;
+import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.console.ConsoleSender;
@@ -156,12 +159,20 @@ public class HyProTech extends JavaPlugin {
                         MachineComponent.class,
                         HyProTechIds.MACHINE_COMPONENT_ID,
                         MachineComponent.CODEC);
+        ComponentType<ChunkStore, AreaMachineComponent> areaMachineType =
+                getChunkStoreRegistry().registerComponent(
+                        AreaMachineComponent.class,
+                        HyProTechIds.AREA_MACHINE_COMPONENT_ID,
+                        AreaMachineComponent.CODEC);
+
         HyProTechComponents.init(
-                energyType,
-                itemType,
-                storageType,
-                storageChunkType,
-                machineType);
+            energyType,
+            itemType,
+            storageType,
+            storageChunkType,
+            machineType,
+            areaMachineType
+        );
 
         MachineRegistry.register(new QuarryMachine());
         MachineRegistry.register(new OreCrusherMachine());
@@ -191,8 +202,8 @@ public class HyProTech extends JavaPlugin {
 
         getChunkStoreRegistry().registerSystem(new EnergyNetworkSystem(energyType));
         getChunkStoreRegistry().registerSystem(new ItemNetworkSystem(itemType));
-        getChunkStoreRegistry().registerSystem(new MachineSystem(machineType, energyType));
-        getEntityStoreRegistry().registerSystem(new PlayerUiSystem(energyType, itemType, machineType));
+        getChunkStoreRegistry().registerSystem(new MachineSystem(machineType, areaMachineType, energyType));
+        getEntityStoreRegistry().registerSystem(new PlayerUiSystem(energyType, itemType, machineType, areaMachineType));
 
         getCodecRegistry(Interaction.CODEC).register(
                 HyProTechIds.OPEN_UI_INTERACTION_ID,
@@ -214,6 +225,15 @@ public class HyProTech extends JavaPlugin {
                 HyProTechIds.UPGRADE_CABLE_NETWORK_INTERACTION_ID,
                 CableNetworkUpgradeInteraction.class,
                 CableNetworkUpgradeInteraction.CODEC);
+
+        getAssetRegistry().register(
+                HytaleAssetStore.builder(
+                        MachineUpgradeAsset.class,
+                        new DefaultAssetMap<>())
+                .setPath("MachineUpgrades")
+                .setCodec(MachineUpgradeAsset.CODEC)
+                .setKeyFunction(MachineUpgradeAsset::getId)
+                .build());
 
         getCommandRegistry().registerCommand(new HyProTechCommand(changelogManager));
 
@@ -263,7 +283,7 @@ public class HyProTech extends JavaPlugin {
                 this,
                 OpenCustomUIInteraction.CustomPageSupplier.class,
                 HyProTechIds.QUARRY_PAGE_ID,
-                (playerRef, blockRef) -> new QuarryPage(playerRef, blockRef, energyType, machineType));
+                (playerRef, blockRef) -> new QuarryPage(playerRef, blockRef, energyType, areaMachineType));
 
         getEventRegistry().registerGlobal(
                 DamageBlockEvent.class,
@@ -331,7 +351,7 @@ public class HyProTech extends JavaPlugin {
                     }
                     if (pos != null && TieredIdUtil.isTieredId(blockId, HyProTechIds.BLOCK_QUARRY)) {
                         if (world != null) {
-                            MachineComponent machine = getMachineAt(world, pos, machineType);
+                            AreaMachineComponent machine = getAreaMachineAt(world, pos, areaMachineType);
                             int width = machine == null ? 5 : machine.getAreaWidth();
                             int depth = machine == null ? 5 : machine.getAreaDepth();
                             QuarryAreaManager.hideArea(world, pos, width, depth);
@@ -515,6 +535,19 @@ public class HyProTech extends JavaPlugin {
             World world,
             Vector3i pos,
             ComponentType<ChunkStore, MachineComponent> machineType) {
+        if (world == null || pos == null) {
+            return null;
+        }
+        if (pos.getY() < ChunkUtil.MIN_Y || pos.getY() >= ChunkUtil.HEIGHT) {
+            return null;
+        }
+        return BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), machineType);
+    }
+
+    private static AreaMachineComponent getAreaMachineAt(
+            World world,
+            Vector3i pos,
+            ComponentType<ChunkStore, AreaMachineComponent> machineType) {
         if (world == null || pos == null) {
             return null;
         }

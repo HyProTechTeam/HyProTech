@@ -1,26 +1,26 @@
 package HyProTechTeam.ui;
 
-import HyProTechTeam.ChunkCompat;
 import HyProTechTeam.BlockComponentCompat;
-import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
+import HyProTechTeam.HyProTechComponents;
 import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.UpgradePersistence;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergyUnits;
-import HyProTechTeam.machine.QuarryConfig;
+import HyProTechTeam.machine.AreaMachineComponent;
 import HyProTechTeam.machine.MachineComponent;
 import HyProTechTeam.machine.MachineItemAccess;
 import HyProTechTeam.machine.QuarryAreaManager;
+import HyProTechTeam.machine.QuarryConfig;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.math.vector.Vector3i;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.inventory.Inventory;
@@ -33,14 +33,13 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
-import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
     private static final String ACTION_UPGRADE = "Upgrade";
@@ -87,7 +86,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
 
     private Ref<ChunkStore> blockRef;
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
-    private final ComponentType<ChunkStore, MachineComponent> machineType;
+    private final ComponentType<ChunkStore, AreaMachineComponent> machineType;
     private Vector3i blockPosition;
     private int lastEnergy = Integer.MIN_VALUE;
     private int lastCapacity = Integer.MIN_VALUE;
@@ -112,7 +111,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
             PlayerRef playerRef,
             Ref<ChunkStore> blockRef,
             ComponentType<ChunkStore, EnergyNodeComponent> energyType,
-            ComponentType<ChunkStore, MachineComponent> machineType) {
+            ComponentType<ChunkStore, AreaMachineComponent> machineType) {
         super(playerRef, CustomPageLifetime.CanDismiss, SideToggleEvent.CODEC);
         this.blockRef = blockRef;
         this.energyType = energyType;
@@ -149,13 +148,14 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
             return;
         }
 
-        MachineComponent machine = resolveMachine(world);
+        AreaMachineComponent machine = resolveMachine(world);
         if (machine == null) {
-            machine = new MachineComponent();
+            machine = new AreaMachineComponent();
         }
         EnergyNodeComponent node = resolveNode(world);
+        Vector3i pos = resolveBlockPosition(world);
 
-        int tier = QuarryConfig.clampTier(machine.getTier());
+        int tier = resolveCurrentTier(world, pos, machine);
         int maxArea = QuarryConfig.getMaxAreaForTier(tier);
         int width = clampArea(normalizeArea(machine.getAreaWidth()), maxArea);
         int depth = clampArea(normalizeArea(machine.getAreaDepth()), maxArea);
@@ -163,9 +163,8 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         int newWidth = width;
         int newDepth = depth;
         boolean newVisible = visible;
-        Vector3i pos = resolveBlockPosition(world);
         QuarryAreaManager.TorchBounds torchBounds =
-                pos == null ? null : QuarryAreaManager.getTorchBounds(world, pos, machine.getTier() );
+                pos == null ? null : QuarryAreaManager.getTorchBounds(world, pos, tier);
         boolean hasTorchBounds = torchBounds != null;
 
         String action = data.getAction();
@@ -179,7 +178,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
             }
         }
         if (ACTION_UPGRADE.equalsIgnoreCase(action)) {
-            if (!handleUpgrade(playerRef, store, world, machine, node)) {
+            if (!handleUpgrade(playerRef, store, world, pos, machine, node)) {
                 sendUpdate(new UICommandBuilder());
             }
             return;
@@ -255,9 +254,9 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
 
         if (changed) {
             UICommandBuilder update = new UICommandBuilder();
-            updateArea(update, machine);
+            updateArea(update, world, pos, machine);
             updateControls(update, machine);
-            String reqKey = updateUpgradePanel(update, machine, getPlayerInventory(store));
+            String reqKey = updateUpgradePanel(update, world, pos, machine, getPlayerInventory(store));
             if (!reqKey.equals(lastReqKey)) {
                 lastReqKey = reqKey;
             }
@@ -271,11 +270,11 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         update(node, null, false);
     }
 
-    public void update(EnergyNodeComponent node, MachineComponent machine) {
+    public void update(EnergyNodeComponent node, AreaMachineComponent machine) {
         update(node, machine, false);
     }
 
-    private void update(EnergyNodeComponent node, MachineComponent machine, boolean force) {
+    private void update(EnergyNodeComponent node, AreaMachineComponent machine, boolean force) {
         if (node == null) {
             return;
         }
@@ -287,13 +286,15 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
 
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
         Store<EntityStore> store = playerEntityRef == null ? null : playerEntityRef.getStore();
+        World world = getWorld(store);
+        Vector3i pos = resolveBlockPosition(world);
         ItemContainer inventory = store == null ? null : getPlayerInventory(store);
 
         UICommandBuilder update = new UICommandBuilder();
         boolean changed = updateEnergy(update, node);
-        changed |= updateArea(update, machine);
+        changed |= updateArea(update, world, pos, machine);
         changed |= updateControls(update, machine);
-        String reqKey = updateUpgradePanel(update, machine, inventory);
+        String reqKey = updateUpgradePanel(update, world, pos, machine, inventory);
         if (!reqKey.equals(lastReqKey)) {
             lastReqKey = reqKey;
             changed = true;
@@ -316,7 +317,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         update.set("#QuarryToggleButton.Text", DISABLE_LABEL);
         update.set("#QuarryReplaceStatus.Text", REPLACE_STATUS_OFF);
         update.set("#QuarryReplaceToggleButton.Text", REPLACE_ENABLE_LABEL);
-        updateUpgradePanel(update, null, null);
+        updateUpgradePanel(update, null, null, null, null);
     }
 
     private boolean updateForWorld(UICommandBuilder update, World world, ItemContainer inventory) {
@@ -324,14 +325,15 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
             return false;
         }
         EnergyNodeComponent node = resolveNode(world);
-        MachineComponent machine = resolveMachine(world);
+        AreaMachineComponent machine = resolveMachine(world);
+        Vector3i pos = resolveBlockPosition(world);
         if (node == null) {
             return false;
         }
         boolean changed = updateEnergy(update, node);
-        changed |= updateArea(update, machine);
+        changed |= updateArea(update, world, pos, machine);
         changed |= updateControls(update, machine);
-        String reqKey = updateUpgradePanel(update, machine, inventory);
+        String reqKey = updateUpgradePanel(update, world, pos, machine, inventory);
         if (!reqKey.equals(lastReqKey)) {
             lastReqKey = reqKey;
             changed = true;
@@ -451,17 +453,17 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         return changed;
     }
 
-    private boolean updateArea(UICommandBuilder update, MachineComponent machine) {
-        int tier = machine == null ? QuarryConfig.MIN_TIER : QuarryConfig.clampTier(machine.getTier());
+    private boolean updateArea(
+            UICommandBuilder update,
+            World world,
+            Vector3i pos,
+            AreaMachineComponent machine) {
+        int tier = resolveCurrentTier(world, pos, machine);
         int maxArea = QuarryConfig.getMaxAreaForTier(tier);
         int width = clampArea(normalizeArea(machine == null ? 0 : machine.getAreaWidth()), maxArea);
         int depth = clampArea(normalizeArea(machine == null ? 0 : machine.getAreaDepth()), maxArea);
-        Ref<EntityStore> playerEntityRef = playerRef.getReference();
-        Store<EntityStore> store = playerEntityRef == null ? null : playerEntityRef.getStore();
-        World world = getWorld(store);
-        Vector3i pos = resolveBlockPosition(world);
         QuarryAreaManager.TorchBounds torchBounds =
-                world != null && pos != null ? QuarryAreaManager.getTorchBounds(world, pos, machine.getTier() ) : null;
+                world != null && pos != null ? QuarryAreaManager.getTorchBounds(world, pos, tier) : null;
         String torchText = "";
         if (torchBounds != null) {
             width = torchBounds.getWidth();
@@ -499,7 +501,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         return changed;
     }
 
-    private boolean updateControls(UICommandBuilder update, MachineComponent machine) {
+    private boolean updateControls(UICommandBuilder update, AreaMachineComponent machine) {
         boolean changed = false;
         boolean enabled = machine == null || machine.isEnabled();
         if (lastEnabled == null || enabled != lastEnabled) {
@@ -537,46 +539,63 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         return changed;
     }
 
-    private String updateUpgradePanel(UICommandBuilder update, MachineComponent machine, ItemContainer inventory) {
-        int tier = machine == null ? QuarryConfig.MIN_TIER : QuarryConfig.clampTier(machine.getTier());
+    private String updateUpgradePanel(
+            UICommandBuilder update,
+            World world,
+            Vector3i pos,
+            AreaMachineComponent machine,
+            ItemContainer inventory) {
+        int tier = resolveCurrentTier(world, pos, machine);
         if (tier != lastTier) {
             update.set("#QuarryTier.Text", "Tier: " + QuarryConfig.getTierName(tier));
             lastTier = tier;
         }
 
-        boolean hasNextTier = QuarryConfig.hasNextTier(tier);
+        MachineUpgradeAsset asset = resolveUpgradeAsset(world, pos);
+        int nextTier = tier + 1;
+        boolean hasNextTier = asset != null && asset.canUpgradeTo(nextTier);
+        String nextBlockId = hasNextTier ? asset.resolveBlockIdForTier(nextTier) : null;
+        BlockType nextBlockType = nextBlockId == null ? null : BlockType.getAssetMap().getAsset(nextBlockId);
+        if (nextBlockType == null || nextBlockType == BlockType.EMPTY) {
+            hasNextTier = false;
+        }
+
         String nextText = hasNextTier
-                ? "Next: " + QuarryConfig.getTierName(tier + 1)
+                ? "Next: " + QuarryConfig.getTierName(nextTier)
                 : "Next: Max";
         update.set("#QuarryNextTier.Text", nextText);
 
         String statsText = hasNextTier
-                ? "Capacity: " + EnergyUnits.formatJoules(QuarryConfig.getCapacityForTier(tier + 1))
-                        + " | Consumption: "
-                        + EnergyUnits.formatJoulesPerSecond(QuarryConfig.getConsumptionPerSecond(tier + 1))
-                        + " | Speed: " + String.format(java.util.Locale.US, "%.2fs",
-                                QuarryConfig.getMiningSecondsForTier(tier + 1))
-                        + " | Max Area: " + QuarryConfig.getMaxAreaForTier(tier + 1)
-                        + "x" + QuarryConfig.getMaxAreaForTier(tier + 1)
+                ? buildNextTierStatsFromPrototype(nextBlockType, nextTier)
                 : "Max tier reached.";
         update.set("#QuarryUpgradeStats.Text", statsText);
 
-        QuarryConfig.Requirement[] requirements =
-                hasNextTier ? QuarryConfig.getUpgradeRequirements(tier)
-                        : new QuarryConfig.Requirement[0];
-        int[] owned = new int[requirements.length];
+        List<MachineUpgradeAsset.ItemAmount> requirements = List.of();
+        if (hasNextTier) {
+            MachineUpgradeAsset.TierData tierData = asset.getUpgradeTierData(nextTier);
+            if (tierData != null && tierData.getRequirements() != null) {
+                requirements = tierData.getRequirements();
+            }
+        }
+
+        int visibleCount = Math.min(requirements.size(), UPGRADE_ROW_IDS.length);
+        int[] owned = new int[visibleCount];
         boolean canUpgrade = hasNextTier && inventory != null;
         StringBuilder reqKey = new StringBuilder();
-        for (int i = 0; i < requirements.length; i++) {
-            QuarryConfig.Requirement requirement = requirements[i];
-            owned[i] = inventory == null ? 0 : countItem(inventory, requirement.getItemId());
-            if (owned[i] < requirement.getQuantity()) {
+        for (int i = 0; i < visibleCount; i++) {
+            MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
+            String itemId = requirement == null ? "" : requirement.getItemId();
+            int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
+            owned[i] = inventory == null ? 0 : countItem(inventory, itemId);
+            if (owned[i] < requiredQty) {
                 canUpgrade = false;
             }
-            reqKey.append(requirement.getItemId())
+            reqKey.append(itemId)
                     .append('=')
                     .append(owned[i])
-                    .append('/');
+                    .append('/')
+                    .append(requiredQty)
+                    .append(';');
         }
 
         String buttonText = hasNextTier
@@ -590,13 +609,15 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         update.set("#UpgradeReqEmpty.Text", "No further upgrades.");
         update.set("#UpgradeReqEmpty.Visible", !hasNextTier);
         for (int i = 0; i < UPGRADE_ROW_IDS.length; i++) {
-            boolean visible = hasNextTier && i < requirements.length;
+            boolean visible = hasNextTier && i < visibleCount;
             update.set(UPGRADE_ROW_IDS[i] + ".Visible", visible);
             if (visible) {
-                QuarryConfig.Requirement requirement = requirements[i];
-                update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(requirement.getItemId()));
-                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(requirement.getItemId()));
-                update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requirement.getQuantity());
+                MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
+                String itemId = requirement == null ? "" : requirement.getItemId();
+                int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
+                update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(itemId));
+                update.set(UPGRADE_NAME_IDS[i] + ".Text", UiItemIds.resolveItemDisplayName(requirement.getItemId()));
+                update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requiredQty);
             } else {
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", "");
                 update.set(UPGRADE_NAME_IDS[i] + ".Text", "");
@@ -608,18 +629,56 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         return reqKey.toString();
     }
 
+    private String buildNextTierStatsFromPrototype(BlockType targetType, int nextTier) {
+        int capacity = 0;
+        int consumption = 0;
+        int progressMax = 0;
+        int maxArea = QuarryConfig.getMaxAreaForTier(nextTier);
+
+        if (targetType != null && targetType.getBlockEntity() != null) {
+            Holder<ChunkStore> proto = targetType.getBlockEntity();
+            if (energyType != null) {
+                EnergyNodeComponent protoEnergy = proto.getComponent(energyType);
+                if (protoEnergy != null) {
+                    capacity = protoEnergy.getCapacity();
+                    consumption = protoEnergy.getConsumption();
+                }
+            }
+            if (machineType != null) {
+                AreaMachineComponent protoMachine = proto.getComponent(machineType);
+                if (protoMachine != null) {
+                    progressMax = protoMachine.getProgressMax();
+                    if (protoMachine.getAreaWidth() > 0 && protoMachine.getAreaDepth() > 0) {
+                        maxArea = Math.max(protoMachine.getAreaWidth(), protoMachine.getAreaDepth());
+                    }
+                }
+            }
+        }
+
+        double seconds = progressMax > 0
+                ? progressMax / 20.0
+                : QuarryConfig.getMiningSecondsForTier(nextTier);
+
+        return "Capacity: " + EnergyUnits.formatJoules(capacity)
+                + " | Consumption: " + EnergyUnits.formatJoulesPerSecond(consumption)
+                + " | Speed: " + String.format(Locale.US, "%.2fs", seconds)
+                + " | Max Area: " + maxArea + "x" + maxArea;
+    }
+
     private boolean handleUpgrade(
             Ref<EntityStore> playerRef,
             Store<EntityStore> store,
             World world,
-            MachineComponent machine,
+            Vector3i pos,
+            AreaMachineComponent machine,
             EnergyNodeComponent node) {
-        if (world == null || machine == null || node == null) {
+        if (world == null || pos == null || machine == null || node == null) {
             return false;
         }
-        int currentTier = QuarryConfig.clampTier(machine.getTier());
-        if (!QuarryConfig.hasNextTier(currentTier)) {
-            sendPlayerMessage(playerRef, store, "Quarry is already at max tier.");
+
+        MachineUpgradeAsset.TransitionPlan plan = MachineUpgradeAsset.planUpgrade(world, pos, 1);
+        if (plan == null) {
+            sendPlayerMessage(playerRef, store, "Quarry cannot be upgraded further.");
             return false;
         }
 
@@ -628,10 +687,15 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
             return false;
         }
 
-        QuarryConfig.Requirement[] requirements =
-                QuarryConfig.getUpgradeRequirements(currentTier);
-        List<ItemStack> stacks = new ArrayList<>(requirements.length);
-        for (QuarryConfig.Requirement requirement : requirements) {
+        List<MachineUpgradeAsset.ItemAmount> requirements = plan.getItems();
+        List<ItemStack> stacks = new ArrayList<>(requirements.size());
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
+            if (requirement == null
+                    || requirement.getItemId() == null
+                    || requirement.getItemId().isEmpty()
+                    || requirement.getQuantity() <= 0) {
+                continue;
+            }
             stacks.add(new ItemStack(requirement.getItemId(), requirement.getQuantity()));
         }
 
@@ -648,28 +712,49 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
             }
         }
 
-        int nextTier = currentTier + 1;
-        machine.setTier(nextTier);
-        applyTier(machine, node, nextTier);
-
-        storeMachine(world, machine);
-        storeNode(world, node);
-
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos != null) {
-            String upgradedId = TieredIdUtil.buildTieredId(HyProTechIds.BLOCK_QUARRY, nextTier);
-            BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
-            String blockId = blockType == null ? null : blockType.getId();
-            upgradedId = TieredIdUtil.applyNamespace(blockId, HyProTechIds.BLOCK_QUARRY, upgradedId);
-            UpgradePersistence.queueBlockSwapWithContainer(world, pos, upgradedId, node);
+        if (!UpgradePersistence.executeTierTransition(world, pos, plan)) {
+            if (!stacks.isEmpty()) {
+                inventory.addItemStacks(stacks);
+            }
+            sendPlayerMessage(playerRef, store, "Upgrade failed.");
+            return false;
         }
 
         sendPlayerMessage(
                 playerRef,
                 store,
-                "Upgraded quarry to " + QuarryConfig.getTierName(nextTier) + ".");
+                "Upgraded quarry to " + resolveCurrentTier(world, pos, machine) + ".");
         update(node, machine, true);
         return true;
+    }
+
+    private MachineUpgradeAsset resolveUpgradeAsset(World world, Vector3i pos) {
+        if (world != null && pos != null) {
+            BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
+            if (blockType != null && blockType.getId() != null) {
+                MachineUpgradeAsset byBlock = MachineUpgradeAsset.findForBlockId(blockType.getId());
+                if (byBlock != null) {
+                    return byBlock;
+                }
+            }
+        }
+        return MachineUpgradeAsset.findByBaseBlockId(HyProTechIds.BLOCK_QUARRY);
+    }
+
+    private int resolveCurrentTier(World world, Vector3i pos, AreaMachineComponent machine) {
+        if (world != null && pos != null) {
+            BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
+            if (blockType != null && blockType.getId() != null) {
+                MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockType.getId());
+                if (asset != null) {
+                    int resolved = asset.resolveTierFromBlockId(blockType.getId());
+                    if (resolved >= 0) {
+                        return resolved;
+                    }
+                }
+            }
+        }
+        return machine == null ? QuarryConfig.MIN_TIER : Math.max(0, machine.getTier());
     }
 
     private boolean handleTakeItems(Store<EntityStore> store) {
@@ -748,22 +833,6 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         sendPlayerMessage(playerRef.getReference(), store, "No space for Border Torch.");
     }
 
-    private void applyTier(MachineComponent machine, EnergyNodeComponent node, int tier) {
-        int capacity = QuarryConfig.getCapacityForTier(tier);
-        node.setCapacity(capacity);
-        if (node.getEnergy() > capacity) {
-            node.setEnergy(capacity);
-        }
-        node.setConsumption(QuarryConfig.getConsumptionPerSecond(tier));
-        node.setMaxTransfer(QuarryConfig.getMaxTransferForTier(tier));
-
-        int progressMax = QuarryConfig.getMiningDelayTicks(tier);
-        machine.setProgressMax(progressMax);
-        if (machine.getProgress() > progressMax) {
-            machine.setProgress(progressMax);
-        }
-    }
-
     private ItemContainer getPlayerInventory(Store<EntityStore> store) {
         if (store == null) {
             return null;
@@ -813,30 +882,6 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         return total;
     }
 
-    private String formatRequirementName(String itemId) {
-        if (itemId == null) {
-            return "";
-        }
-        String name = itemId;
-        String ingotPrefix = "Ingredient_Bar_";
-        if (name.startsWith(ingotPrefix)) {
-            name = name.substring(ingotPrefix.length()) + " Ingot";
-        }
-        String hidePrefix = "Ingredient_Hide_";
-        if (name.startsWith(hidePrefix)) {
-            name = name.substring(hidePrefix.length()) + " Hide";
-        }
-        String leatherPrefix = "Ingredient_Leather_";
-        if (name.startsWith(leatherPrefix)) {
-            name = name.substring(leatherPrefix.length()) + " Leather";
-        }
-        String ingredientPrefix = "Ingredient_";
-        if (name.startsWith(ingredientPrefix)) {
-            name = name.substring(ingredientPrefix.length());
-        }
-        return name.replace('_', ' ');
-    }
-
     Ref<ChunkStore> resolveBlockRef(World world) {
         if (world == null) {
             return blockRef;
@@ -874,16 +919,33 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         }
     }
 
-    private MachineComponent resolveMachine(World world) {
+    private AreaMachineComponent resolveMachine(World world) {
         if (world == null) {
             return null;
         }
         Vector3i pos = resolveBlockPosition(world);
         if (pos != null) {
-            MachineComponent node =
+            AreaMachineComponent node =
                     BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), machineType);
             if (node != null) {
                 return node;
+            }
+            if (HyProTechComponents.MACHINE != null) {
+                MachineComponent legacy =
+                        BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.MACHINE);
+                if (legacy != null) {
+                    AreaMachineComponent migrated = new AreaMachineComponent();
+                    migrated.setMachineId(legacy.getMachineId());
+                    migrated.setTier(legacy.getTier());
+                    migrated.setProgress(legacy.getProgress());
+                    migrated.setProgressMax(legacy.getProgressMax());
+                    migrated.setEnabled(legacy.isEnabled());
+                    migrated.setWorking(legacy.isWorking());
+                    migrated.setLastAnimTier(legacy.getLastAnimTier());
+                    BlockComponentCompat.put(world, pos.getX(), pos.getY(), pos.getZ(), machineType, migrated);
+                    BlockComponentCompat.remove(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.MACHINE);
+                    return migrated;
+                }
             }
         }
         Ref<ChunkStore> resolvedRef = resolveBlockRef(world);
@@ -895,25 +957,7 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         }
     }
 
-    private void storeNode(World world, EnergyNodeComponent node) {
-        if (world == null || node == null) {
-            return;
-        }
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos != null) {
-            BlockComponentCompat.put(world, pos.getX(), pos.getY(), pos.getZ(), energyType, node);
-            return;
-        }
-        Ref<ChunkStore> resolvedRef = resolveBlockRef(world);
-        Store<ChunkStore> chunkStore = world.getChunkStore().getStore();
-        try {
-            chunkStore.putComponent(resolvedRef, energyType, node);
-        } catch (IllegalStateException ignored) {
-            // Ref may be stale right after a block swap.
-        }
-    }
-
-    private void storeMachine(World world, MachineComponent machine) {
+    private void storeMachine(World world, AreaMachineComponent machine) {
         if (world == null || machine == null) {
             return;
         }
@@ -935,15 +979,19 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         if (store == null || playerRef == null) {
             return;
         }
-        Player player = store.getComponent(playerRef, Player.getComponentType());
+        Player player = store.getComponent(playerEntityRef(playerRef), Player.getComponentType());
         if (player == null) {
             return;
         }
-        com.hypixel.hytale.server.core.universe.PlayerRef target =
-                store.getComponent(playerRef, com.hypixel.hytale.server.core.universe.PlayerRef.getComponentType());
+        PlayerRef target = store.getComponent(playerEntityRef(playerRef), PlayerRef.getComponentType());
         if (target != null) {
             target.sendMessage(Message.raw(text));
         }
+    }
+
+    private Ref<EntityStore> playerEntityRef(Ref<EntityStore> fallback) {
+        Ref<EntityStore> ref = playerRef.getReference();
+        return ref != null ? ref : fallback;
     }
 
     Vector3i resolveBlockPosition(World world) {
@@ -960,7 +1008,6 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         blockPosition = new Vector3i(found);
         return blockPosition;
     }
-
 
     private World getWorld(Store<EntityStore> store) {
         EntityStore entityStore = store == null ? null : store.getExternalData();
@@ -1020,5 +1067,4 @@ public class QuarryPage extends InteractiveCustomUIPage<SideToggleEvent> {
         }
         return value;
     }
-
 }

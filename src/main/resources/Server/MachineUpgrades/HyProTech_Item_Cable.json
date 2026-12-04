@@ -1,0 +1,47 @@
+{
+  "BaseBlockId": "HyProTech_Item_Cable",
+  "TierPrefix": "_T",
+  "MaxAllowedTier": 5,
+  "Tiers": {
+    "1": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Strip_Iron", "Quantity": 3 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Strip_Iron", "Quantity": 3 }
+      ]
+    },
+    "2": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Strip_Bronze", "Quantity": 3 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Strip_Bronze", "Quantity": 3 }
+      ]
+    },
+    "3": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Strip_Steel", "Quantity": 3 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Strip_Steel", "Quantity": 3 }
+      ]
+    },
+    "4": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Strip_Adamantite", "Quantity": 3 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Strip_Adamantite", "Quantity": 3 }
+      ]
+    },
+    "5": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Strip_Mithril", "Quantity": 3 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Strip_Mithril", "Quantity": 3 }
+      ]
+    }
+  }
+}

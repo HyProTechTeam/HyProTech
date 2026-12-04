@@ -1306,13 +1306,6 @@ public final class MacConfigBridge {
                 tierCount,
                 minAreaValue);
 
-        QuarryConfig.Requirement[][] requirements = buildRequirementTable(
-                value == null ? null : value.upgradeRequirements,
-                base == null ? null : base.upgradeRequirements,
-                tierCount,
-                QuarryConfig.Requirement::new,
-                QuarryConfig.Requirement.class);
-
         QuarryConfig.ConfigData data = new QuarryConfig.ConfigData();
         setField(data, "baseArea", baseArea);
         setField(data, "minArea", minArea);
@@ -1324,7 +1317,6 @@ public final class MacConfigBridge {
         setField(data, "capacity", capacity);
         setField(data, "consumptionPerSecond", consumptionPerSecond);
         setField(data, "maxArea", maxArea);
-        setField(data, "upgradeRequirements", requirements);
         setField(data, "forceReplaceBlocks", forceReplace);
         return data;
     }
@@ -2122,25 +2114,10 @@ public final class MacConfigBridge {
                 QuarryConfig.MIN_TIER,
                 QuarryConfig.MAX_TIER,
                 QuarryConfig::getTierName);
-        defaults.quarry.capacity = buildIntList(
-                QuarryConfig.MIN_TIER,
-                QuarryConfig.MAX_TIER,
-                QuarryConfig::getCapacityForTier);
-        defaults.quarry.consumptionPerSecond = buildIntList(
-                QuarryConfig.MIN_TIER,
-                QuarryConfig.MAX_TIER,
-                QuarryConfig::getConsumptionPerSecond);
         defaults.quarry.maxArea = buildIntList(
                 QuarryConfig.MIN_TIER,
                 QuarryConfig.MAX_TIER,
                 QuarryConfig::getMaxAreaForTier);
-        defaults.quarry.upgradeRequirements = buildRequirementGroups(
-                QuarryConfig.MIN_TIER,
-                QuarryConfig.MAX_TIER,
-                tier -> toSettingRequirements(
-                        QuarryConfig.getUpgradeRequirements(tier),
-                        QuarryConfig.Requirement::getItemId,
-                        QuarryConfig.Requirement::getQuantity));
         defaults.quarry.forceReplaceBlocks = QuarryConfig.isForceReplaceBlocks();
 
         return defaults;

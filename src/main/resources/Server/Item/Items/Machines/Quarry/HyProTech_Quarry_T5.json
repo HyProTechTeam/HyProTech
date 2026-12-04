@@ -73,7 +73,20 @@
                     "InputMask": 63,
                     "OutputMask": 0,
                     "Enabled": true
-                }
+                },
+				"HyProTech:area_machine": {
+					"MachineId": "HyProTech:quarry",
+					"Tier": 0,
+					"Progress": 0,
+					"ProgressMax": 10,
+					"Enabled": true,
+					"Working": false,
+					"LastAnimTier": 0,
+					"AreaWidth": 50,
+					"AreaDepth": 50,
+					"AreaVisible": false,
+					"ReplaceMinedBlocks": false
+				}
             }
         },
         "State": {

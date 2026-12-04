@@ -4,14 +4,11 @@ import HyProTechTeam.config.ConfigArrays;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
-import com.hypixel.hytale.codec.codecs.array.DoubleArrayCodec;
 import com.hypixel.hytale.codec.codecs.array.IntArrayCodec;
 import com.hypixel.hytale.codec.codecs.simple.BooleanCodec;
 import com.hypixel.hytale.codec.codecs.simple.DoubleCodec;
 import com.hypixel.hytale.codec.codecs.simple.IntegerCodec;
 import com.hypixel.hytale.codec.codecs.simple.StringCodec;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class QuarryConfig {
     public static final int MIN_TIER = 0;
@@ -26,7 +23,6 @@ public final class QuarryConfig {
     private static final DoubleCodec DOUBLE_CODEC = new DoubleCodec();
     private static final BooleanCodec BOOLEAN_CODEC = new BooleanCodec();
     private static final IntArrayCodec INT_ARRAY_CODEC = new IntArrayCodec();
-    private static final DoubleArrayCodec DOUBLE_ARRAY_CODEC = new DoubleArrayCodec();
     private static final ArrayCodec<String> STRING_ARRAY_CODEC =
             new ArrayCodec<>(STRING_CODEC, String[]::new);
 
@@ -47,60 +43,6 @@ public final class QuarryConfig {
             "Quantum"
     };
 
-    public static final class Requirement {
-        private String itemId;
-        private int quantity;
-
-        public static final BuilderCodec<Requirement> CODEC =
-                BuilderCodec.builder(Requirement.class, Requirement::new)
-                    .append(new KeyedCodec<>("ItemId", STRING_CODEC),
-                            (requirement, value) -> requirement.itemId = normalizeItemId(value),
-                            requirement -> requirement.itemId)
-                    .add()
-                    .append(new KeyedCodec<>("Quantity", INTEGER_CODEC),
-                            (requirement, value) -> requirement.quantity = normalizeQuantity(value),
-                            requirement -> requirement.quantity)
-                    .add()
-                    .build();
-
-        public Requirement() {
-            this("", 0);
-        }
-
-        public Requirement(String itemId, int quantity) {
-            this.itemId = normalizeItemId(itemId);
-            this.quantity = normalizeQuantity(quantity);
-        }
-
-        public String getItemId() {
-            return itemId;
-        }
-
-        public int getQuantity() {
-            return quantity;
-        }
-    }
-
-    private static final Requirement[] NO_REQUIREMENTS = new Requirement[0];
-
-    private static final int[] DEFAULT_CAPACITY = {
-            5000,
-            50000,
-            100000,
-            200000,
-            600000,
-            1000000
-    };
-
-    private static final int[] DEFAULT_CONSUMPTION_PER_SECOND = {
-            2000,
-            4000,
-            7900,
-            15500,
-            30500,
-            60000
-    };
-
     private static final int[] DEFAULT_MAX_AREA = {
             5,
             10,
@@ -110,42 +52,8 @@ public final class QuarryConfig {
             50
     };
 
-    private static final Requirement[][] DEFAULT_UPGRADE_REQUIREMENTS = {
-            new Requirement[] {
-                    new Requirement("Ingredient_Bar_Copper", 1),
-                    new Requirement("Ingredient_Hide_Medium", 1)
-            },
-            new Requirement[] {
-                    new Requirement("Ingredient_Bar_Iron", 1),
-                    new Requirement("Ingredient_Fire_Essence", 1)
-            },
-            new Requirement[] {
-                    new Requirement("Ingredient_Bar_Silver", 1),
-                    new Requirement("Ingredient_Bar_Cobalt", 1)
-            },
-            new Requirement[] {
-                    new Requirement("Ingredient_Bar_Gold", 1),
-                    new Requirement("Ingredient_Bar_Thorium", 1),
-                    new Requirement("Ingredient_Fire_Essence", 1)
-            },
-            new Requirement[] {
-                    new Requirement("Ingredient_Bar_Adamantite", 1),
-                    new Requirement("Ingredient_Bar_Cobalt", 1),
-                    new Requirement("Ingredient_Hide_Medium", 1)
-            },
-            new Requirement[0]
-    };
-
-    private static final ArrayCodec<Requirement> REQUIREMENT_ARRAY_CODEC =
-            ArrayCodec.ofBuilderCodec(Requirement.CODEC, Requirement[]::new);
-    private static final ArrayCodec<Requirement[]> REQUIREMENT_TABLE_CODEC =
-            new ArrayCodec<>(REQUIREMENT_ARRAY_CODEC, Requirement[][]::new);
-
     private static String[] tierNames = DEFAULT_TIER_NAMES.clone();
-    private static int[] capacity = DEFAULT_CAPACITY.clone();
-    private static int[] consumptionPerSecond = DEFAULT_CONSUMPTION_PER_SECOND.clone();
     private static int[] maxArea = DEFAULT_MAX_AREA.clone();
-    private static Requirement[][] upgradeRequirements = copyRequirements(DEFAULT_UPGRADE_REQUIREMENTS);
     private static double basicSpeedSeconds = DEFAULT_BASIC_SPEED_SECONDS;
     private static double quantumSpeedSeconds = DEFAULT_QUANTUM_SPEED_SECONDS;
     private static int backfillPlaceDelayTicks = DEFAULT_BACKFILL_PLACE_DELAY_TICKS;
@@ -211,22 +119,6 @@ public final class QuarryConfig {
                             },
                             config -> config.tierNames)
                     .add()
-                    .append(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
-                            (config, value) -> {
-                                if (value != null) {
-                                    config.capacity = value;
-                                }
-                            },
-                            config -> config.capacity)
-                    .add()
-                    .append(new KeyedCodec<>("ConsumptionPerSecond", INT_ARRAY_CODEC),
-                            (config, value) -> {
-                                if (value != null) {
-                                    config.consumptionPerSecond = value;
-                                }
-                            },
-                            config -> config.consumptionPerSecond)
-                    .add()
                     .append(new KeyedCodec<>("MaxArea", INT_ARRAY_CODEC),
                             (config, value) -> {
                                 if (value != null) {
@@ -234,14 +126,6 @@ public final class QuarryConfig {
                                 }
                             },
                             config -> config.maxArea)
-                    .add()
-                    .append(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
-                            (config, value) -> {
-                                if (value != null) {
-                                    config.upgradeRequirements = value;
-                                }
-                            },
-                            config -> config.upgradeRequirements)
                     .add()
                     .append(new KeyedCodec<>("ForceReplaceBlocks", BOOLEAN_CODEC),
                             (config, value) -> {
@@ -260,10 +144,7 @@ public final class QuarryConfig {
         private int backfillPlaceDelayTicks = DEFAULT_BACKFILL_PLACE_DELAY_TICKS;
         private int backfillPostDelayTicks = DEFAULT_BACKFILL_POST_DELAY_TICKS;
         private String[] tierNames = DEFAULT_TIER_NAMES.clone();
-        private int[] capacity = DEFAULT_CAPACITY.clone();
-        private int[] consumptionPerSecond = DEFAULT_CONSUMPTION_PER_SECOND.clone();
         private int[] maxArea = DEFAULT_MAX_AREA.clone();
-        private Requirement[][] upgradeRequirements = copyRequirements(DEFAULT_UPGRADE_REQUIREMENTS);
         private boolean forceReplaceBlocks = DEFAULT_FORCE_REPLACE_BLOCKS;
 
         public ConfigData() {
@@ -293,15 +174,8 @@ public final class QuarryConfig {
                 normalizeDelayTicks(data.backfillPostDelayTicks, DEFAULT_BACKFILL_POST_DELAY_TICKS);
 
         tierNames = ConfigArrays.mergeStringArray(data.tierNames, DEFAULT_TIER_NAMES, TIER_COUNT);
-        capacity = ConfigArrays.mergeIntArray(data.capacity, DEFAULT_CAPACITY, TIER_COUNT, 0);
-        consumptionPerSecond = ConfigArrays.mergeIntArray(
-                data.consumptionPerSecond,
-                DEFAULT_CONSUMPTION_PER_SECOND,
-                TIER_COUNT,
-                0);
         maxArea = ConfigArrays.mergeIntArray(data.maxArea, DEFAULT_MAX_AREA, TIER_COUNT, MIN_AREA);
         clampMaxArea();
-        upgradeRequirements = mergeRequirements(data.upgradeRequirements, DEFAULT_UPGRADE_REQUIREMENTS);
         forceReplaceBlocks = data.forceReplaceBlocks;
     }
 
@@ -323,18 +197,6 @@ public final class QuarryConfig {
         return tierNames[clampTier(tier)];
     }
 
-    public static int getCapacityForTier(int tier) {
-        return capacity[clampTier(tier)];
-    }
-
-    public static int getConsumptionPerSecond(int tier) {
-        return consumptionPerSecond[clampTier(tier)];
-    }
-
-    public static int getMaxTransferForTier(int tier) {
-        return Math.max(1, getConsumptionPerSecond(tier));
-    }
-
     public static int getMaxAreaForTier(int tier) {
         return maxArea[clampTier(tier)];
     }
@@ -350,13 +212,22 @@ public final class QuarryConfig {
         return value;
     }
 
-    public static int computeConsumptionForArea(int tier, int width, int depth) {
-        int basePerSecond = getConsumptionPerSecond(tier);
+/*     public static int computeConsumptionForArea(int tier, int width, int depth) {
+        int basePerSecond =  getConsumptionPerSecond(tier) ;
         int stepPerSecond = Math.max(1, (int) Math.round(basePerSecond * 0.1));
         int extraWidth = Math.max(0, width - BASE_AREA);
         int extraDepth = Math.max(0, depth - BASE_AREA);
         int extraSteps = extraWidth + extraDepth;
         long totalPerSecond = (long) basePerSecond + (long) extraSteps * stepPerSecond;
+        return totalPerSecond > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalPerSecond;
+    } */
+
+    public static int computeConsumptionForArea(int basePerSecond, int width, int depth) {
+        int safeBase = Math.max(1, basePerSecond);
+        int stepPerSecond = Math.max(1, (int) Math.round(safeBase * 0.1));
+        int extraWidth = Math.max(0, width - BASE_AREA);
+        int extraDepth = Math.max(0, depth - BASE_AREA);
+        long totalPerSecond = (long)  safeBase + ((long) extraWidth + (long) extraDepth) * stepPerSecond;
         return totalPerSecond > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalPerSecond;
     }
 
@@ -382,18 +253,6 @@ public final class QuarryConfig {
         return backfillPostDelayTicks;
     }
 
-    public static Requirement[] getUpgradeRequirements(int currentTier) {
-        int safeTier = clampTier(currentTier);
-        if (safeTier >= MAX_TIER) {
-            return NO_REQUIREMENTS;
-        }
-        Requirement[] requirements = upgradeRequirements[safeTier];
-        if (requirements == null) {
-            return NO_REQUIREMENTS;
-        }
-        return requirements;
-    }
-
     public static boolean isForceReplaceBlocks() {
         return forceReplaceBlocks;
     }
@@ -404,69 +263,6 @@ public final class QuarryConfig {
                 maxArea[i] = MIN_AREA;
             }
         }
-    }
-
-    private static Requirement[][] mergeRequirements(Requirement[][] value, Requirement[][] defaults) {
-        Requirement[][] result = new Requirement[TIER_COUNT][];
-        for (int i = 0; i < TIER_COUNT; i++) {
-            Requirement[] fallback = defaults != null && i < defaults.length ? defaults[i] : NO_REQUIREMENTS;
-            result[i] = sanitizeRequirements(fallback);
-        }
-        if (value != null) {
-            int limit = Math.min(value.length, TIER_COUNT);
-            for (int i = 0; i < limit; i++) {
-                Requirement[] cleaned = sanitizeRequirements(value[i]);
-                if (cleaned != null) {
-                    result[i] = cleaned;
-                }
-            }
-        }
-        return result;
-    }
-
-    private static Requirement[][] copyRequirements(Requirement[][] source) {
-        return mergeRequirements(source, source);
-    }
-
-    private static Requirement[] sanitizeRequirements(Requirement[] requirements) {
-        if (requirements == null || requirements.length == 0) {
-            return NO_REQUIREMENTS;
-        }
-        List<Requirement> cleaned = new ArrayList<>(requirements.length);
-        for (Requirement requirement : requirements) {
-            if (requirement == null) {
-                continue;
-            }
-            String itemId = normalizeItemId(requirement.itemId);
-            int quantity = normalizeQuantity(requirement.quantity);
-            if (itemId.isEmpty() || quantity <= 0) {
-                continue;
-            }
-            cleaned.add(new Requirement(itemId, quantity));
-        }
-        if (cleaned.isEmpty()) {
-            return NO_REQUIREMENTS;
-        }
-        return cleaned.toArray(new Requirement[0]);
-    }
-
-    private static String normalizeItemId(String value) {
-        if (value == null) {
-            return "";
-        }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? "" : trimmed;
-    }
-
-    private static int normalizeQuantity(Integer value) {
-        if (value == null) {
-            return 0;
-        }
-        return normalizeQuantity(value.intValue());
-    }
-
-    private static int normalizeQuantity(int value) {
-        return Math.max(0, value);
     }
 
     private static double normalizeSpeedSeconds(Double value, double fallback) {

@@ -1,7 +1,6 @@
 package HyProTechTeam.ui;
 
 import HyProTechTeam.BlockComponentCompat;
-
 import HyProTechTeam.ChunkCompat;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
@@ -14,6 +13,7 @@ import HyProTechTeam.energy.CableUpgradeConfig;
 import HyProTechTeam.HyProTechIds;
 import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.item.ItemNodeComponent;
+import HyProTechTeam.machine.AreaMachineComponent;
 import HyProTechTeam.machine.MachineComponent;
 import com.hypixel.hytale.builtin.crafting.window.ProcessingBenchWindow;
 import com.hypixel.hytale.component.Archetype;
@@ -21,7 +21,6 @@ import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
-import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
@@ -41,7 +40,6 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
@@ -68,16 +66,19 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
     private final ComponentType<ChunkStore, ItemNodeComponent> itemType;
     private final ComponentType<ChunkStore, MachineComponent> machineType;
+    private final ComponentType<ChunkStore, AreaMachineComponent> areaMachineType;
     private final Map<UUID, DisplayState> displayStates = new HashMap<>();
     private final Map<UUID, FurnaceHudState> furnaceHudStates = new HashMap<>();
 
     public PlayerUiSystem(
             ComponentType<ChunkStore, EnergyNodeComponent> energyType,
             ComponentType<ChunkStore, ItemNodeComponent> itemType,
-            ComponentType<ChunkStore, MachineComponent> machineType) {
+            ComponentType<ChunkStore, MachineComponent> machineType,
+            ComponentType<ChunkStore, AreaMachineComponent> areaMachineType) {
         this.energyType = energyType;
         this.itemType = itemType;
         this.machineType = machineType;
+        this.areaMachineType = areaMachineType;
     }
 
     @Override
@@ -400,12 +401,12 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                     node = chunkStore.getComponent(ref, energyType);
                 }
                 if (node != null && EnergyNodeComponent.isMachineLike(node.getNodeType())) {
-                    MachineComponent machine = pos == null
+                    AreaMachineComponent machine = pos == null
                             ? null
-                            : getMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
+                            : getAreaMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
                     if (machine == null) {
                         Ref<ChunkStore> ref = quarryPage.resolveBlockRef(world);
-                        machine = chunkStore.getComponent(ref, machineType);
+                        machine = chunkStore.getComponent(ref, areaMachineType);
                     }
                     quarryPage.update(node, machine);
                 }
@@ -713,6 +714,10 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         return getComponentAt(world, x, y, z, machineType);
     }
 
+    private AreaMachineComponent getAreaMachineAt(World world, int x, int y, int z) {
+        return getComponentAt(world, x, y, z, areaMachineType);
+    }
+
     private <T extends Component<ChunkStore>> T getComponentAt(
             World world,
             int x,
@@ -739,9 +744,6 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         try {
             return BlockComponentCompat.get(world, x, y, z, type);
         } catch (IllegalStateException ex) {
-            // The block entity was removed while the reference was still cached (0.7.5 validates
-            // refs strictly). Clean the stale reference and treat the block as having no component,
-            // matching the previous engine API's behaviour; this runs per tick.
             BlockComponentCompat.removeInvalidReferences(world, chunkIndex);
             return null;
         }

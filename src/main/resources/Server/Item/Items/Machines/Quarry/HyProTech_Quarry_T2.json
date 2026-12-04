@@ -63,13 +63,26 @@
                 "HyProTech:energy_node": {
                     "NodeType": "Machine",
                     "Energy": 0,
-                    "Capacity": 31000,
+                    "Capacity": 32000,
                     "MaxTransfer": 7900,
                     "Consumption": 7900,
                     "InputMask": 63,
                     "OutputMask": 0,
                     "Enabled": true
-                }
+                },
+				"HyProTech:area_machine": {
+					"MachineId": "HyProTech:quarry",
+					"Tier": 0,
+					"Progress": 0,
+					"ProgressMax": 80,
+					"Enabled": true,
+					"Working": false,
+					"LastAnimTier": 0,
+					"AreaWidth": 20,
+					"AreaDepth": 20,
+					"AreaVisible": false,
+					"ReplaceMinedBlocks": false
+				}
             }
         },
         "State": {
