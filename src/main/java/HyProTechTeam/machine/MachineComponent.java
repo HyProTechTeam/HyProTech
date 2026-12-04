@@ -43,22 +43,6 @@ public class MachineComponent implements Component<ChunkStore> {
                             (component, value) -> component.lastAnimTier = value == null ? 0 : value,
                             component -> component.lastAnimTier)
                     .add()
-                    .append(new KeyedCodec<>("AreaWidth", INTEGER_CODEC),
-                            (component, value) -> component.areaWidth = clampArea(value),
-                            component -> component.areaWidth)
-                    .add()
-                    .append(new KeyedCodec<>("AreaDepth", INTEGER_CODEC),
-                            (component, value) -> component.areaDepth = clampArea(value),
-                            component -> component.areaDepth)
-                    .add()
-                    .append(new KeyedCodec<>("AreaVisible", BOOLEAN_CODEC),
-                            (component, value) -> component.areaVisible = value != null && value,
-                            component -> component.areaVisible)
-                    .add()
-                    .append(new KeyedCodec<>("ReplaceMinedBlocks", BOOLEAN_CODEC),
-                            (component, value) -> component.replaceMinedBlocks = value != null && value,
-                            component -> component.replaceMinedBlocks)
-                    .add()
                     .build();
 
     private String machineId = "";
@@ -68,10 +52,6 @@ public class MachineComponent implements Component<ChunkStore> {
     private boolean enabled = true;
     private boolean working;
     private int lastAnimTier;
-    private int areaWidth = defaultAreaSize();
-    private int areaDepth = defaultAreaSize();
-    private boolean areaVisible;
-    private boolean replaceMinedBlocks;
     private transient long nextSoundMs;
 
     public String getMachineId() {
@@ -130,38 +110,6 @@ public class MachineComponent implements Component<ChunkStore> {
         this.lastAnimTier = Math.max(0, lastAnimTier);
     }
 
-    public int getAreaWidth() {
-        return areaWidth;
-    }
-
-    public void setAreaWidth(int areaWidth) {
-        this.areaWidth = clampArea(areaWidth);
-    }
-
-    public int getAreaDepth() {
-        return areaDepth;
-    }
-
-    public void setAreaDepth(int areaDepth) {
-        this.areaDepth = clampArea(areaDepth);
-    }
-
-    public boolean isAreaVisible() {
-        return areaVisible;
-    }
-
-    public void setAreaVisible(boolean areaVisible) {
-        this.areaVisible = areaVisible;
-    }
-
-    public boolean isReplaceMinedBlocks() {
-        return replaceMinedBlocks;
-    }
-
-    public void setReplaceMinedBlocks(boolean replaceMinedBlocks) {
-        this.replaceMinedBlocks = replaceMinedBlocks;
-    }
-
     public long getNextSoundMs() {
         return nextSoundMs;
     }
@@ -170,21 +118,21 @@ public class MachineComponent implements Component<ChunkStore> {
         this.nextSoundMs = nextSoundMs;
     }
 
+    protected void copyBaseTo(MachineComponent target) {
+        target.machineId = machineId;
+        target.tier = tier;
+        target.progress = progress;
+        target.progressMax = progressMax;
+        target.enabled = enabled;
+        target.working = working;
+        target.lastAnimTier = lastAnimTier;
+        target.nextSoundMs = nextSoundMs;
+    }
+
     @Override
     public Component<ChunkStore> clone() {
         MachineComponent copy = new MachineComponent();
-        copy.machineId = machineId;
-        copy.tier = tier;
-        copy.progress = progress;
-        copy.progressMax = progressMax;
-        copy.enabled = enabled;
-        copy.working = working;
-        copy.lastAnimTier = lastAnimTier;
-        copy.areaWidth = areaWidth;
-        copy.areaDepth = areaDepth;
-        copy.areaVisible = areaVisible;
-        copy.replaceMinedBlocks = replaceMinedBlocks;
-        copy.nextSoundMs = nextSoundMs;
+        copyBaseTo(copy);
         return copy;
     }
 
@@ -192,25 +140,4 @@ public class MachineComponent implements Component<ChunkStore> {
     public Component<ChunkStore> cloneSerializable() {
         return clone();
     }
-
-    private static int clampArea(Integer value) {
-        int defaultSize = defaultAreaSize();
-        int minSize = minAreaSize();
-        if (value == null || value <= 0) {
-            return defaultSize;
-        }
-        if (value < minSize) {
-            return minSize;
-        }
-        return value;
-    }
-
-    private static int defaultAreaSize() {
-        return Math.max(1, QuarryConfig.BASE_AREA);
-    }
-
-    private static int minAreaSize() {
-        return Math.max(1, QuarryConfig.MIN_AREA);
-    }
-
 }
