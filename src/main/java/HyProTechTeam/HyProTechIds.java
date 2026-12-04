@@ -6,6 +6,7 @@ public final class HyProTechIds {
     public static final String ITEM_STORAGE_COMPONENT_ID = "HyProTech:item_storage";
     public static final String ITEM_STORAGE_CHUNK_COMPONENT_ID = "HyProTech:item_storage_chunk";
     public static final String MACHINE_COMPONENT_ID = "HyProTech:machine";
+    public static final String AREA_MACHINE_COMPONENT_ID = "HyProTech:area_machine";
     public static final String OPEN_UI_INTERACTION_ID = "HyProTech_open_ui";
     public static final String OPEN_UI_WITH_WINDOWS_INTERACTION_ID = "HyProTech_open_ui_with_windows";
     public static final String OPEN_POWERED_BENCH_INTERACTION_ID = "HyProTech_open_powered_bench";
