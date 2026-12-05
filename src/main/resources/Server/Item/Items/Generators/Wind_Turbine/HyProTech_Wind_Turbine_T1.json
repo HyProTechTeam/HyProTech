@@ -8,28 +8,6 @@
   "Categories": [
     "Blocks.Misc"
   ],
-  "Recipe": {
-    "TimeSeconds": 2,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Wind_Turbine",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "Ingredient_Bar_Copper",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Generators"
-        ]
-      }
-    ]
-  },
   "Interactions": {
     "Primary": "Block_Primary",
     "Secondary": "Block_Secondary"
