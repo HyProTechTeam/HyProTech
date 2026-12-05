@@ -8,28 +8,6 @@
   "Categories": [
     "Blocks.Misc"
   ],
-  "Recipe": {
-    "TimeSeconds": 2,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Wind_Turbine_T4",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "Ingredient_Bar_Cobalt",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Generators"
-        ]
-      }
-    ]
-  },
   "Interactions": {
     "Primary": "Block_Primary",
     "Secondary": "Block_Secondary"
@@ -63,9 +41,9 @@
         "HyProTech:energy_node": {
           "NodeType": "Wind",
           "Energy": 0,
-          "Capacity": 160000,
-          "MaxTransfer": 10000,
-          "Generation": 10000,
+          "Capacity": 200000,
+          "MaxTransfer": 20000,
+          "Generation": 12000,
           "InputMask": 0,
           "OutputMask": 63,
           "WindTier": 5

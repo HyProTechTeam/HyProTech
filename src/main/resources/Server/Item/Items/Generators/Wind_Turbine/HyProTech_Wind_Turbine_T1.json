@@ -63,9 +63,9 @@
         "HyProTech:energy_node": {
           "NodeType": "Wind",
           "Energy": 0,
-          "Capacity": 10000,
-          "MaxTransfer": 910,
-          "Generation": 910,
+          "Capacity": 20000,
+          "MaxTransfer": 2000,
+          "Generation": 1000,
           "InputMask": 0,
           "OutputMask": 63,
           "WindTier": 1
