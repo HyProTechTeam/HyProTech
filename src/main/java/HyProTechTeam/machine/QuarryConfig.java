@@ -13,8 +13,6 @@ import com.hypixel.hytale.codec.codecs.simple.StringCodec;
 public final class QuarryConfig {
     public static final int MIN_TIER = 0;
     public static final int MAX_TIER = 5;
-    public static int BASE_AREA = 5;
-    public static int MIN_AREA = 2;
     private static final int TICKS_PER_SECOND = 20;
     private static final int TIER_COUNT = MAX_TIER - MIN_TIER + 1;
 
@@ -26,8 +24,7 @@ public final class QuarryConfig {
     private static final ArrayCodec<String> STRING_ARRAY_CODEC =
             new ArrayCodec<>(STRING_CODEC, String[]::new);
 
-    private static final int DEFAULT_BASE_AREA = 5;
-    private static final int DEFAULT_MIN_AREA = 2;
+
     private static final double DEFAULT_BASIC_SPEED_SECONDS = 0.7;
     private static final double DEFAULT_QUANTUM_SPEED_SECONDS = 0.1;
     private static final int DEFAULT_BACKFILL_PLACE_DELAY_TICKS = 2;
@@ -63,22 +60,6 @@ public final class QuarryConfig {
     public static final class ConfigData {
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
-                    .append(new KeyedCodec<>("BaseArea", INTEGER_CODEC),
-                            (config, value) -> {
-                                if (value != null) {
-                                    config.baseArea = value;
-                                }
-                            },
-                            config -> config.baseArea)
-                    .add()
-                    .append(new KeyedCodec<>("MinArea", INTEGER_CODEC),
-                            (config, value) -> {
-                                if (value != null) {
-                                    config.minArea = value;
-                                }
-                            },
-                            config -> config.minArea)
-                    .add()
                     .append(new KeyedCodec<>("BasicSpeedSeconds", DOUBLE_CODEC),
                             (config, value) -> {
                                 if (value != null) {
@@ -137,8 +118,7 @@ public final class QuarryConfig {
                     .add()
                     .build();
 
-        private int baseArea = DEFAULT_BASE_AREA;
-        private int minArea = DEFAULT_MIN_AREA;
+
         private double basicSpeedSeconds = DEFAULT_BASIC_SPEED_SECONDS;
         private double quantumSpeedSeconds = DEFAULT_QUANTUM_SPEED_SECONDS;
         private int backfillPlaceDelayTicks = DEFAULT_BACKFILL_PLACE_DELAY_TICKS;
@@ -158,13 +138,13 @@ public final class QuarryConfig {
         if (data == null) {
             return;
         }
-        int baseAreaValue = Math.max(1, data.baseArea);
-        int minAreaValue = Math.max(1, data.minArea);
-        if (baseAreaValue < minAreaValue) {
-            baseAreaValue = minAreaValue;
-        }
-        BASE_AREA = baseAreaValue;
-        MIN_AREA = minAreaValue;
+        //int baseAreaValue = Math.max(1, data.baseArea);
+        //int minAreaValue = Math.max(1, data.minArea);
+        //if (baseAreaValue < minAreaValue) {
+        //    baseAreaValue = minAreaValue;
+        //}
+        //BASE_AREA = baseAreaValue;
+        //MIN_AREA = minAreaValue;
 
         basicSpeedSeconds = normalizeSpeedSeconds(data.basicSpeedSeconds, DEFAULT_BASIC_SPEED_SECONDS);
         quantumSpeedSeconds = normalizeSpeedSeconds(data.quantumSpeedSeconds, DEFAULT_QUANTUM_SPEED_SECONDS);
@@ -174,7 +154,7 @@ public final class QuarryConfig {
                 normalizeDelayTicks(data.backfillPostDelayTicks, DEFAULT_BACKFILL_POST_DELAY_TICKS);
 
         tierNames = ConfigArrays.mergeStringArray(data.tierNames, DEFAULT_TIER_NAMES, TIER_COUNT);
-        maxArea = ConfigArrays.mergeIntArray(data.maxArea, DEFAULT_MAX_AREA, TIER_COUNT, MIN_AREA);
+       // maxArea = ConfigArrays.mergeIntArray(data.maxArea, DEFAULT_MAX_AREA, TIER_COUNT, MIN_AREA);
         clampMaxArea();
         forceReplaceBlocks = data.forceReplaceBlocks;
     }
@@ -203,9 +183,9 @@ public final class QuarryConfig {
 
     public static int clampAreaForTier(int tier, int value) {
         int max = getMaxAreaForTier(tier);
-        if (value < MIN_AREA) {
+/*         if (value < MIN_AREA) {
             return MIN_AREA;
-        }
+        } */
         if (value > max) {
             return max;
         }
@@ -221,15 +201,6 @@ public final class QuarryConfig {
         long totalPerSecond = (long) basePerSecond + (long) extraSteps * stepPerSecond;
         return totalPerSecond > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalPerSecond;
     } */
-
-    public static int computeConsumptionForArea(int basePerSecond, int width, int depth) {
-        int safeBase = Math.max(1, basePerSecond);
-        int stepPerSecond = Math.max(1, (int) Math.round(safeBase * 0.1));
-        int extraWidth = Math.max(0, width - BASE_AREA);
-        int extraDepth = Math.max(0, depth - BASE_AREA);
-        long totalPerSecond = (long)  safeBase + ((long) extraWidth + (long) extraDepth) * stepPerSecond;
-        return totalPerSecond > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalPerSecond;
-    }
 
     public static int getMiningDelayTicks(int tier) {
         double seconds = getMiningSecondsForTier(tier);
@@ -259,9 +230,9 @@ public final class QuarryConfig {
 
     private static void clampMaxArea() {
         for (int i = 0; i < maxArea.length; i++) {
-            if (maxArea[i] < MIN_AREA) {
+/*             if (maxArea[i] < MIN_AREA) {
                 maxArea[i] = MIN_AREA;
-            }
+            } */
         }
     }
 

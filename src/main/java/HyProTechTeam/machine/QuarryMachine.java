@@ -49,8 +49,6 @@ public final class QuarryMachine extends MasterMachine {
     public MachineComponent createMachineComponent() {
         AreaMachineComponent component = new AreaMachineComponent();
         component.setMachineId(ID);
-        component.setAreaWidth(QuarryConfig.BASE_AREA);
-        component.setAreaDepth(QuarryConfig.BASE_AREA);
         return component;
     }
 
@@ -66,33 +64,20 @@ public final class QuarryMachine extends MasterMachine {
         if (machine != null && (machine.getMachineId() == null || machine.getMachineId().isEmpty())) {
             machine.setMachineId(ID);
         }
-        if (machine instanceof AreaMachineComponent) {
+/*         if (machine instanceof AreaMachineComponent) {
             AreaMachineComponent areaMachine = (AreaMachineComponent) machine;
-            if (areaMachine.getAreaWidth() <= 0) {
-                areaMachine.setAreaWidth(QuarryConfig.BASE_AREA);
-            }
-            if (areaMachine.getAreaDepth() <= 0) {
-                areaMachine.setAreaDepth(QuarryConfig.BASE_AREA);
-            }
-        }
+        } */
     }
-
-/*     @Override
-    protected int defaultCapacity() {
-        return QuarryConfig.getCapacityForTier(QuarryConfig.MIN_TIER);
-    }
-
-    @Override
-    protected int defaultMaxTransfer() {
-        return QuarryConfig.getMaxTransferForTier(QuarryConfig.MIN_TIER);
-    } */
 
     @Override
     public boolean tick(MachineContext context, float deltaSeconds) {
         if (context == null) {
             return false;
         }
-        MachineComponent machine = context.getMachine();
+        MachineComponent rawMachine = context.getMachine();
+        AreaMachineComponent machine = rawMachine instanceof AreaMachineComponent
+            ? (AreaMachineComponent) rawMachine
+            : null;
         EnergyNodeComponent energy = context.getEnergyNode();
         if (machine == null || energy == null) {
             return false;
@@ -109,30 +94,25 @@ public final class QuarryMachine extends MasterMachine {
             return false;
         }
 
-        AreaMachineComponent areaMachine = machine instanceof AreaMachineComponent
-                ? (AreaMachineComponent) machine
-                : null;
-
         Vector3i originPos = new Vector3i(context.getX(), context.getY(), context.getZ());
         QuarryAreaManager.TorchBounds torchBounds =
                 QuarryAreaManager.getTorchBounds(world, originPos, machine.getTier());
-        if (torchBounds != null && areaMachine != null) {
-            areaMachine.setAreaWidth(torchBounds.getWidth());
-            areaMachine.setAreaDepth(torchBounds.getDepth());
+        if (torchBounds != null && machine != null) {
+            machine.setAreaWidth(torchBounds.getWidth());
+            machine.setAreaDepth(torchBounds.getDepth());
         }
 
-        int width = Math.max(QuarryConfig.MIN_AREA,
-                areaMachine != null ? areaMachine.getAreaWidth() : QuarryConfig.BASE_AREA);
-        int depth = Math.max(QuarryConfig.MIN_AREA,
-                areaMachine != null ? areaMachine.getAreaDepth() : QuarryConfig.BASE_AREA);
+        int width = Math.max(AreaMachineComponent.MIN_AREA,
+                machine != null ?machine.getAreaWidth() : AreaMachineComponent.BASE_AREA);
+        int depth = Math.max(AreaMachineComponent.MIN_AREA,
+                machine != null ? machine.getAreaDepth() : AreaMachineComponent.BASE_AREA);
         int originX = context.getX();
         int originY = context.getY();
         int originZ = context.getZ();
 
         BlockType originBlockType = BlockAccessor.blockTypeAt(world, originX, originY, originZ);
-        int baseConsumption = resolvePrototypeConsumption(originBlockType);
 
-        boolean changed = applyTierSettings(machine, areaMachine, energy, torchBounds != null, baseConsumption);
+        boolean changed = applyTierSettings(originBlockType, machine, energy, torchBounds != null, resolvePrototypeConsumption(originBlockType));
         if (changed) {
             context.markDirty();
         }
@@ -143,7 +123,7 @@ public final class QuarryMachine extends MasterMachine {
         Bounds bounds = computeMiningBounds(width, depth);
 
         boolean replaceMode = QuarryConfig.isForceReplaceBlocks()
-                || (areaMachine != null && areaMachine.isReplaceMinedBlocks());
+                || (machine != null && machine.isReplaceMinedBlocks());
         BackfillState backfillState = replaceMode ? getBackfillState(world, originPos, true) : null;
         if (!replaceMode) {
             clearBackfillState(world, originPos);
@@ -227,24 +207,22 @@ public final class QuarryMachine extends MasterMachine {
             }
         }
 
-        int consumptionPerSecond = Math.max(0, energy.getConsumption());
-        int cost = 0;
-        if (consumptionPerSecond > 0 && deltaSeconds > 0f) {
-            cost = (int) Math.round(consumptionPerSecond * deltaSeconds);
-            if (cost < 1) {
-                cost = 1;
+        int consumptionPerSecond = (int) Math.ceil( energy.getConsumption() * deltaSeconds ) ;
+        if (consumptionPerSecond > 0 ) {
+            changed = true;
+            if ( MachineCommonUtil.consumeEnergy(storage, consumptionPerSecond) == false ) {
+                machine.setProgress(0);
+                context.markDirty();
+                return changed;
             }
         }
-        if (cost > 0 && !consumeEnergy(storage, cost)) {
+
+        if (++currentProgress < progressMax) {
+            machine.setProgress(currentProgress);
+            context.markDirty();
             return changed;
         }
 
-        int progress = currentProgress + 1;
-        if (progress < progressMax) {
-            machine.setProgress(progress);
-            context.markDirty();
-            return true;
-        }
         machine.setProgress(0);
 
         if (drops != null && !drops.isEmpty()) {
@@ -279,43 +257,42 @@ public final class QuarryMachine extends MasterMachine {
     }
 
     private boolean applyTierSettings(
-            MachineComponent machine,
-            AreaMachineComponent areaMachine,
+            BlockType type,
+            AreaMachineComponent machine,
             EnergyNodeComponent energy,
             boolean allowLargeArea,
             int baseConsumption
         ) {
-        if (machine == null || energy == null) {
+        if (machine == null || energy == null ) {
+            // TODO Brocken machine state. Need log.
             return false;
         }
         boolean changed = false;
-        int tier = QuarryConfig.clampTier(machine.getTier());
-        if (machine.getTier() != tier) {
+        int tier = getProtoTier(type, HyProTechComponents.AREA_MACHINE);
+        if (machine.getTier() != tier && tier != -1) {
             machine.setTier(tier);
+            changed = true;
+        } else if ( tier == -1 ) {
+            // TODO log about potential bugged machine. That machine must be replaced manual than replaced by code (to get actual prototype data)
+        }
+
+        int width = allowLargeArea
+            ? Math.max(machine.getWidthMin(), machine.getAreaWidth())
+            : machine.getWidthMax();
+        int depth = allowLargeArea
+            ? Math.max(machine.getDepthMin(), machine.getAreaDepth())
+            : machine.getDepthMax();
+
+        if (width != machine.getAreaWidth()) {
+            machine.setAreaWidth(width);
+            changed = true;
+        }
+        if (depth != machine.getAreaDepth()) {
+            machine.setAreaDepth(depth);
             changed = true;
         }
 
-        int currentWidth = areaMachine != null ? areaMachine.getAreaWidth() : QuarryConfig.BASE_AREA;
-        int currentDepth = areaMachine != null ? areaMachine.getAreaDepth() : QuarryConfig.BASE_AREA;
-
-        int width = allowLargeArea
-                ? Math.max(QuarryConfig.MIN_AREA, currentWidth)
-                : QuarryConfig.clampAreaForTier(tier, currentWidth);
-        int depth = allowLargeArea
-                ? Math.max(QuarryConfig.MIN_AREA, currentDepth)
-                : QuarryConfig.clampAreaForTier(tier, currentDepth);
-        if (areaMachine != null) {
-            if (width != areaMachine.getAreaWidth()) {
-                areaMachine.setAreaWidth(width);
-                changed = true;
-            }
-            if (depth != areaMachine.getAreaDepth()) {
-                areaMachine.setAreaDepth(depth);
-                changed = true;
-            }
-        }
-
-        int consumption = QuarryConfig.computeConsumptionForArea( baseConsumption, width, depth);
+        int consumption = AreaMachineComponent.computeConsumptionForArea( baseConsumption, width, depth);
         if (energy.getConsumption() != consumption) {
             energy.setConsumption(consumption);
             changed = true;
@@ -455,10 +432,6 @@ public final class QuarryMachine extends MasterMachine {
             }
         }
         return null;
-    }
-
-    private boolean consumeEnergy(EnergyStorage storage, int amount) {
-        return MachineCommonUtil.consumeEnergy(storage, amount);
     }
 
     private boolean isContainerFull(ItemContainer container) {

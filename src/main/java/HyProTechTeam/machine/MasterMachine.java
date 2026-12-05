@@ -1,5 +1,6 @@
 package HyProTechTeam.machine;
 
+import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
@@ -53,5 +54,19 @@ public abstract class MasterMachine implements MachineDefinition {
         }
         EnergyNodeComponent protoEnergy = protoHolder.getComponent(HyProTechComponents.ENERGY);
         return protoEnergy == null ? 0 : Math.max(0, protoEnergy.getConsumption());
+    }
+
+    protected int getProtoTier(BlockType blockType, ComponentType<ChunkStore, ? extends MachineComponent> componentType) {
+        int ret = -1;
+        if (blockType != null && componentType != null) {
+            Holder<ChunkStore> proto = blockType.getBlockEntity();
+            if (proto != null) {
+                MachineComponent mc = proto.getComponent(componentType);
+                if ( mc != null ) {
+                    ret = mc.getTier();
+                }
+            }
+        }
+        return ret;
     }
 }

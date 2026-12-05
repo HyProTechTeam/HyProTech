@@ -13,10 +13,11 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.codec.codecs.map.MapCodec;
 import com.hypixel.hytale.codec.codecs.simple.IntegerCodec;
 import com.hypixel.hytale.codec.codecs.simple.StringCodec;
+import com.hypixel.hytale.math.util.ChunkUtil;
+import com.hypixel.hytale.math.vector.Vector3i;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
-import com.hypixel.hytale.math.vector.Vector3i;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -93,6 +94,7 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
         private final MachineUpgradeAsset asset;
         private final int currentTier;
         private final int targetTier;
+        private final int count;
         private final String targetBlockId;
         private final List<ItemAmount> items;
         private final boolean upgrade;
@@ -101,12 +103,14 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
                 MachineUpgradeAsset asset,
                 int currentTier,
                 int targetTier,
+                int count,
                 String targetBlockId,
                 List<ItemAmount> items,
                 boolean upgrade) {
             this.asset = asset;
             this.currentTier = currentTier;
             this.targetTier = targetTier;
+            this.count = Math.max(1, count);
             this.targetBlockId = targetBlockId;
             this.items = items;
             this.upgrade = upgrade;
@@ -122,6 +126,10 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
 
         public int getTargetTier() {
             return targetTier;
+        }
+
+        public int getCount() {
+            return count;
         }
 
         public String getTargetBlockId() {
@@ -187,11 +195,13 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
     }
 
     public static DefaultAssetMap<String, MachineUpgradeAsset> getAssetMap() {
-        return getAssetStore().getAssetMap();
+        AssetStore<String, MachineUpgradeAsset, DefaultAssetMap<String, MachineUpgradeAsset>> store = getAssetStore();
+        return store == null ? null : store.getAssetMap();
     }
 
     public static MachineUpgradeAsset findByBaseBlockId(String baseBlockId) {
-        if (baseBlockId == null || baseBlockId.isEmpty()) {
+        String cleanId = extractCleanBlockId(baseBlockId);
+        if (cleanId == null || cleanId.isEmpty()) {
             return null;
         }
         DefaultAssetMap<String, MachineUpgradeAsset> map = getAssetMap();
@@ -199,7 +209,7 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
             return null;
         }
         for (MachineUpgradeAsset asset : map.getAssetMap().values()) {
-            if (asset != null && baseBlockId.equalsIgnoreCase(asset.baseBlockId)) {
+            if (asset != null && cleanId.equalsIgnoreCase(asset.baseBlockId)) {
                 return asset;
             }
         }
@@ -222,16 +232,8 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
         return null;
     }
 
-    /**
-     * Evaluates whether a block in the world can upgrade to the next tier.
-     * Returns null if upgrade is impossible (unknown block, max tier reached, missing tier data or missing target BlockType).
-     */
     public static TransitionPlan planUpgrade(World world, Vector3i pos, int count) {
-        if (world == null || pos == null) {
-            return null;
-        }
-        BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
-        String currentBlockId = blockType == null ? null : blockType.getId();
+        String currentBlockId = resolveLoadedBlockId(world, pos);
         return planUpgrade(currentBlockId, count);
     }
 
@@ -241,35 +243,11 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
             return null;
         }
         int currentTier = asset.resolveTierFromBlockId(currentBlockId);
-        if (currentTier < 0) {
-            return null;
-        }
-        int targetTier = currentTier + 1;
-        if (!asset.canUpgradeTo(targetTier)) {
-            return null;
-        }
-        String rawTargetId = asset.resolveBlockIdForTier(targetTier);
-        if (rawTargetId == null || rawTargetId.isEmpty()) {
-            return null;
-        }
-        String resolvedTargetId = TieredIdUtil.applyNamespace(currentBlockId, asset.baseBlockId, rawTargetId);
-        if (BlockType.getAssetMap().getIndex(resolvedTargetId) == Integer.MIN_VALUE) {
-            return null;
-        }
-        List<ItemAmount> reqs = asset.getUpgradeRequirements(targetTier, count);
-        return new TransitionPlan(asset, currentTier, targetTier, resolvedTargetId, reqs, true);
+        return asset.planUpgradeFromTier(currentTier, count);
     }
 
-    /**
-     * Evaluates whether a block in the world can downgrade to the previous tier.
-     * Returns null if downgrade is impossible (already base tier 0, unknown block, or missing target BlockType).
-     */
     public static TransitionPlan planDowngrade(World world, Vector3i pos, int count) {
-        if (world == null || pos == null) {
-            return null;
-        }
-        BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
-        String currentBlockId = blockType == null ? null : blockType.getId();
+        String currentBlockId = resolveLoadedBlockId(world, pos);
         return planDowngrade(currentBlockId, count);
     }
 
@@ -279,20 +257,59 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
             return null;
         }
         int currentTier = asset.resolveTierFromBlockId(currentBlockId);
-        if (!asset.canDowngradeFrom(currentTier)) {
+        return asset.planDowngradeFromTier(currentTier, count);
+    }
+
+    // Hytale Server API 0.7.5: explicit chunk-loaded check via ChunkUtil + BlockAccessor.loaded
+    // instead of legacy BlockAccessor.blockTypeAt(world, x, y, z)
+    private static String resolveLoadedBlockId(World world, Vector3i pos) {
+        if (world == null || pos == null) {
+            return null;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+        if (accessor == null) {
+            return null;
+        }
+        BlockType blockType = accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+        return blockType == null ? null : blockType.getId();
+    }
+
+    public TransitionPlan planUpgradeFromTier(int currentTier, int count) {
+        if (currentTier < 0) {
+            return null;
+        }
+        int targetTier = currentTier + 1;
+        if (!canUpgradeTo(targetTier)) {
+            return null;
+        }
+        String targetBlockId = resolveBlockIdForTier(targetTier);
+        if (targetBlockId == null || targetBlockId.isEmpty()) {
+            return null;
+        }
+        if (BlockType.getAssetMap().getIndex(targetBlockId) == Integer.MIN_VALUE) {
+            return null;
+        }
+        int safeCount = Math.max(1, count);
+        List<ItemAmount> reqs = getUpgradeRequirements(targetTier, safeCount);
+        return new TransitionPlan(this, currentTier, targetTier, safeCount, targetBlockId, reqs, true);
+    }
+
+    public TransitionPlan planDowngradeFromTier(int currentTier, int count) {
+        if (!canDowngradeFrom(currentTier)) {
             return null;
         }
         int targetTier = currentTier - 1;
-        String rawTargetId = asset.resolveBlockIdForTier(targetTier);
-        if (rawTargetId == null || rawTargetId.isEmpty()) {
+        String targetBlockId = resolveBlockIdForTier(targetTier);
+        if (targetBlockId == null || targetBlockId.isEmpty()) {
             return null;
         }
-        String resolvedTargetId = TieredIdUtil.applyNamespace(currentBlockId, asset.baseBlockId, rawTargetId);
-        if (BlockType.getAssetMap().getIndex(resolvedTargetId) == Integer.MIN_VALUE) {
+        if (BlockType.getAssetMap().getIndex(targetBlockId) == Integer.MIN_VALUE) {
             return null;
         }
-        List<ItemAmount> refunds = asset.getDowngradeRefunds(currentTier, count);
-        return new TransitionPlan(asset, currentTier, targetTier, resolvedTargetId, refunds, false);
+        int safeCount = Math.max(1, count);
+        List<ItemAmount> refunds = getDowngradeRefunds(currentTier, safeCount);
+        return new TransitionPlan(this, currentTier, targetTier, safeCount, targetBlockId, refunds, false);
     }
 
     @Override
@@ -312,37 +329,50 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
         return maxAllowedTier;
     }
 
+    public Map<Integer, TierData> getTiers() {
+        return tiers;
+    }
+
     public boolean matchesBlockId(String blockId) {
         return resolveTierFromBlockId(blockId) >= 0;
     }
 
+    public static String extractCleanBlockId(String rawBlockId) {
+        if (rawBlockId == null || rawBlockId.isEmpty()) {
+            return null;
+        }
+        String s = rawBlockId;
+        if (s.charAt(0) == '*') {
+            s = s.substring(1);
+        }
+        int stateDefIdx = s.indexOf("_State_Definitions_");
+        if (stateDefIdx > 0) {
+            s = s.substring(0, stateDefIdx);
+        }
+        int starIdx = s.indexOf('*');
+        if (starIdx > 0) {
+            s = s.substring(0, starIdx);
+        }
+        return s;
+    }
+
     public int resolveTierFromBlockId(String blockId) {
-        if (blockId == null || baseBlockId == null) {
+        String cleanId = extractCleanBlockId(blockId);
+        if (cleanId == null || baseBlockId == null) {
             return -1;
         }
-        String normalized = TieredIdUtil.stripNamespace(blockId, baseBlockId);
-        if (normalized == null) {
-            return -1;
-        }
-        if (normalized.equalsIgnoreCase(baseBlockId)) {
+        if (cleanId.equalsIgnoreCase(baseBlockId)) {
             return 0;
         }
-        if (normalized.regionMatches(true, 0, baseBlockId, 0, baseBlockId.length())) {
-            char nextChar = normalized.charAt(baseBlockId.length());
-            if (!Character.isLetterOrDigit(nextChar)
-                    && !normalized.regionMatches(true, baseBlockId.length(), tierPrefix, 0, tierPrefix.length())) {
-                return 0;
-            }
-        }
         String fullPrefix = baseBlockId + tierPrefix;
-        if (!normalized.regionMatches(true, 0, fullPrefix, 0, fullPrefix.length())) {
+        if (!cleanId.regionMatches(true, 0, fullPrefix, 0, fullPrefix.length())) {
             return -1;
         }
         int i = fullPrefix.length();
         int tier = 0;
         boolean foundDigit = false;
-        for (; i < normalized.length(); i++) {
-            char c = normalized.charAt(i);
+        for (; i < cleanId.length(); i++) {
+            char c = cleanId.charAt(i);
             if (c < '0' || c > '9') {
                 break;
             }
@@ -352,7 +382,7 @@ public class MachineUpgradeAsset implements JsonAssetWithMap<String, DefaultAsse
         if (!foundDigit) {
             return -1;
         }
-        if (i < normalized.length() && Character.isLetterOrDigit(normalized.charAt(i))) {
+        if (i < cleanId.length() && Character.isLetterOrDigit(cleanId.charAt(i))) {
             return -1;
         }
         return tier;

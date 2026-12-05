@@ -2,16 +2,14 @@ package HyProTechTeam.ui;
 
 import HyProTechTeam.BlockComponentCompat;
 import HyProTechTeam.ChunkCompat;
+import HyProTechTeam.HyProTechIds;
+import HyProTechTeam.MachineUpgradeAsset;
+import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
 import HyProTechTeam.energy.EnergyUnits;
-import HyProTechTeam.energy.SolarUpgradeConfig;
 import HyProTechTeam.energy.SunlightUtil;
-import HyProTechTeam.energy.WindUpgradeConfig;
 import HyProTechTeam.energy.WindUtil;
-import HyProTechTeam.energy.CableUpgradeConfig;
-import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.item.ItemNodeComponent;
 import HyProTechTeam.machine.AreaMachineComponent;
 import HyProTechTeam.machine.MachineComponent;
@@ -31,6 +29,7 @@ import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageEvent;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageEventType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.HudManager;
@@ -62,6 +61,8 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
     private static final long FURNACE_NODE_GRACE_MS = 500L;
     private static final long FURNACE_HUD_SHOW_GRACE_MS = 250L;
     private static final boolean ENABLE_FURNACE_HUD = false;
+
+    private static int tick_delay = 0;
 
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
     private final ComponentType<ChunkStore, ItemNodeComponent> itemType;
@@ -98,6 +99,14 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             ArchetypeChunk<EntityStore> chunk,
             Store<EntityStore> store,
             CommandBuffer<EntityStore> commandBuffer) {
+        // Tick delay to save resources for update
+        tick_delay++;
+        if ( tick_delay <= 5 ) {
+            return;
+        } else {
+            tick_delay = 0;
+        }
+
         Player player = chunk.getComponent(entityIndex, Player.getComponentType());
         if (player == null) {
             return;
@@ -175,15 +184,15 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 sunlightFactor = 0.0;
             }
             int output = (int) Math.round(node.getGeneration() * sunlightFactor);
-            int tier = SolarUpgradeConfig.clampTier(node.getSolarTier());
-            title = SolarUpgradeConfig.getTierName(tier) + " Solar Panel";
+            int tier = resolveBlockTier(world, target.getX(), target.getY(), target.getZ(), node.getSolarTier());
+            title = formatTierName(tier) + " Solar Panel";
             subtitle = "Output: " + EnergyUnits.formatWatts(output);
             targetKind = TargetKind.SOLAR;
         } else if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.WIND) {
             double windFactor = WindUtil.getWindFactor(world, target.getX(), target.getY(), target.getZ());
             int output = (int) Math.round(node.getGeneration() * windFactor);
-            int tier = WindUpgradeConfig.clampTier(node.getWindTier());
-            title = WindUpgradeConfig.getTierName(tier) + " Wind Turbine";
+            int tier = resolveBlockTier(world, target.getX(), target.getY(), target.getZ(), node.getWindTier());
+            title = formatTierName(tier) + " Wind Turbine";
             subtitle = "Output: " + EnergyUnits.formatWatts(output);
             targetKind = TargetKind.WIND;
         } else if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.CABLE) {
@@ -193,7 +202,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 return;
             }
             String tierName = info.minTier == info.maxTier
-                    ? CableUpgradeConfig.getTierName(info.minTier)
+                    ? formatTierName(info.minTier)
                     : "Mixed";
             title = info.cableCount > 1
                     ? tierName + " Cable (" + info.cableCount + "x)"
@@ -221,7 +230,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 return;
             }
             String tierName = info.minTier == info.maxTier
-                    ? CableUpgradeConfig.getTierName(info.minTier)
+                    ? formatTierName(info.minTier)
                     : "Mixed";
             title = info.cableCount > 1
                     ? tierName + " Item Cable (" + info.cableCount + "x)"
@@ -341,6 +350,9 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 if (node != null) {
                     itemCablePage.update(node);
                 }
+            } else if (page instanceof CableUpgradePage) {
+                CableUpgradePage cableUpgradePage = (CableUpgradePage) page;
+                cableUpgradePage.update(world, store);
             } else if (page instanceof ItemNetworkPriorityPage) {
                 ItemNetworkPriorityPage priorityPage = (ItemNetworkPriorityPage) page;
                 priorityPage.update();
@@ -649,7 +661,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             } else {
                 info.maxTransfer = Math.min(info.maxTransfer, node.getMaxTransfer());
             }
-            int tier = CableUpgradeConfig.clampTier(node.getCableTier());
+            int tier = resolveBlockTier(world, pos.getX(), pos.getY(), pos.getZ(), node.getCableTier());
             info.minTier = Math.min(info.minTier, tier);
             info.maxTier = Math.max(info.maxTier, tier);
             info.cableCount++;
@@ -770,7 +782,8 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 continue;
             }
 
-            info.addCable(node);
+            int tier = resolveBlockTier(world, pos.getX(), pos.getY(), pos.getZ(), node.getCableTier());
+            info.addCable(node, tier);
 
             for (EnergySide side : EnergySide.VALUES) {
                 int nx = pos.getX() + side.dx();
@@ -790,6 +803,38 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         }
 
         return info.cableCount > 0 ? info : null;
+    }
+
+    // Hytale Server API 0.7.5: чтение BlockType через загруженный чанк (BlockAccessor.loaded)
+    private String resolveBlockIdAt(World world, int x, int y, int z) {
+        if (world == null || y < ChunkUtil.MIN_Y || y >= ChunkUtil.HEIGHT) {
+            return null;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+        if (accessor == null) {
+            return null;
+        }
+        BlockType blockType = accessor.getBlockType(x, y, z);
+        return blockType == null ? null : blockType.getId();
+    }
+
+    private int resolveBlockTier(World world, int x, int y, int z, int fallbackTier) {
+        String blockId = resolveBlockIdAt(world, x, y, z);
+        if (blockId != null && !blockId.isEmpty()) {
+            MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+            if (asset != null) {
+                int parsed = asset.resolveTierFromBlockId(blockId);
+                if (parsed >= 0) {
+                    return parsed;
+                }
+            }
+        }
+        return Math.max(0, fallbackTier);
+    }
+
+    private static String formatTierName(int tier) {
+        return tier <= 0 ? "Basic" : "Tier " + tier;
     }
 
     private enum TargetKind {
@@ -817,10 +862,9 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         private int minTier = Integer.MAX_VALUE;
         private int maxTier = Integer.MIN_VALUE;
 
-        private void addCable(ItemNodeComponent node) {
+        private void addCable(ItemNodeComponent node, int tier) {
             cableCount++;
             maxTransfer = Math.min(maxTransfer, node.getMaxTransfer());
-            int tier = CableUpgradeConfig.clampTier(node.getCableTier());
             minTier = Math.min(minTier, tier);
             maxTier = Math.max(maxTier, tier);
         }

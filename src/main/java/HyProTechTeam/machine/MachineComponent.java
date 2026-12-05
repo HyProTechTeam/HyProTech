@@ -2,6 +2,7 @@ package HyProTechTeam.machine;
 
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.codec.validation.Validators;
 import com.hypixel.hytale.codec.codecs.simple.BooleanCodec;
 import com.hypixel.hytale.codec.codecs.simple.IntegerCodec;
 import com.hypixel.hytale.codec.codecs.simple.StringCodec;
@@ -20,8 +21,10 @@ public class MachineComponent implements Component<ChunkStore> {
                             component -> component.machineId)
                     .add()
                     .append(new KeyedCodec<>("Tier", INTEGER_CODEC),
-                            (component, value) -> component.tier = value == null ? 0 : value,
+                            (component, value) -> component.tier = value,
                             component -> component.tier)
+                    .addValidator(Validators.nonNull())
+                    .addValidator(Validators.range(0, 10))
                     .add()
                     .append(new KeyedCodec<>("Progress", INTEGER_CODEC),
                             (component, value) -> component.progress = value == null ? 0 : value,

@@ -79,8 +79,8 @@ public final class UpgradePersistence {
         AreaMachineComponent oldAreaMachine = getAreaMachine(world, pos);
 
         Holder<ChunkStore> protoHolder = targetType.getBlockEntity();
-        EnergyNodeComponent nextEnergy = buildPrototypeEnergy(protoHolder, oldEnergy);
-        ItemNodeComponent nextItem = buildPrototypeItem(protoHolder, oldItem);
+        EnergyNodeComponent nextEnergy = buildPrototypeEnergy(protoHolder, oldEnergy, plan.getTargetTier());
+        ItemNodeComponent nextItem = buildPrototypeItem(protoHolder, oldItem, plan.getTargetTier());
         MachineComponent nextMachine = buildPrototypeMachine(protoHolder, oldMachine, plan.getTargetTier());
         AreaMachineComponent nextAreaMachine = buildPrototypeAreaMachine(protoHolder, oldAreaMachine, plan.getTargetTier());
 
@@ -183,7 +183,7 @@ public final class UpgradePersistence {
             }
             BlockType current = accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
             String currentId = current == null ? null : current.getId();
-            if (currentId != null && currentId.equalsIgnoreCase(newBlockId)) {
+            if (currentId != null && BlockIdUtil.isIdOrState(currentId, newBlockId)) {
                 return;
             }
 
@@ -294,9 +294,72 @@ public final class UpgradePersistence {
         return true;
     }
 
+    public static boolean applyMachineUpgrade(
+            World world,
+            int x,
+            int y,
+            int z,
+            MachineComponent node) {
+        if (world == null || node == null) {
+            return false;
+        }
+        PendingUpgrade pending = getPending(world, x, y, z);
+        if (pending == null || pending.machine == null) {
+            return false;
+        }
+        if (isExpired(world, pending)) {
+            removePending(world, x, y, z);
+            return false;
+        }
+        if (pending.blockId != null && !blockIdMatches(world, x, y, z, pending.blockId)) {
+            return false;
+        }
+
+        if (applyMachine(node, pending.machine)) {
+            pending.machine = null;
+            if (pending.isEmpty()) {
+                removePending(world, x, y, z);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean applyAreaMachineUpgrade(
+            World world,
+            int x,
+            int y,
+            int z,
+            AreaMachineComponent node) {
+        if (world == null || node == null) {
+            return false;
+        }
+        PendingUpgrade pending = getPending(world, x, y, z);
+        if (pending == null || pending.areaMachine == null) {
+            return false;
+        }
+        if (isExpired(world, pending)) {
+            removePending(world, x, y, z);
+            return false;
+        }
+        if (pending.blockId != null && !blockIdMatches(world, x, y, z, pending.blockId)) {
+            return false;
+        }
+
+        if (applyAreaMachine(node, pending.areaMachine)) {
+            pending.areaMachine = null;
+            if (pending.isEmpty()) {
+                removePending(world, x, y, z);
+            }
+            return true;
+        }
+        return false;
+    }
+
     private static EnergyNodeComponent buildPrototypeEnergy(
             Holder<ChunkStore> protoHolder,
-            EnergyNodeComponent oldEnergy) {
+            EnergyNodeComponent oldEnergy,
+            int targetTier) {
         EnergyNodeComponent proto = (protoHolder != null && HyProTechComponents.ENERGY != null)
                 ? protoHolder.getComponent(HyProTechComponents.ENERGY)
                 : null;
@@ -306,6 +369,10 @@ public final class UpgradePersistence {
         EnergyNodeComponent result = proto != null
                 ? (EnergyNodeComponent) proto.cloneSerializable()
                 : (EnergyNodeComponent) oldEnergy.cloneSerializable();
+
+        if (result.getNodeType() == EnergyNodeComponent.NodeType.CABLE) {
+            result.setCableTier(Math.max(0, targetTier));
+        }
 
         if (oldEnergy != null) {
             int maxCap = result.getCapacity();
@@ -317,14 +384,16 @@ public final class UpgradePersistence {
             result.setOutputMask(oldEnergy.getOutputMask());
             result.setCableColor(oldEnergy.getCableColor());
             result.setEnabled(oldEnergy.isEnabled());
-            result.setProgress(oldEnergy.getProgress());
+            int maxProg = result.getProgressMax();
+            result.setProgress(maxProg > 0 ? Math.min(oldEnergy.getProgress(), maxProg) : oldEnergy.getProgress());
         }
         return result;
     }
 
     private static ItemNodeComponent buildPrototypeItem(
             Holder<ChunkStore> protoHolder,
-            ItemNodeComponent oldItem) {
+            ItemNodeComponent oldItem,
+            int targetTier) {
         ItemNodeComponent proto = (protoHolder != null && HyProTechComponents.ITEM != null)
                 ? protoHolder.getComponent(HyProTechComponents.ITEM)
                 : null;
@@ -341,6 +410,7 @@ public final class UpgradePersistence {
                 result.setMaxTransfer(proto.getMaxTransfer());
             }
         }
+        result.setCableTier(Math.max(0, targetTier));
         return result;
     }
 
@@ -421,7 +491,7 @@ public final class UpgradePersistence {
         if (item != null && item.getId() != null && !item.getId().isEmpty()) {
             return item.getId();
         }
-        return blockId;
+        return MachineUpgradeAsset.extractCleanBlockId(blockId);
     }
 
     private static EnergyNodeComponent getEnergyNode(World world, Vector3i pos) {
@@ -490,11 +560,52 @@ public final class UpgradePersistence {
         }
         int cap = target.getCapacity();
         target.setEnergy(cap > 0 ? Math.min(snapshot.getEnergy(), cap) : snapshot.getEnergy());
-        target.setProgress(snapshot.getProgress());
+        int maxProg = target.getProgressMax();
+        target.setProgress(maxProg > 0 ? Math.min(snapshot.getProgress(), maxProg) : snapshot.getProgress());
         target.setInputMask(snapshot.getInputMask());
         target.setOutputMask(snapshot.getOutputMask());
         target.setCableColor(snapshot.getCableColor());
         target.setEnabled(snapshot.isEnabled());
+        return true;
+    }
+
+    private static boolean applyMachine(MachineComponent target, MachineComponent snapshot) {
+        if (target == null || snapshot == null) {
+            return false;
+        }
+        if (target.getMachineId().isEmpty() && !snapshot.getMachineId().isEmpty()) {
+            target.setMachineId(snapshot.getMachineId());
+        }
+        if (snapshot.getTier() > 0) {
+            target.setTier(snapshot.getTier());
+        }
+        int maxProg = target.getProgressMax();
+        target.setProgress(maxProg > 0 ? Math.min(snapshot.getProgress(), maxProg) : snapshot.getProgress());
+        target.setEnabled(snapshot.isEnabled());
+        return true;
+    }
+
+    private static boolean applyAreaMachine(AreaMachineComponent target, AreaMachineComponent snapshot) {
+        if (target == null || snapshot == null) {
+            return false;
+        }
+        if (target.getMachineId().isEmpty() && !snapshot.getMachineId().isEmpty()) {
+            target.setMachineId(snapshot.getMachineId());
+        }
+        if (snapshot.getTier() > 0) {
+            target.setTier(snapshot.getTier());
+        }
+        int maxProg = target.getProgressMax();
+        target.setProgress(maxProg > 0 ? Math.min(snapshot.getProgress(), maxProg) : snapshot.getProgress());
+        target.setEnabled(snapshot.isEnabled());
+        if (snapshot.getAreaWidth() > 0) {
+            target.setAreaWidth(snapshot.getAreaWidth());
+        }
+        if (snapshot.getAreaDepth() > 0) {
+            target.setAreaDepth(snapshot.getAreaDepth());
+        }
+        target.setAreaVisible(snapshot.isAreaVisible());
+        target.setReplaceMinedBlocks(snapshot.isReplaceMinedBlocks());
         return true;
     }
 

@@ -63,26 +63,33 @@
         "HyProTech:energy_node": {
           "NodeType": "Machine",
           "Energy": 0,
-          "Capacity": 6000,
-          "MaxTransfer": 2000,
+          "Capacity": 20000,
+          "MaxTransfer": 6000,
           "Consumption": 2000,
           "InputMask": 63,
           "OutputMask": 0,
           "Enabled": true
         },
-		"HyProTech:area_machine": {
-			"MachineId": "HyProTech:quarry",
-			"Tier": 0,
-			"Progress": 0,
-			"ProgressMax": 120,
-			"Enabled": true,
-			"Working": false,
-			"LastAnimTier": 0,
-			"AreaWidth": 5,
-			"AreaDepth": 5,
-			"AreaVisible": false,
-			"ReplaceMinedBlocks": false
-		}
+        "HyProTech:area_machine": {
+          "MachineId": "HyProTech:quarry",
+          "Tier": 0,
+          "Progress": 0,
+          "ProgressMax": 30,
+          "Enabled": true,
+          "Working": false,
+          "LastAnimTier": 0,
+          "WidthMin": 1,
+          "DepthMin": 1,
+          "HeightMin": 1,
+          "WidthMax": 5,
+          "DepthMax": 5,
+          "HeightMax": 400,
+          "Width": 5,
+          "Depth": 5,
+          "Height": 5,
+          "AreaVisible": false,
+          "ReplaceMinedBlocks": false
+        }
       }
     },
     "State": {

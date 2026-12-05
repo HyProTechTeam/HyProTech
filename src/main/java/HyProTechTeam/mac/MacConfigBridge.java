@@ -1299,12 +1299,11 @@ public final class MacConfigBridge {
                 base == null ? null : base.consumptionPerSecond,
                 tierCount,
                 0);
-        int minAreaValue = minArea != null ? Math.max(1, minArea) : Math.max(1, QuarryConfig.MIN_AREA);
         int[] maxArea = mergeIntList(
                 value == null ? null : value.maxArea,
                 base == null ? null : base.maxArea,
                 tierCount,
-                minAreaValue);
+                1);
 
         QuarryConfig.ConfigData data = new QuarryConfig.ConfigData();
         setField(data, "baseArea", baseArea);
@@ -2104,8 +2103,8 @@ public final class MacConfigBridge {
                 AlloySmelterConfig.BonusDrop::getBaseChance,
                 AlloySmelterConfig.BonusDrop::getPerTierChance);
 
-        defaults.quarry.baseArea = QuarryConfig.BASE_AREA;
-        defaults.quarry.minArea = QuarryConfig.MIN_AREA;
+/*         defaults.quarry.baseArea = QuarryConfig.BASE_AREA;
+        defaults.quarry.minArea = QuarryConfig.MIN_AREA; */
         defaults.quarry.basicSpeedSeconds = QuarryConfig.getMiningSecondsForTier(QuarryConfig.MIN_TIER);
         defaults.quarry.quantumSpeedSeconds = QuarryConfig.getMiningSecondsForTier(QuarryConfig.MAX_TIER);
         defaults.quarry.backfillPlaceDelayTicks = QuarryConfig.getBackfillPlaceDelayTicks();
