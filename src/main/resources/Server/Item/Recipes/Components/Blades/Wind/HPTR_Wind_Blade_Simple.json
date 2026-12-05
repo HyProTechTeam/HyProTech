@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 3,
+  "Input": [
+    {
+      "ResourceTypeId": "Wood_Trunk",
+      "Quantity": 10
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Wind_Blade_Simple",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}
