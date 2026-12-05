@@ -1,7 +1,7 @@
 {
     "Group": "HyProTechTeam",
     "Name": "HyProTech",
-    "Version": "1.5.1",
+    "Version": "1.5.2",
     "Description": "A Hytale Modern Technology mod!",
     "Authors": [
         {
@@ -15,7 +15,7 @@
         }
     ],
     "Website": "https://github.com/HyProTechTeam/HyProTech",
-    "ServerVersion": ">=0.7.6",
+    "ServerVersion": ">=0.7.6 <0.9.0",
     "Dependencies": {
     },
     "OptionalDependencies": {
