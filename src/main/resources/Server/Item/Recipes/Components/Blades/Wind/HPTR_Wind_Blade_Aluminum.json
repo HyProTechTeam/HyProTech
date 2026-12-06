@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 3,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Strip_Aluminum",
+      "Quantity": 20
+    },
+    {
+      "ItemId": "HyProTech_Rod_Aluminum",
+      "Quantity": 8
+    },
+    {
+      "ItemId": "HyProTech_Wire_Aluminum",
+      "Quantity": 10
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Wind_Blade_Aluminum",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}
