@@ -5,20 +5,28 @@
   "Tiers": {
     "1": {
       "Requirements": [
-        { "ItemId": "HyProTech_Ingot_Steel", "Quantity": 8 },
-        { "ItemId": "HyProTech_Ingot_Electrum", "Quantity": 4 }
+        { "ItemId": "HyProTech_Frame_Iron", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Iron", "Quantity": 6 },
+        { "ItemId": "HyProTech_Generator_Small", "Quantity": 2 }
       ],
       "Refunds": [
-        { "ItemId": "HyProTech_Ingot_Steel", "Quantity": 4 },
-        { "ItemId": "HyProTech_Ingot_Electrum", "Quantity": 2 }
+        { "ItemId": "HyProTech_Frame_Iron", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Iron", "Quantity": 6 },
+        { "ItemId": "HyProTech_Generator_Small", "Quantity": 2 }
       ]
     },
     "2": {
       "Requirements": [
-        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+        { "ItemId": "HyProTech_Frame_Steel", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Aluminum", "Quantity": 3 },
+        { "ItemId": "HyProTech_Rotor_Steel", "Quantity": 1 },
+        { "ItemId": "HyProTech_Generator_Medium", "Quantity": 2 }
       ],
       "Refunds": [
-        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+        { "ItemId": "HyProTech_Frame_Steel", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Aluminum", "Quantity": 3 },
+        { "ItemId": "HyProTech_Rotor_Steel", "Quantity": 1 },
+        { "ItemId": "HyProTech_Generator_Medium", "Quantity": 2 }
       ]
     },
     "3": {
