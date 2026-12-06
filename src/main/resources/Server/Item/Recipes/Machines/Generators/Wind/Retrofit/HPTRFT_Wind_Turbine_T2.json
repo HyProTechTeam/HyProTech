@@ -1,0 +1,38 @@
+{
+  "TimeSeconds": 10,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Wind_Turbine_T1",
+      "Quantity": 1
+    },
+    {
+      "ItemId": "HyProTech_Frame_Steel",
+      "Quantity": 3
+    },
+    {
+      "ItemId": "HyProTech_Wind_Blade_Aluminum",
+      "Quantity": 3
+    },
+    {
+      "ItemId": "HyProTech_Rotor_Steel",
+      "Quantity": 1
+    },
+    {
+      "ItemId": "HyProTech_Generator_Medium",
+      "Quantity": 2
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Wind_Turbine_T2",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Retrofit",
+      "Categories": [
+        "HyProTech_Cables_RTF"
+      ]
+    }
+  ]
+}
