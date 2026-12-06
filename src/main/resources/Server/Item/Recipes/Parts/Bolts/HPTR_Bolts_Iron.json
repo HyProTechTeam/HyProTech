@@ -6,12 +6,10 @@
       "Quantity": 1
     }
   ],
-  "PrimaryOutput": [
-    {
-      "ItemId": "HyProTech_Bolts_Iron",
-      "Quantity": 2
-    }
-  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Bolts_Iron",
+    "Quantity": 2
+  },
   "BenchRequirement": [
     {
       "Type": "Crafting",
