@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 3,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Bar_Steel",
+      "Quantity": 10
+    },
+    {
+      "ItemId": "HyProTech_Rod_Steel",
+      "Quantity": 4
+    },
+    {
+      "ItemId": "HyProTech_Bolts_Steel",
+      "Quantity": 2
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Rotor_Steel",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}
