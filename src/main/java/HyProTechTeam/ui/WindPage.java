@@ -1,13 +1,11 @@
 package HyProTechTeam.ui;
 
 import HyProTechTeam.BlockComponentCompat;
-import HyProTechTeam.ChunkCompat;
 import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.UpgradePersistence;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergyUnits;
-import HyProTechTeam.energy.WindUpgradeConfig;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
@@ -17,6 +15,7 @@ import com.hypixel.hytale.math.vector.Vector3i;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.inventory.Inventory;
@@ -29,10 +28,9 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -129,8 +127,13 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             return false;
         }
 
-        int currentTier = WindUpgradeConfig.clampTier(node.getWindTier());
-        if (!WindUpgradeConfig.hasNextTier(currentTier)) {
+        Vector3i pos = resolveBlockPosition(world);
+        if (pos == null) {
+            return false;
+        }
+
+        MachineUpgradeAsset.TransitionPlan plan = MachineUpgradeAsset.planUpgrade(world, pos, 1);
+        if (plan == null) {
             sendPlayerMessage(playerRef, store, "Wind turbine is already at max tier.");
             return false;
         }
@@ -140,19 +143,26 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             return false;
         }
 
-        WindUpgradeConfig.Requirement[] requirements =
-                WindUpgradeConfig.getUpgradeRequirements(currentTier);
-        List<ItemStack> stacks = new ArrayList<>(requirements.length);
-        for (WindUpgradeConfig.Requirement requirement : requirements) {
-            stacks.add(new ItemStack(requirement.getItemId(), requirement.getQuantity()));
-        }
-
-        if (!stacks.isEmpty() && !inventory.canRemoveItemStacks(stacks)) {
-            sendPlayerMessage(playerRef, store, "Missing upgrade materials.");
-            return false;
+        List<MachineUpgradeAsset.ItemAmount> requirements = plan.getItems();
+        List<ItemStack> stacks = new ArrayList<>(requirements.size());
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
+            if (requirement == null) {
+                continue;
+            }
+            String reqId = requirement.getItemId();
+            int qty = requirement.getQuantity();
+            if (reqId == null || reqId.isEmpty() || qty <= 0) {
+                continue;
+            }
+            String matchedId = resolveMatchingInventoryItemId(inventory, reqId);
+            stacks.add(new ItemStack(matchedId != null ? matchedId : reqId, qty));
         }
 
         if (!stacks.isEmpty()) {
+            if (!inventory.canRemoveItemStacks(stacks)) {
+                sendPlayerMessage(playerRef, store, "Missing upgrade materials.");
+                return false;
+            }
             ListTransaction<ItemStackTransaction> transaction = inventory.removeItemStacks(stacks);
             if (transaction == null || !transaction.succeeded()) {
                 sendPlayerMessage(playerRef, store, "Upgrade failed.");
@@ -160,20 +170,18 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             }
         }
 
-        int nextTier = currentTier + 1;
-        node.setWindTier(nextTier);
-        applyWindTier(node, nextTier);
-        storeNode(world, node);
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos != null) {
-            String upgradedId = TieredIdUtil.buildTieredId(HyProTechIds.BLOCK_WIND_TURBINE, nextTier);
-            UpgradePersistence.queueBlockSwap(world, pos, upgradedId, node, null);
+        if (!UpgradePersistence.executeTierTransition(world, pos, plan)) {
+            if (!stacks.isEmpty()) {
+                inventory.addItemStacks(stacks);
+            }
+            sendPlayerMessage(playerRef, store, "Upgrade failed.");
+            return false;
         }
 
         sendPlayerMessage(
                 playerRef,
                 store,
-                "Upgraded wind turbine to " + WindUpgradeConfig.getTierName(nextTier) + ".");
+                "Upgraded wind turbine to " + formatTierLabel(plan.getTargetTier()) + ".");
         update(node, true);
         return true;
     }
@@ -194,10 +202,11 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
 
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
         Store<EntityStore> store = playerEntityRef == null ? null : playerEntityRef.getStore();
+        World world = getWorld(store);
         ItemContainer inventory = store == null ? null : getPlayerInventory(store);
 
         UICommandBuilder update = new UICommandBuilder();
-        boolean changed = updateForNode(update, node, inventory);
+        boolean changed = updateForNode(update, world, node, inventory);
         if (changed) {
             sendUpdate(update);
         } else if (force) {
@@ -216,15 +225,20 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             showNoNode(update);
             return true;
         }
-        return updateForNode(update, node, inventory);
+        return updateForNode(update, world, node, inventory);
     }
 
-    private boolean updateForNode(UICommandBuilder update, EnergyNodeComponent node, ItemContainer inventory) {
+    private boolean updateForNode(
+            UICommandBuilder update,
+            World world,
+            EnergyNodeComponent node,
+            ItemContainer inventory) {
         boolean changed = false;
 
-        int tier = WindUpgradeConfig.clampTier(node.getWindTier());
+        Vector3i pos = resolveBlockPosition(world);
+        int tier = resolveCurrentTier(world, pos, node);
         if (tier != lastTier) {
-            update.set("#WindTier.Text", "Tier: " + WindUpgradeConfig.getTierName(tier));
+            update.set("#WindTier.Text", "Tier: " + formatTierLabel(tier));
             lastTier = tier;
             changed = true;
         }
@@ -247,7 +261,8 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             changed = true;
         }
 
-        String reqKey = updateUpgradePanel(update, tier, inventory);
+        MachineUpgradeAsset asset = resolveUpgradeAsset(world, pos);
+        String reqKey = updateUpgradePanel(update, asset, tier, inventory);
         if (!reqKey.equals(lastReqKey)) {
             lastReqKey = reqKey;
             changed = true;
@@ -256,36 +271,49 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return changed;
     }
 
-    private String updateUpgradePanel(UICommandBuilder update, int tier, ItemContainer inventory) {
-        boolean hasNextTier = WindUpgradeConfig.hasNextTier(tier);
+    private String updateUpgradePanel(
+            UICommandBuilder update,
+            MachineUpgradeAsset asset,
+            int tier,
+            ItemContainer inventory) {
+        int nextTier = tier + 1;
+        boolean hasNextTier = asset != null && asset.canUpgradeTo(nextTier);
+        String nextBlockId = hasNextTier ? asset.resolveBlockIdForTier(nextTier) : null;
+        BlockType nextBlockType = resolveBlockType(nextBlockId);
+        if (nextBlockType == null || nextBlockType == BlockType.EMPTY) {
+            hasNextTier = false;
+        }
+
         String nextText = hasNextTier
-                ? "Next: " + WindUpgradeConfig.getTierName(tier + 1)
+                ? "Next: " + formatTierLabel(nextTier)
                 : "Next: Max";
         update.set("#WindNextTier.Text", nextText);
 
         String statsText = hasNextTier
-                ? "Capacity: " + WindUpgradeConfig.getCapacityForTier(tier + 1)
-                        + " J | Output: " + EnergyUnits.formatWatts(
-                                WindUpgradeConfig.getGenerationForTier(tier + 1))
+                ? buildNextTierStatsFromPrototype(nextBlockType)
                 : "Max tier reached.";
         update.set("#WindUpgradeStats.Text", statsText);
 
-        WindUpgradeConfig.Requirement[] requirements =
-                hasNextTier ? WindUpgradeConfig.getUpgradeRequirements(tier)
-                        : new WindUpgradeConfig.Requirement[0];
-        int[] owned = new int[requirements.length];
+        List<MachineUpgradeAsset.ItemAmount> requirements =
+                hasNextTier ? asset.getUpgradeRequirements(nextTier, 1) : List.of();
+        int visibleCount = Math.min(requirements.size(), UPGRADE_ROW_IDS.length);
+        int[] owned = new int[visibleCount];
         boolean canUpgrade = hasNextTier && inventory != null;
         StringBuilder reqKey = new StringBuilder();
-        for (int i = 0; i < requirements.length; i++) {
-            WindUpgradeConfig.Requirement requirement = requirements[i];
-            owned[i] = inventory == null ? 0 : countItem(inventory, requirement.getItemId());
-            if (owned[i] < requirement.getQuantity()) {
+        for (int i = 0; i < visibleCount; i++) {
+            MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
+            String itemId = requirement == null ? "" : requirement.getItemId();
+            int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
+            owned[i] = inventory == null ? 0 : countItem(inventory, itemId);
+            if (owned[i] < requiredQty) {
                 canUpgrade = false;
             }
-            reqKey.append(requirement.getItemId())
+            reqKey.append(itemId)
                     .append('=')
                     .append(owned[i])
-                    .append('/');
+                    .append('/')
+                    .append(requiredQty)
+                    .append(';');
         }
 
         String buttonText = hasNextTier
@@ -299,13 +327,15 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         update.set("#UpgradeReqEmpty.Text", "No further upgrades.");
         update.set("#UpgradeReqEmpty.Visible", !hasNextTier);
         for (int i = 0; i < UPGRADE_ROW_IDS.length; i++) {
-            boolean visible = hasNextTier && i < requirements.length;
+            boolean visible = hasNextTier && i < visibleCount;
             update.set(UPGRADE_ROW_IDS[i] + ".Visible", visible);
             if (visible) {
-                WindUpgradeConfig.Requirement requirement = requirements[i];
-                update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(requirement.getItemId()));
-                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(requirement.getItemId()));
-                update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requirement.getQuantity());
+                MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
+                String itemId = requirement == null ? "" : requirement.getItemId();
+                int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
+                update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(itemId));
+                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(itemId));
+                update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requiredQty);
             } else {
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", "");
                 update.set(UPGRADE_NAME_IDS[i] + ".Text", "");
@@ -315,6 +345,74 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
 
         reqKey.append("tier=").append(tier).append("|button=").append(buttonText);
         return reqKey.toString();
+    }
+
+    private String buildNextTierStatsFromPrototype(BlockType targetType) {
+        int capacity = 0;
+        int generation = 0;
+        if (targetType != null && targetType.getBlockEntity() != null && energyType != null) {
+            Holder<ChunkStore> proto = targetType.getBlockEntity();
+            EnergyNodeComponent protoEnergy = proto.getComponent(energyType);
+            if (protoEnergy != null) {
+                capacity = protoEnergy.getCapacity();
+                generation = protoEnergy.getGeneration();
+            }
+        }
+        return "Capacity: " + EnergyUnits.formatJoules(capacity)
+                + " | Output: " + EnergyUnits.formatWatts(generation);
+    }
+
+    private MachineUpgradeAsset resolveUpgradeAsset(World world, Vector3i pos) {
+        String blockId = resolveLoadedBlockId(world, pos);
+        if (blockId != null) {
+            MachineUpgradeAsset byBlock = MachineUpgradeAsset.findForBlockId(blockId);
+            if (byBlock != null) {
+                return byBlock;
+            }
+        }
+        return MachineUpgradeAsset.findByBaseBlockId(HyProTechIds.BLOCK_WIND_TURBINE);
+    }
+
+    private int resolveCurrentTier(World world, Vector3i pos, EnergyNodeComponent node) {
+        String blockId = resolveLoadedBlockId(world, pos);
+        if (blockId != null) {
+            MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+            if (asset != null) {
+                int resolved = asset.resolveTierFromBlockId(blockId);
+                if (resolved >= 0) {
+                    return resolved;
+                }
+            }
+        }
+        return node == null ? 0 : Math.max(0, node.getWindTier());
+    }
+
+    private static String resolveLoadedBlockId(World world, Vector3i pos) {
+        if (world == null || pos == null) {
+            return null;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+        if (accessor == null) {
+            return null;
+        }
+        BlockType blockType = accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+        return blockType == null ? null : blockType.getId();
+    }
+
+    private static BlockType resolveBlockType(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return null;
+        }
+        int index = BlockType.getAssetMap().getIndex(blockId);
+        if (index == Integer.MIN_VALUE) {
+            return null;
+        }
+        return BlockType.getAssetMap().getAsset(index);
+    }
+
+    private static String formatTierLabel(int tier) {
+        return tier <= 0 ? "Basic" : "Tier " + tier;
     }
 
     private void showNoNode(UICommandBuilder update) {
@@ -334,17 +432,10 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         }
     }
 
-    private void applyWindTier(EnergyNodeComponent node, int tier) {
-        int capacity = WindUpgradeConfig.getCapacityForTier(tier);
-        node.setCapacity(capacity);
-        if (node.getEnergy() > capacity) {
-            node.setEnergy(capacity);
-        }
-        node.setGeneration(WindUpgradeConfig.getGenerationForTier(tier));
-        node.setMaxTransfer(WindUpgradeConfig.getMaxTransferForTier(tier));
-    }
-
     private ItemContainer getPlayerInventory(Store<EntityStore> store) {
+        if (store == null) {
+            return null;
+        }
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
         if (playerEntityRef == null) {
             return null;
@@ -354,11 +445,11 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             return null;
         }
         Inventory inventory = player.getInventory();
-        return inventory == null ? null : inventory.getStorage();
+        return inventory == null ? null : inventory.getCombinedHotbarFirst();
     }
 
     private int countItem(ItemContainer container, String itemId) {
-        if (container == null || itemId == null) {
+        if (container == null || itemId == null || itemId.isEmpty()) {
             return 0;
         }
         short capacity = container.getCapacity();
@@ -368,11 +459,29 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             if (stack == null || ItemStack.isEmpty(stack)) {
                 continue;
             }
-            if (itemId.equals(stack.getItemId())) {
+            if (itemId.equalsIgnoreCase(stack.getItemId())) {
                 total += stack.getQuantity();
             }
         }
         return total;
+    }
+
+    private String resolveMatchingInventoryItemId(ItemContainer container, String targetItemId) {
+        if (container == null || targetItemId == null || targetItemId.isEmpty()) {
+            return null;
+        }
+        short capacity = container.getCapacity();
+        for (short slot = 0; slot < capacity; slot++) {
+            ItemStack stack = container.getItemStack(slot);
+            if (stack == null || ItemStack.isEmpty(stack)) {
+                continue;
+            }
+            String stackId = stack.getItemId();
+            if (targetItemId.equalsIgnoreCase(stackId)) {
+                return stackId;
+            }
+        }
+        return null;
     }
 
     private String formatRequirementName(String itemId) {
@@ -424,38 +533,26 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         }
     }
 
-    private void storeNode(World world, EnergyNodeComponent node) {
-        if (world == null || node == null) {
-            return;
-        }
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos != null) {
-            BlockComponentCompat.put(world, pos.getX(), pos.getY(), pos.getZ(), energyType, node);
-            return;
-        }
-        Ref<ChunkStore> resolvedRef = resolveBlockRef(world);
-        Store<ChunkStore> chunkStore = world.getChunkStore().getStore();
-        try {
-            chunkStore.putComponent(resolvedRef, energyType, node);
-        } catch (IllegalStateException ignored) {
-            // Ref may be stale right after a block swap.
-        }
-    }
-
     private void sendPlayerMessage(Ref<EntityStore> playerRef, Store<EntityStore> store, String text) {
-        Player player = store.getComponent(playerRef, Player.getComponentType());
+        if (store == null || playerRef == null) {
+            return;
+        }
+        Ref<EntityStore> targetRef = this.playerRef.getReference();
+        if (targetRef == null) {
+            targetRef = playerRef;
+        }
+        Player player = store.getComponent(targetRef, Player.getComponentType());
         if (player == null) {
             return;
         }
-        com.hypixel.hytale.server.core.universe.PlayerRef target =
-                store.getComponent(playerRef, com.hypixel.hytale.server.core.universe.PlayerRef.getComponentType());
+        PlayerRef target = store.getComponent(targetRef, PlayerRef.getComponentType());
         if (target != null) {
             target.sendMessage(Message.raw(text));
         }
     }
 
     private World getWorld(Store<EntityStore> store) {
-        EntityStore entityStore = store.getExternalData();
+        EntityStore entityStore = store == null ? null : store.getExternalData();
         return entityStore == null ? null : entityStore.getWorld();
     }
 
@@ -473,5 +570,4 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         blockPosition = new Vector3i(found);
         return blockPosition;
     }
-
 }

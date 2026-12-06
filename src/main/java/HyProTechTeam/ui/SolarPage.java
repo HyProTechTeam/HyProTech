@@ -2,11 +2,10 @@ package HyProTechTeam.ui;
 
 import HyProTechTeam.BlockComponentCompat;
 import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.UpgradePersistence;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergyUnits;
-import HyProTechTeam.energy.SolarUpgradeConfig;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
@@ -16,6 +15,7 @@ import com.hypixel.hytale.math.vector.Vector3i;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.inventory.Inventory;
@@ -28,10 +28,9 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -128,8 +127,13 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             return false;
         }
 
-        int currentTier = SolarUpgradeConfig.clampTier(node.getSolarTier());
-        if (!SolarUpgradeConfig.hasNextTier(currentTier)) {
+        Vector3i pos = resolveBlockPosition(world);
+        if (pos == null) {
+            return false;
+        }
+
+        MachineUpgradeAsset.TransitionPlan plan = MachineUpgradeAsset.planUpgrade(world, pos, 1);
+        if (plan == null) {
             sendPlayerMessage(playerRef, store, "Solar panel is already at max tier.");
             return false;
         }
@@ -139,11 +143,19 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             return false;
         }
 
-        SolarUpgradeConfig.Requirement[] requirements =
-                SolarUpgradeConfig.getUpgradeRequirements(currentTier);
-        List<ItemStack> stacks = new ArrayList<>(requirements.length);
-        for (SolarUpgradeConfig.Requirement requirement : requirements) {
-            stacks.add(new ItemStack(requirement.getItemId(), requirement.getQuantity()));
+        List<MachineUpgradeAsset.ItemAmount> requirements = plan.getItems();
+        List<ItemStack> stacks = new ArrayList<>(requirements.size());
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
+            if (requirement == null) {
+                continue;
+            }
+            String reqId = requirement.getItemId();
+            int qty = requirement.getQuantity();
+            if (reqId == null || reqId.isEmpty() || qty <= 0) {
+                continue;
+            }
+            String matchedId = resolveMatchingInventoryItemId(inventory, reqId);
+            stacks.add(new ItemStack(matchedId, qty));
         }
 
         if (!stacks.isEmpty() && !inventory.canRemoveItemStacks(stacks)) {
@@ -159,20 +171,19 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             }
         }
 
-        int nextTier = currentTier + 1;
-        node.setSolarTier(nextTier);
-        applySolarTier(node, nextTier);
-        storeNode(world, node);
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos != null) {
-            String upgradedId = TieredIdUtil.buildTieredId(HyProTechIds.BLOCK_SOLAR_PANEL, nextTier);
-            UpgradePersistence.queueBlockSwap(world, pos, upgradedId, node, null);
+        if (!UpgradePersistence.executeTierTransition(world, pos, plan)) {
+            if (!stacks.isEmpty()) {
+                inventory.addItemStacks(stacks);
+            }
+            sendPlayerMessage(playerRef, store, "Upgrade failed.");
+            return false;
         }
 
+        int nextTier = plan.getTargetTier();
         sendPlayerMessage(
                 playerRef,
                 store,
-                "Upgraded solar panel to " + SolarUpgradeConfig.getTierName(nextTier) + ".");
+                "Upgraded solar panel to " + formatTierLabel(nextTier) + ".");
         update(node, true);
         return true;
     }
@@ -193,10 +204,11 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
 
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
         Store<EntityStore> store = playerEntityRef == null ? null : playerEntityRef.getStore();
+        World world = store == null ? null : getWorld(store);
         ItemContainer inventory = store == null ? null : getPlayerInventory(store);
 
         UICommandBuilder update = new UICommandBuilder();
-        boolean changed = updateForNode(update, node, inventory);
+        boolean changed = updateForNode(update, world, node, inventory);
         if (changed) {
             sendUpdate(update);
         } else if (force) {
@@ -215,15 +227,19 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             showNoNode(update);
             return true;
         }
-        return updateForNode(update, node, inventory);
+        return updateForNode(update, world, node, inventory);
     }
 
-    private boolean updateForNode(UICommandBuilder update, EnergyNodeComponent node, ItemContainer inventory) {
+    private boolean updateForNode(UICommandBuilder update, World world, EnergyNodeComponent node, ItemContainer inventory) {
         boolean changed = false;
 
-        int tier = SolarUpgradeConfig.clampTier(node.getSolarTier());
+        Vector3i pos = resolveBlockPosition(world);
+        String blockId = resolveLoadedBlockId(world, pos);
+        MachineUpgradeAsset asset = resolveUpgradeAsset(blockId);
+        int tier = resolveCurrentTier(asset, blockId, node);
+
         if (tier != lastTier) {
-            update.set("#SolarTier.Text", "Tier: " + SolarUpgradeConfig.getTierName(tier));
+            update.set("#SolarTier.Text", "Tier: " + formatTierLabel(tier));
             lastTier = tier;
             changed = true;
         }
@@ -246,7 +262,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             changed = true;
         }
 
-        String reqKey = updateUpgradePanel(update, tier, inventory);
+        String reqKey = updateUpgradePanel(update, asset, tier, inventory);
         if (!reqKey.equals(lastReqKey)) {
             lastReqKey = reqKey;
             changed = true;
@@ -255,36 +271,49 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return changed;
     }
 
-    private String updateUpgradePanel(UICommandBuilder update, int tier, ItemContainer inventory) {
-        boolean hasNextTier = SolarUpgradeConfig.hasNextTier(tier);
+    private String updateUpgradePanel(
+            UICommandBuilder update,
+            MachineUpgradeAsset asset,
+            int tier,
+            ItemContainer inventory) {
+        int nextTier = tier + 1;
+        boolean hasNextTier = asset != null && asset.canUpgradeTo(nextTier);
+        String nextBlockId = hasNextTier ? asset.resolveBlockIdForTier(nextTier) : null;
+        BlockType nextBlockType = nextBlockId == null ? null : BlockType.getAssetMap().getAsset(nextBlockId);
+        if (nextBlockType == null || nextBlockType == BlockType.EMPTY) {
+            hasNextTier = false;
+        }
+
         String nextText = hasNextTier
-                ? "Next: " + SolarUpgradeConfig.getTierName(tier + 1)
+                ? "Next: " + formatTierLabel(nextTier)
                 : "Next: Max";
         update.set("#SolarNextTier.Text", nextText);
 
         String statsText = hasNextTier
-                ? "Capacity: " + SolarUpgradeConfig.getCapacityForTier(tier + 1)
-                        + " J | Output: " + EnergyUnits.formatWatts(
-                                SolarUpgradeConfig.getGenerationForTier(tier + 1))
+                ? buildNextTierStatsFromPrototype(nextBlockType)
                 : "Max tier reached.";
         update.set("#SolarUpgradeStats.Text", statsText);
 
-        SolarUpgradeConfig.Requirement[] requirements =
-                hasNextTier ? SolarUpgradeConfig.getUpgradeRequirements(tier)
-                        : new SolarUpgradeConfig.Requirement[0];
-        int[] owned = new int[requirements.length];
+        List<MachineUpgradeAsset.ItemAmount> requirements =
+                hasNextTier ? asset.getUpgradeRequirements(nextTier, 1) : List.of();
+        int visibleCount = Math.min(requirements.size(), UPGRADE_ROW_IDS.length);
+        int[] owned = new int[visibleCount];
         boolean canUpgrade = hasNextTier && inventory != null;
         StringBuilder reqKey = new StringBuilder();
-        for (int i = 0; i < requirements.length; i++) {
-            SolarUpgradeConfig.Requirement requirement = requirements[i];
-            owned[i] = inventory == null ? 0 : countItem(inventory, requirement.getItemId());
-            if (owned[i] < requirement.getQuantity()) {
+        for (int i = 0; i < visibleCount; i++) {
+            MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
+            String reqId = requirement == null ? "" : requirement.getItemId();
+            int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
+            owned[i] = inventory == null ? 0 : countItem(inventory, reqId);
+            if (owned[i] < requiredQty) {
                 canUpgrade = false;
             }
-            reqKey.append(requirement.getItemId())
+            reqKey.append(reqId)
                     .append('=')
                     .append(owned[i])
-                    .append('/');
+                    .append('/')
+                    .append(requiredQty)
+                    .append(';');
         }
 
         String buttonText = hasNextTier
@@ -298,13 +327,15 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         update.set("#UpgradeReqEmpty.Text", "No further upgrades.");
         update.set("#UpgradeReqEmpty.Visible", !hasNextTier);
         for (int i = 0; i < UPGRADE_ROW_IDS.length; i++) {
-            boolean visible = hasNextTier && i < requirements.length;
+            boolean visible = hasNextTier && i < visibleCount;
             update.set(UPGRADE_ROW_IDS[i] + ".Visible", visible);
             if (visible) {
-                SolarUpgradeConfig.Requirement requirement = requirements[i];
-                update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(requirement.getItemId()));
-                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(requirement.getItemId()));
-                update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requirement.getQuantity());
+                MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
+                String reqId = requirement == null ? "" : requirement.getItemId();
+                int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
+                update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(reqId));
+                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(reqId));
+                update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requiredQty);
             } else {
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", "");
                 update.set(UPGRADE_NAME_IDS[i] + ".Text", "");
@@ -314,6 +345,22 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
 
         reqKey.append("tier=").append(tier).append("|button=").append(buttonText);
         return reqKey.toString();
+    }
+
+    private String buildNextTierStatsFromPrototype(BlockType targetType) {
+        int capacity = 0;
+        int generation = 0;
+        if (targetType != null && energyType != null) {
+            Holder<ChunkStore> proto = targetType.getBlockEntity();
+            if (proto != null) {
+                EnergyNodeComponent protoEnergy = proto.getComponent(energyType);
+                if (protoEnergy != null) {
+                    capacity = protoEnergy.getCapacity();
+                    generation = protoEnergy.getGeneration();
+                }
+            }
+        }
+        return "Capacity: " + capacity + " J | Output: " + EnergyUnits.formatWatts(generation);
     }
 
     private void showNoNode(UICommandBuilder update) {
@@ -333,17 +380,47 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         }
     }
 
-    private void applySolarTier(EnergyNodeComponent node, int tier) {
-        int capacity = SolarUpgradeConfig.getCapacityForTier(tier);
-        node.setCapacity(capacity);
-        if (node.getEnergy() > capacity) {
-            node.setEnergy(capacity);
+    private MachineUpgradeAsset resolveUpgradeAsset(String blockId) {
+        if (blockId != null && !blockId.isEmpty()) {
+            MachineUpgradeAsset byBlock = MachineUpgradeAsset.findForBlockId(blockId);
+            if (byBlock != null) {
+                return byBlock;
+            }
         }
-        node.setGeneration(SolarUpgradeConfig.getGenerationForTier(tier));
-        node.setMaxTransfer(SolarUpgradeConfig.getMaxTransferForTier(tier));
+        return MachineUpgradeAsset.findByBaseBlockId(HyProTechIds.BLOCK_SOLAR_PANEL);
+    }
+
+    private int resolveCurrentTier(MachineUpgradeAsset asset, String blockId, EnergyNodeComponent node) {
+        if (asset != null && blockId != null && !blockId.isEmpty()) {
+            int parsed = asset.resolveTierFromBlockId(blockId);
+            if (parsed >= 0) {
+                return parsed;
+            }
+        }
+        return node == null ? 0 : Math.max(0, node.getSolarTier());
+    }
+
+    private static String resolveLoadedBlockId(World world, Vector3i pos) {
+        if (world == null || pos == null) {
+            return null;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+        if (accessor == null) {
+            return null;
+        }
+        BlockType blockType = accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+        return blockType == null ? null : blockType.getId();
+    }
+
+    private static String formatTierLabel(int tier) {
+        return tier <= 0 ? "Basic" : "Tier " + tier;
     }
 
     private ItemContainer getPlayerInventory(Store<EntityStore> store) {
+        if (store == null) {
+            return null;
+        }
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
         if (playerEntityRef == null) {
             return null;
@@ -353,11 +430,11 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             return null;
         }
         Inventory inventory = player.getInventory();
-        return inventory == null ? null : inventory.getStorage();
+        return inventory == null ? null : inventory.getCombinedHotbarFirst();
     }
 
     private int countItem(ItemContainer container, String itemId) {
-        if (container == null || itemId == null) {
+        if (container == null || itemId == null || itemId.isEmpty()) {
             return 0;
         }
         short capacity = container.getCapacity();
@@ -367,11 +444,29 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             if (stack == null || ItemStack.isEmpty(stack)) {
                 continue;
             }
-            if (itemId.equals(stack.getItemId())) {
+            if (itemId.equalsIgnoreCase(stack.getItemId())) {
                 total += stack.getQuantity();
             }
         }
         return total;
+    }
+
+    private static String resolveMatchingInventoryItemId(ItemContainer container, String targetItemId) {
+        if (container == null || targetItemId == null || targetItemId.isEmpty()) {
+            return targetItemId;
+        }
+        short capacity = container.getCapacity();
+        for (short slot = 0; slot < capacity; slot++) {
+            ItemStack stack = container.getItemStack(slot);
+            if (stack == null || ItemStack.isEmpty(stack)) {
+                continue;
+            }
+            String actualId = stack.getItemId();
+            if (actualId != null && actualId.equalsIgnoreCase(targetItemId)) {
+                return actualId;
+            }
+        }
+        return targetItemId;
     }
 
     private String formatRequirementName(String itemId) {
@@ -423,24 +518,6 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         }
     }
 
-    private void storeNode(World world, EnergyNodeComponent node) {
-        if (world == null || node == null) {
-            return;
-        }
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos != null) {
-            BlockComponentCompat.put(world, pos.getX(), pos.getY(), pos.getZ(), energyType, node);
-            return;
-        }
-        Ref<ChunkStore> resolvedRef = resolveBlockRef(world);
-        Store<ChunkStore> chunkStore = world.getChunkStore().getStore();
-        try {
-            chunkStore.putComponent(resolvedRef, energyType, node);
-        } catch (IllegalStateException ignored) {
-            // Ref may be stale right after a block swap.
-        }
-    }
-
     private void sendPlayerMessage(Ref<EntityStore> playerRef, Store<EntityStore> store, String text) {
         Player player = store.getComponent(playerRef, Player.getComponentType());
         if (player == null) {
@@ -454,6 +531,9 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
     }
 
     private World getWorld(Store<EntityStore> store) {
+        if (store == null) {
+            return null;
+        }
         EntityStore entityStore = store.getExternalData();
         return entityStore == null ? null : entityStore.getWorld();
     }
@@ -472,5 +552,4 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         blockPosition = new Vector3i(found);
         return blockPosition;
     }
-
 }
