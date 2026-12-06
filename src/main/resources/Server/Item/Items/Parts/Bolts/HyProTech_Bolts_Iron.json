@@ -9,30 +9,6 @@
   "Model": "Items/PH.blockymodel",
   "Texture": "Items/PH.png",
   "Icon": "Icons/ItemsGenerated/PHI.png",
-  "Recipe": {
-    "TimeSeconds": 2,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Rod_Reinforced_Iron",
-        "Quantity": 1
-      }
-    ],
-    "Output": [
-      {
-        "ItemId": "HyProTech_Bolts_Iron",
-        "Quantity": 2
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Parts"
-        ]
-      }
-    ]
-  },
   "PlayerAnimationsId": "Item",
   "IconProperties": {
     "Scale": 1,

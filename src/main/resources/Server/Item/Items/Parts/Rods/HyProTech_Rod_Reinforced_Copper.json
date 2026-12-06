@@ -6,28 +6,6 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 1,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Rod_Copper",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "HyProTech_Plate_Copper",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Parts"
-        ]
-      }
-    ]
-  },
   "Model": "Items/Models/Parts/Rods/Rod_Base.blockymodel",
   "Texture": "Items/Textures/Materials/Copper.png",
   "Icon": "Icons/ItemsGenerated/Parts/Rod_Iron.png",

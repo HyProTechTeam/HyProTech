@@ -1,0 +1,26 @@
+{
+  "TimeSeconds": 1,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Rod_Copper",
+      "Quantity": 1
+    },
+    {
+      "ItemId": "HyProTech_Plate_Copper",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Rod_Reinforced_Copper",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}

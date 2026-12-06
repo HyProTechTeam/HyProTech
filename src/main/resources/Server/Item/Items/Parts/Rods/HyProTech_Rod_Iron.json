@@ -6,24 +6,6 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 1,
-    "Input": [
-      {
-        "ItemId": "Ingredient_Bar_Iron",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Parts"
-        ]
-      }
-    ]
-  },
   "Model": "Items/Models/Parts/Rods/Rod_Base.blockymodel",
   "Texture": "Items/Textures/Parts/Rods/Rod_Iron.png",
   "Icon": "Icons/ItemsGenerated/Parts/Rod_Iron.png",

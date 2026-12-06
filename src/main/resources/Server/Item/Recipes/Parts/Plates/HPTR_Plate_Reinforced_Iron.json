@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 2,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Plate_Iron",
+      "Quantity": 2
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Plate_Reinforced_Iron",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}
