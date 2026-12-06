@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 2,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Plate_Steel",
+      "Quantity": 3
+    },
+    {
+      "ItemId": "HyProTech_Strip_Steel",
+      "Quantity": 6
+    },
+    {
+      "ItemId": "HyProTech_Wire_Copper",
+      "Quantity": 24
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Generator_Medium",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}
