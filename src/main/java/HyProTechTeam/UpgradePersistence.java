@@ -30,6 +30,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Preserves upgrade state and inventories across block drops, placement and tier swaps. */
 public final class UpgradePersistence {
     public static final String META_ENERGY = "HyProTechEnergyNode";
     public static final String META_ITEM = "HyProTechItemNode";
@@ -38,6 +39,7 @@ public final class UpgradePersistence {
 
     private static final int PENDING_TTL_TICKS = 20;
     private static final int PENDING_DROP_TTL_TICKS = 20 * 60 * 60;
+    // Keep pending state separate per world instance; copied positions are stable map keys.
     private static final Map<World, Map<Vector3i, PendingUpgrade>> PENDING = new IdentityHashMap<>();
     private static final Map<World, Long> LAST_CLEANUP = new IdentityHashMap<>();
     private static final Map<World, Map<Vector3i, PendingDrops>> PENDING_DROPS = new IdentityHashMap<>();
@@ -46,6 +48,7 @@ public final class UpgradePersistence {
     private UpgradePersistence() {
     }
 
+    /** Recognizes the supported base block IDs as well as their state variants. */
     public static boolean isUpgradeableBlockId(String blockId) {
         if (blockId == null || blockId.isEmpty()) {
             return false;
@@ -88,6 +91,7 @@ public final class UpgradePersistence {
         return true;
     }
 
+    /** Builds the appropriate tiered block item and attaches serializable node snapshots. */
     public static ItemStack buildDropStack(World world, Vector3i pos, BlockType blockType, String blockId) {
         EnergyNodeComponent energyNode = null;
         ItemNodeComponent itemNode = null;
@@ -103,6 +107,7 @@ public final class UpgradePersistence {
             }
         }
 
+        // Prefer the item corresponding to the installed tier; fall back to the block's item.
         String itemId = resolveTieredItemId(blockId);
         if (itemId == null || itemId.isEmpty()) {
             itemId = resolveItemId(blockType, blockId);
@@ -116,6 +121,7 @@ public final class UpgradePersistence {
             return stack;
         }
 
+        // Store detached snapshots so later changes to the live block do not alter the drop.
         EnergyNodeComponent energySnapshot = snapshotEnergyRuntime(energyNode);
         if (energySnapshot != null) {
             stack = stack.withMetadata(META_ENERGY, EnergyNodeComponent.CODEC, energySnapshot);
@@ -156,6 +162,7 @@ public final class UpgradePersistence {
         queueFullBlockSwap(world, pos, newBlockId, energyNode, null, null, null);
     }
 
+    /** Schedules a block replacement on the world thread while carrying node metadata forward. */
     public static void queueFullBlockSwap(
             World world,
             Vector3i pos,
@@ -609,10 +616,12 @@ public final class UpgradePersistence {
         return true;
     }
 
+    /** Schedules a break using inventories captured at execution time. */
     public static void queueBreakAndDrop(World world, Vector3i pos, BlockType expectedType, ItemStack drop) {
         queueBreakAndDrop(world, pos, expectedType, drop, null);
     }
 
+    /** Collects machine and block-container contents before their components disappear. */
     public static List<ItemStack> snapshotBreakDrops(World world, Vector3i pos) {
         if (world == null || pos == null) {
             return List.of();
@@ -629,6 +638,7 @@ public final class UpgradePersistence {
         return drops;
     }
 
+    /** Breaks the expected block on the world thread and spawns its item and contents. */
     public static void queueBreakAndDrop(
             World world,
             Vector3i pos,
@@ -645,6 +655,7 @@ public final class UpgradePersistence {
             if (accessor == null) {
                 return;
             }
+            // Refuse to remove a different nonempty block if the position changed in the meantime.
             BlockType actual = accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
             if (expectedType != null && !sameBlockId(actual, expectedType)) {
                 if (actual != null && actual != BlockType.EMPTY) {
@@ -665,6 +676,7 @@ public final class UpgradePersistence {
         });
     }
 
+    /** Retains nonempty inventory stacks temporarily for the matching block-break event. */
     public static void cacheBreakDrops(World world, Vector3i pos, List<ItemStack> drops) {
         if (world == null || pos == null || drops == null || drops.isEmpty()) {
             return;
@@ -687,6 +699,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Snapshots both machine containers, clearing stale cached drops when they are empty. */
     public static void cacheBreakDropsFromContainers(
             World world,
             Vector3i pos,
@@ -705,6 +718,7 @@ public final class UpgradePersistence {
         cacheBreakDrops(world, pos, stacks);
     }
 
+    /** Discards any cached inventory drops for this location. */
     public static void clearBreakDrops(World world, Vector3i pos) {
         if (world == null || pos == null) {
             return;
@@ -721,6 +735,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Removes and returns unexpired cached drops, so the same contents cannot be consumed twice. */
     public static List<ItemStack> consumeBreakDrops(World world, Vector3i pos) {
         if (world == null || pos == null) {
             return null;
@@ -743,6 +758,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Finds the first world with a loaded position matching the optional expected block type. */
     public static World findWorld(Vector3i pos, BlockType expectedType) {
         if (pos == null) {
             return null;
@@ -771,6 +787,7 @@ public final class UpgradePersistence {
         return null;
     }
 
+    /** Spawns a single item entity at the center of the broken block. */
     private static void spawnDrop(World world, ItemStack stack, Vector3i pos) {
         Store<EntityStore> store = world.getEntityStore().getStore();
         Vector3d position = new Vector3d(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
@@ -783,6 +800,7 @@ public final class UpgradePersistence {
         store.addEntities(holders, AddReason.SPAWN);
     }
 
+    /** Filters empty stacks and spawns the remaining inventory contents at the block position. */
     public static void spawnDropsAt(World world, List<ItemStack> stacks, Vector3i pos) {
         if (world == null || pos == null || stacks == null || stacks.isEmpty()) {
             return;
@@ -808,6 +826,7 @@ public final class UpgradePersistence {
         store.addEntities(holders, AddReason.SPAWN);
     }
 
+    /** Copies nonempty stacks, including their metadata, into a drop list. */
     private static void collectContainerStacks(ItemContainer container, List<ItemStack> out) {
         if (container == null || out == null) {
             return;
@@ -822,6 +841,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Resolves a block asset and installs it with the previous block's rotation. */
     private static void setBlockWithRotation(
             BlockAccessor accessor,
             int x,
@@ -843,6 +863,7 @@ public final class UpgradePersistence {
         accessor.setBlock(x, y, z, blockIndex, blockType, rotationIndex, 0, 0);
     }
 
+    /** Reads the pending entry for a world and block position under the map lock. */
     private static PendingUpgrade getPending(World world, int x, int y, int z) {
         synchronized (PENDING) {
             Map<Vector3i, PendingUpgrade> byPos = PENDING.get(world);
@@ -853,6 +874,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Removes a pending entry and its world map when no entries remain. */
     private static void removePending(World world, int x, int y, int z) {
         synchronized (PENDING) {
             Map<Vector3i, PendingUpgrade> byPos = PENDING.get(world);
@@ -866,11 +888,13 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Limits how long placement metadata can be reused after it was queued. */
     private static boolean isExpired(World world, PendingUpgrade pending) {
         long tick = world.getTick();
         return tick - pending.createdTick > PENDING_TTL_TICKS;
     }
 
+    /** Detaches the old entity reference or holder before replacing the block. */
     private static void clearBlockComponents(World world, Vector3i pos) {
         if (world == null || pos == null) {
             return;
@@ -887,6 +911,7 @@ public final class UpgradePersistence {
         blockComponents.removeAllBlockComponents(blockIndex);
     }
 
+    /** Cleans invalid component references in the chunk containing this position. */
     public static void cleanupInvalidChunkReferences(World world, Vector3i pos) {
         if (world == null || pos == null) {
             return;
@@ -895,10 +920,12 @@ public final class UpgradePersistence {
         cleanupInvalidChunkReferences(world, chunkIndex);
     }
 
+    /** Collects invalid references before removing them, avoiding mutation during iteration. */
     public static void cleanupInvalidChunkReferences(World world, long chunkIndex) {
         BlockComponentCompat.removeInvalidReferences(world, chunkIndex);
     }
 
+    /** Installs pending components into an existing entity or a newly created chunk holder. */
     private static void applyPendingComponents(World world, Vector3i pos) {
         if (world == null || pos == null) {
             return;
@@ -945,6 +972,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Checks the loaded block against the expected ID, accepting its state variants. */
     private static boolean blockIdMatches(World world, int x, int y, int z, String expectedId) {
         if (expectedId == null) {
             return true;
@@ -961,6 +989,7 @@ public final class UpgradePersistence {
         return BlockIdUtil.isIdOrState(actual.getId(), expectedId);
     }
 
+    /** Compares block types by ID, including state variants. */
     private static boolean sameBlockId(BlockType actual, BlockType expected) {
         if (actual == null || expected == null) {
             return false;
@@ -973,6 +1002,7 @@ public final class UpgradePersistence {
         return actualId.equalsIgnoreCase(expectedId) || BlockIdUtil.isIdOrState(actualId, expectedId);
     }
 
+    /** Retrieves a container component only when the corresponding chunk is loaded. */
     private static ItemContainerBlock getItemContainerState(World world, int x, int y, int z) {
         if (world == null) {
             return null;
@@ -989,6 +1019,7 @@ public final class UpgradePersistence {
                 z);
     }
 
+    /** Retrieves a processing-bench component from a loaded chunk. */
     private static ProcessingBenchBlock getProcessingBenchState(World world, int x, int y, int z) {
         if (world == null) {
             return null;
@@ -1005,6 +1036,7 @@ public final class UpgradePersistence {
                 z);
     }
 
+    /** Copies container slots, retaining null placeholders so occupied slot indexes survive. */
     private static List<ItemStack> snapshotContainerItems(World world, int x, int y, int z) {
         ItemContainerBlock state = getItemContainerState(world, x, y, z);
         ItemContainer container = state == null ? null : state.getItemContainer();
@@ -1024,6 +1056,7 @@ public final class UpgradePersistence {
         return items;
     }
 
+    /** Restores saved container slots up to the new container's capacity. */
     private static void restoreContainerItems(World world, int x, int y, int z, List<ItemStack> items) {
         if (items == null || items.isEmpty()) {
             return;
@@ -1044,6 +1077,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Copies processing-bench slots and preserves their positions. */
     private static List<ItemStack> snapshotBenchItems(World world, int x, int y, int z) {
         ProcessingBenchBlock state = getProcessingBenchState(world, x, y, z);
         ItemContainer container = state == null ? null : state.getItemContainer();
@@ -1063,6 +1097,7 @@ public final class UpgradePersistence {
         return items;
     }
 
+    /** Restores saved bench slots up to the replacement bench's capacity. */
     private static void restoreBenchItems(World world, int x, int y, int z, List<ItemStack> items) {
         if (items == null || items.isEmpty()) {
             return;
@@ -1083,6 +1118,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Metadata awaiting component initialization, keyed externally by world and position. */
     private static final class PendingUpgrade {
         private final String blockId;
         private final long createdTick;
@@ -1111,6 +1147,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Inventory drops retained until consumed or expired. */
     private static final class PendingDrops {
         private final long createdTick;
         private final List<ItemStack> drops;
@@ -1121,6 +1158,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Replaces the original slot when possible, falling back to general container insertion. */
     private static void placeStackIntoSlot(ItemContainer container, short slot, ItemStack stack) {
         if (container == null || stack == null || ItemStack.isEmpty(stack)) {
             return;
@@ -1139,6 +1177,7 @@ public final class UpgradePersistence {
         container.addItemStackToSlot(slot, stack);
     }
 
+    /** Removes expired upgrade entries at most once per world tick. */
     public static void cleanupExpired(World world) {
         if (world == null) {
             return;
@@ -1161,6 +1200,7 @@ public final class UpgradePersistence {
         }
     }
 
+    /** Prunes expired cached drops at most once per tick while the caller holds the drop lock. */
     private static void cleanupDropCache(World world, long tick) {
         if (world == null) {
             return;

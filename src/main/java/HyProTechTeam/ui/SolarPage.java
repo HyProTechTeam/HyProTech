@@ -6,6 +6,8 @@ import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.UpgradePersistence;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergyUnits;
+import HyProTechTeam.energy.SolarUpgradeConfig;
+
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
@@ -29,11 +31,13 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
+import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Displays solar panel status and handles tier upgrades. */
 public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
     private static final String ACTION_UPGRADE = "Upgrade";
     private static final long UPDATE_INTERVAL_MS = 250L;
@@ -82,10 +86,12 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         this.energyType = energyType;
     }
 
+    /** Returns the currently tracked block reference. */
     public Ref<ChunkStore> getBlockRef() {
         return blockRef;
     }
 
+    /** Loads the layout, binds the upgrade button and populates the initial values. */
     @Override
     public void build(
             Ref<EntityStore> playerRef,
@@ -103,6 +109,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         updateForWorld(uiCommandBuilder, world, inventory);
     }
 
+    /** Handles the page's upgrade action. */
     @Override
     public void handleDataEvent(Ref<EntityStore> playerRef, Store<EntityStore> store, SolarUpgradeEvent data) {
         if (data == null || data.getAction() == null) {
@@ -116,6 +123,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         }
     }
 
+    /** Checks and consumes materials, updates the tier and queues a state-preserving block swap. */
     private boolean handleUpgrade(Ref<EntityStore> playerRef, Store<EntityStore> store) {
         World world = getWorld(store);
         if (world == null) {
@@ -158,6 +166,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
             stacks.add(new ItemStack(matchedId, qty));
         }
 
+        // Check all requirements before attempting the inventory removal transaction.
         if (!stacks.isEmpty() && !inventory.canRemoveItemStacks(stacks)) {
             sendPlayerMessage(playerRef, store, "Missing upgrade materials.");
             return false;
@@ -188,10 +197,12 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return true;
     }
 
+    /** Requests a throttled refresh of the displayed node values. */
     public void update(EnergyNodeComponent node) {
         update(node, false);
     }
 
+    /** Sends changed values, allowing immediate refresh after an upgrade. */
     private void update(EnergyNodeComponent node, boolean force) {
         if (node == null) {
             return;
@@ -217,6 +228,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         lastUpdateMs = now;
     }
 
+    /** Populates the page from the world or displays placeholders for a missing node. */
     private boolean updateForWorld(UICommandBuilder update, World world, ItemContainer inventory) {
         if (world == null) {
             showNoNode(update);
@@ -230,6 +242,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return updateForNode(update, world, node, inventory);
     }
 
+    /** Updates tier, energy, configured output and upgrade requirements when they change. */
     private boolean updateForNode(UICommandBuilder update, World world, EnergyNodeComponent node, ItemContainer inventory) {
         boolean changed = false;
 
@@ -271,6 +284,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return changed;
     }
 
+    /** Displays the next tier and compares required materials with the player's inventory. */
     private String updateUpgradePanel(
             UICommandBuilder update,
             MachineUpgradeAsset asset,
@@ -363,6 +377,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return "Capacity: " + capacity + " J | Output: " + EnergyUnits.formatWatts(generation);
     }
 
+    /** Clears the display when no solar panel node is available. */
     private void showNoNode(UICommandBuilder update) {
         update.set("#SolarTier.Text", "Tier: -");
         update.set("#SolarEnergy.Text", "Energy: -");
@@ -417,6 +432,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return tier <= 0 ? "Basic" : "Tier " + tier;
     }
 
+    /** Retrieves the player's storage inventory for upgrade checks. */
     private ItemContainer getPlayerInventory(Store<EntityStore> store) {
         if (store == null) {
             return null;
@@ -433,6 +449,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return inventory == null ? null : inventory.getCombinedHotbarFirst();
     }
 
+    /** Totals matching item quantities across storage slots. */
     private int countItem(ItemContainer container, String itemId) {
         if (container == null || itemId == null || itemId.isEmpty()) {
             return 0;
@@ -469,6 +486,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return targetItemId;
     }
 
+    /** Formats an ingredient ID as a readable requirement label. */
     private String formatRequirementName(String itemId) {
         if (itemId == null) {
             return "";
@@ -481,6 +499,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return name.replace('_', ' ');
     }
 
+    /** Refreshes the component reference if the block was replaced during an upgrade. */
     Ref<ChunkStore> resolveBlockRef(World world) {
         if (world == null) {
             return blockRef;
@@ -497,6 +516,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return blockRef;
     }
 
+    /** Looks up the node by position, then falls back to the component reference. */
     private EnergyNodeComponent resolveNode(World world) {
         if (world == null) {
             return null;
@@ -518,6 +538,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         }
     }
 
+    /** Sends an upgrade result message if the player is available. */
     private void sendPlayerMessage(Ref<EntityStore> playerRef, Store<EntityStore> store, String text) {
         Player player = store.getComponent(playerRef, Player.getComponentType());
         if (player == null) {
@@ -530,6 +551,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         }
     }
 
+    /** Retrieves the world associated with the player's entity store. */
     private World getWorld(Store<EntityStore> store) {
         if (store == null) {
             return null;
@@ -538,6 +560,7 @@ public class SolarPage extends InteractiveCustomUIPage<SolarUpgradeEvent> {
         return entityStore == null ? null : entityStore.getWorld();
     }
 
+    /** Finds the reference in loaded chunks and caches its world coordinates. */
     Vector3i resolveBlockPosition(World world) {
         if (world == null) {
             return null;

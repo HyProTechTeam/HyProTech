@@ -1,6 +1,7 @@
 $C = "Common.ui";
 @ReqSlotSize = 32;
 
+// Cable network page; Java page logic fills the fields and handles actions.
 $C.@PageOverlay {
   $C.@DecoratedContainer {
     Anchor: (Width: 360, Height: 520);
@@ -21,6 +22,7 @@ $C.@PageOverlay {
         FlexWeight: 1;
         Padding: (Top: 8, Left: 8, Right: 8);
 
+        // Current tier or network status values appear at the top.
         Label #CableNetworkType {
           Style: (
             FontSize: 14,
@@ -54,6 +56,7 @@ $C.@PageOverlay {
           Anchor: (Height: 8);
         }
 
+        // The following labels show upgrade tier and related statistics.
         Label #UpgradeTier {
           Style: (
             FontSize: 16,
@@ -98,6 +101,7 @@ $C.@PageOverlay {
           LayoutMode: Top;
           Padding: (Top: 6);
 
+          // Each requirement row contains an item icon, name, and quantity.
           Group #UpgradeReqRow1 {
             LayoutMode: Left;
             Anchor: (Left: 0, Right: 0, Height: 34);
@@ -237,6 +241,7 @@ $C.@PageOverlay {
             }
           }
 
+          // Empty-state message used when there are no upgrade requirements.
           Label #UpgradeReqEmpty {
             Style: (
               FontSize: 13,
@@ -253,6 +258,7 @@ $C.@PageOverlay {
         LayoutMode: Top;
         Padding: (Left: 8, Right: 8, Bottom: 8);
 
+        // The page binds this button to its upgrade action.
         $C.@TextButton #UpgradeButton {
           Anchor: (Left: 0, Right: 0, Height: 34);
           Text: "Upgrade";

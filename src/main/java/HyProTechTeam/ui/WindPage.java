@@ -29,11 +29,13 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
+import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Displays wind turbine status and handles tier upgrades. */
 public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
     private static final String ACTION_UPGRADE = "Upgrade";
     private static final long UPDATE_INTERVAL_MS = 250L;
@@ -82,10 +84,12 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         this.energyType = energyType;
     }
 
+    /** Returns the currently tracked block reference. */
     public Ref<ChunkStore> getBlockRef() {
         return blockRef;
     }
 
+    /** Loads the layout, binds the upgrade button and populates the initial values. */
     @Override
     public void build(
             Ref<EntityStore> playerRef,
@@ -103,6 +107,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         updateForWorld(uiCommandBuilder, world, inventory);
     }
 
+    /** Handles the page's upgrade action. */
     @Override
     public void handleDataEvent(Ref<EntityStore> playerRef, Store<EntityStore> store, WindUpgradeEvent data) {
         if (data == null || data.getAction() == null) {
@@ -116,6 +121,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         }
     }
 
+    /** Checks and consumes materials, updates the tier and queues a state-preserving block swap. */
     private boolean handleUpgrade(Ref<EntityStore> playerRef, Store<EntityStore> store) {
         World world = getWorld(store);
         if (world == null) {
@@ -156,6 +162,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
             }
             String matchedId = resolveMatchingInventoryItemId(inventory, reqId);
             stacks.add(new ItemStack(matchedId != null ? matchedId : reqId, qty));
+
         }
 
         if (!stacks.isEmpty()) {
@@ -186,10 +193,12 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return true;
     }
 
+    /** Requests a throttled refresh of the displayed node values. */
     public void update(EnergyNodeComponent node) {
         update(node, false);
     }
 
+    /** Sends changed values, allowing immediate refresh after an upgrade. */
     private void update(EnergyNodeComponent node, boolean force) {
         if (node == null) {
             return;
@@ -215,6 +224,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         lastUpdateMs = now;
     }
 
+    /** Populates the page from the world or displays placeholders for a missing node. */
     private boolean updateForWorld(UICommandBuilder update, World world, ItemContainer inventory) {
         if (world == null) {
             showNoNode(update);
@@ -228,6 +238,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return updateForNode(update, world, node, inventory);
     }
 
+    /** Updates tier, energy, configured output and upgrade requirements when they change. */
     private boolean updateForNode(
             UICommandBuilder update,
             World world,
@@ -271,6 +282,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return changed;
     }
 
+    /** Displays the next tier and compares required materials with the player's inventory. */
     private String updateUpgradePanel(
             UICommandBuilder update,
             MachineUpgradeAsset asset,
@@ -283,7 +295,6 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         if (nextBlockType == null || nextBlockType == BlockType.EMPTY) {
             hasNextTier = false;
         }
-
         String nextText = hasNextTier
                 ? "Next: " + formatTierLabel(nextTier)
                 : "Next: Max";
@@ -415,6 +426,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return tier <= 0 ? "Basic" : "Tier " + tier;
     }
 
+    /** Clears the display when no wind turbine node is available. */
     private void showNoNode(UICommandBuilder update) {
         update.set("#WindTier.Text", "Tier: -");
         update.set("#WindEnergy.Text", "Energy: -");
@@ -432,6 +444,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         }
     }
 
+    /** Retrieves the player's storage inventory for upgrade checks. */
     private ItemContainer getPlayerInventory(Store<EntityStore> store) {
         if (store == null) {
             return null;
@@ -448,6 +461,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return inventory == null ? null : inventory.getCombinedHotbarFirst();
     }
 
+    /** Totals matching item quantities across storage slots. */
     private int countItem(ItemContainer container, String itemId) {
         if (container == null || itemId == null || itemId.isEmpty()) {
             return 0;
@@ -466,6 +480,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return total;
     }
 
+    /** Formats an ingredient ID as a readable requirement label. */
     private String resolveMatchingInventoryItemId(ItemContainer container, String targetItemId) {
         if (container == null || targetItemId == null || targetItemId.isEmpty()) {
             return null;
@@ -496,6 +511,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return name.replace('_', ' ');
     }
 
+    /** Refreshes the component reference if the block was replaced during an upgrade. */
     Ref<ChunkStore> resolveBlockRef(World world) {
         if (world == null) {
             return blockRef;
@@ -512,6 +528,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         return blockRef;
     }
 
+    /** Looks up the node by position, then falls back to the component reference. */
     private EnergyNodeComponent resolveNode(World world) {
         if (world == null) {
             return null;
@@ -533,6 +550,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         }
     }
 
+    /** Writes the node to its live reference or holder and marks the chunk for saving. */
     private void sendPlayerMessage(Ref<EntityStore> playerRef, Store<EntityStore> store, String text) {
         if (store == null || playerRef == null) {
             return;
@@ -541,6 +559,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         if (targetRef == null) {
             targetRef = playerRef;
         }
+
         Player player = store.getComponent(targetRef, Player.getComponentType());
         if (player == null) {
             return;
@@ -551,11 +570,13 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         }
     }
 
+    /** Retrieves the world associated with the player's entity store. */
     private World getWorld(Store<EntityStore> store) {
         EntityStore entityStore = store == null ? null : store.getExternalData();
         return entityStore == null ? null : entityStore.getWorld();
     }
 
+    /** Finds the reference in loaded chunks and caches its world coordinates. */
     Vector3i resolveBlockPosition(World world) {
         if (world == null) {
             return null;
@@ -567,6 +588,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
         if (found == null) {
             return null;
         }
+
         blockPosition = new Vector3i(found);
         return blockPosition;
     }

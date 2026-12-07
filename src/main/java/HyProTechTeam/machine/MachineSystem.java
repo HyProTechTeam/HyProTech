@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
+/** Ticks machine blocks in loaded chunks and persists component changes. */
 public class MachineSystem extends EntityTickingSystem<ChunkStore> {
     private final ComponentType<ChunkStore, MachineComponent> machineType;
     private final ComponentType<ChunkStore, AreaMachineComponent> areaMachineType;
@@ -35,16 +36,20 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         this.energyType = energyType;
     }
 
+    /** Processes chunks with both world and block-component data. */
     @Override
     public Query<ChunkStore> getQuery() {
         return Archetype.of(WorldChunk.getComponentType());
     }
 
+    /** Serializes ticks that may mutate shared world and chunk state. */
     @Override
     public boolean isParallel(int total, int chunkSize) {
+        // Machine ticks can update shared world and chunk state.
         return false;
     }
 
+    /** Ticks machine holders and references and removes stale or duplicate chunk entries. */
     @Override
     public void tick(
             float delta,
@@ -121,6 +126,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         }
     }
 
+    /** Stops ticks for a stale reference when its chunk is still loaded. */
     private void disableTickingAt(World world, int chunkX, int chunkZ, int blockIndex) {
         if (world == null) {
             return;
@@ -141,6 +147,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         }
     }
 
+    /** Resolves a block's machine definition, updates its components, and runs one tick. */
     private void processBlock(
             BlockComponentCompat.ChunkView blockComponents,
             CommandBuffer<ChunkStore> commandBuffer,
@@ -174,6 +181,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
             return;
         }
 
+        // Older or newly placed blocks may need one or both components created.
         boolean changed = false;
         if (machine == null) {
             machine = definition.createMachineComponent();
@@ -206,6 +214,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
             }
         }
 
+        // Compare configuration before and after applying defaults so changes are saved.
         EnergyNodeComponent.NodeType beforeNodeType = energy == null ? null : energy.getNodeType();
         int beforeCapacity = energy == null ? 0 : energy.getCapacity();
         int beforeMaxTransfer = energy == null ? 0 : energy.getMaxTransfer();
@@ -263,6 +272,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         if (!definition.matchesBlockId(blockId)) {
             return;
         }
+        // The definition performs the machine-specific work and may mark its context dirty.
         MachineContext context = new MachineContext(
                 world,
                 chunkStore,
@@ -277,6 +287,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
             changed = true;
         }
 
+        // Write through the command buffer for live entities, or directly to saved holders.
         if (changed) {
             if (ref != null && commandBuffer != null) {
                 if (areaMachine != null && areaMachineType != null) {
@@ -315,6 +326,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         }
     }
 
+    /** Converts a column-local index into world coordinates without loading a chunk. */
     private BlockType getBlockTypeAt(World world, int chunkX, int chunkZ, int blockIndex) {
         int localX = BlockComponentCompat.localX(blockIndex);
         int localY = BlockComponentCompat.localY(blockIndex);
@@ -333,6 +345,7 @@ public class MachineSystem extends EntityTickingSystem<ChunkStore> {
         return accessor.getBlockType(worldX, worldY, worldZ);
     }
 
+    /** Adds a component to either representation of a block entity. */
     private <T extends Component<ChunkStore>> void putComponent(
             BlockComponentCompat.ChunkView blockComponents,
             CommandBuffer<ChunkStore> commandBuffer,

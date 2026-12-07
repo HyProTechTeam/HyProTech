@@ -9,8 +9,10 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransaction;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 
+/** Replaces known legacy item IDs in player storage when a player connects. */
 public class ItemMigrationListener {
 
+    // Lookup table maps old Machinarium and earlier HyProTech IDs to their current IDs.
     private static Map<String, String> replace_map = new HashMap<>();
 
     static {
@@ -180,6 +182,7 @@ public class ItemMigrationListener {
         replace_map.put("Machinarium_Tungsten_Carbide_Chunk",             "HyProTech_Chunk_Tungsten_Carbide");
     }
 
+    /** Scans the first 36 storage slots and replaces known IDs while retaining stack data. */
     public static void onPlayerJoin(PlayerConnectEvent event) {
         if (event == null || event.getPlayer() == null) {
             return;

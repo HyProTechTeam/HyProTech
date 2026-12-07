@@ -27,6 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.joml.Vector3fc;
 
+/** Switches the targeted face of an item or energy cable between its two directional modes. */
 public class CableSideToolInteraction extends SimpleBlockInteraction {
     public static final BuilderCodec<CableSideToolInteraction> CODEC =
             BuilderCodec.builder(
@@ -37,10 +38,12 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
                     .build();
     private static final boolean DEBUG = true;
 
+    /** Creates the block interaction. */
     public CableSideToolInteraction() {
         super();
     }
 
+    /** Resolves the clicked face and cable component, toggles it, and marks the chunk dirty. */
     @Override
     protected void interactWithBlock(
             World world,
@@ -55,6 +58,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
             return;
         }
 
+        // Prefer the interaction's block face, falling back to the raycast normal.
         EnergySide side = resolveSide(context);
         if (side == null) {
             debug(commandBuffer, context, "CableTool: missing side (no face/normal).");
@@ -84,6 +88,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
             return;
         }
 
+        // Item cable components take precedence; otherwise check for an energy cable.
         boolean updated = false;
         ItemNodeComponent itemNode =
                 BlockComponentCompat.get(world, blockX, y, blockZ, HyProTechComponents.ITEM);
@@ -108,6 +113,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         }
     }
 
+    /** Client simulation intentionally performs no state changes. */
     @Override
     protected void simulateInteractWithBlock(
             InteractionType interactionType,
@@ -118,6 +124,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         // Server-side only, and simulation must never mutate the world.
     }
 
+    /** Tries the server interaction state first, then the client state. */
     private EnergySide resolveSide(InteractionContext context) {
         EnergySide side = resolveSideFromState(context.getState());
         if (side != null) {
@@ -126,6 +133,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         return resolveSideFromState(context.getClientState());
     }
 
+    /** Uses an explicit block face when available, otherwise the raycast normal. */
     private EnergySide resolveSideFromState(InteractionSyncData state) {
         if (state == null) {
             return null;
@@ -138,6 +146,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         return resolveSideFromNormal(state.raycastNormal);
     }
 
+    /** Maps protocol block faces to the corresponding energy sides. */
     private EnergySide resolveSideFromFace(BlockFace face) {
         if (face == null || face == BlockFace.None) {
             return null;
@@ -161,6 +170,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         }
     }
 
+    /** Chooses the axis with the largest absolute normal component and uses its sign. */
     private EnergySide resolveSideFromNormal(Vector3fc normal) {
         if (normal == null) {
             return null;
@@ -179,6 +189,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         return normal.z() >= 0f ? EnergySide.SOUTH : EnergySide.NORTH;
     }
 
+    /** Sends a debug message when debugging and the player context are available. */
     private void debug(CommandBuffer<EntityStore> commandBuffer, InteractionContext context, String message) {
         if (!DEBUG || commandBuffer == null || context == null) {
             return;
@@ -193,6 +204,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         playerRef.sendMessage(Message.raw(message));
     }
 
+    /** Switches OUTPUT to INPUT; all other modes become OUTPUT. */
     private void toggleEnergySide(EnergyNodeComponent node, EnergySide side) {
         EnergySideMode mode = node.getSideMode(side);
         if (mode == EnergySideMode.OUTPUT) {
@@ -202,6 +214,7 @@ public class CableSideToolInteraction extends SimpleBlockInteraction {
         }
     }
 
+    /** Switches PUT to TAKE; all other modes become PUT. */
     private void toggleItemSide(ItemNodeComponent node, EnergySide side) {
         ItemMode mode = node.getSideMode(side);
         if (mode == ItemMode.PUT) {

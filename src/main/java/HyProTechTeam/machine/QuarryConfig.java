@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.codecs.simple.DoubleCodec;
 import com.hypixel.hytale.codec.codecs.simple.IntegerCodec;
 import com.hypixel.hytale.codec.codecs.simple.StringCodec;
 
+/** Quarry tier configuration, mining timing, area bounds, and upgrade costs. */
 public final class QuarryConfig {
     public static final int MIN_TIER = 0;
     public static final int MAX_TIER = 5;
@@ -57,6 +58,7 @@ public final class QuarryConfig {
     private static int backfillPostDelayTicks = DEFAULT_BACKFILL_POST_DELAY_TICKS;
     private static boolean forceReplaceBlocks = DEFAULT_FORCE_REPLACE_BLOCKS;
 
+    /** Codec-backed quarry settings initialized from defaults. */
     public static final class ConfigData {
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
@@ -134,6 +136,7 @@ public final class QuarryConfig {
     private QuarryConfig() {
     }
 
+    /** Validates dimensions, timing, per-tier values, upgrade costs, and replacement settings. */
     public static void applyConfig(ConfigData data) {
         if (data == null) {
             return;
@@ -159,6 +162,7 @@ public final class QuarryConfig {
         forceReplaceBlocks = data.forceReplaceBlocks;
     }
 
+    /** Restricts a tier to the supported range. */
     public static int clampTier(int tier) {
         if (tier < MIN_TIER) {
             return MIN_TIER;
@@ -169,10 +173,12 @@ public final class QuarryConfig {
         return tier;
     }
 
+    /** Reports whether the clamped tier has an upgrade. */
     public static boolean hasNextTier(int tier) {
         return clampTier(tier) < MAX_TIER;
     }
 
+    /** Returns the configured name for a tier. */
     public static String getTierName(int tier) {
         return tierNames[clampTier(tier)];
     }
@@ -181,6 +187,7 @@ public final class QuarryConfig {
         return maxArea[clampTier(tier)];
     }
 
+    /** Clamps an area dimension between the configured minimum and tier maximum. */
     public static int clampAreaForTier(int tier, int value) {
         int max = getMaxAreaForTier(tier);
 /*         if (value < MIN_AREA) {
@@ -202,11 +209,13 @@ public final class QuarryConfig {
         return totalPerSecond > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalPerSecond;
     } */
 
+    /** Converts the tier's mining duration from seconds to at least one tick. */
     public static int getMiningDelayTicks(int tier) {
         double seconds = getMiningSecondsForTier(tier);
         return Math.max(1, (int) Math.round(seconds * TICKS_PER_SECOND));
     }
 
+    /** Linearly interpolates mining duration between the basic and maximum tier settings. */
     public static double getMiningSecondsForTier(int tier) {
         int safeTier = clampTier(tier);
         if (MAX_TIER == MIN_TIER) {
@@ -216,10 +225,12 @@ public final class QuarryConfig {
         return basicSpeedSeconds + (quantumSpeedSeconds - basicSpeedSeconds) * ratio;
     }
 
+    /** Returns the delay before placing a backfill block. */
     public static int getBackfillPlaceDelayTicks() {
         return backfillPlaceDelayTicks;
     }
 
+    /** Returns the delay after placing a backfill block. */
     public static int getBackfillPostDelayTicks() {
         return backfillPostDelayTicks;
     }
@@ -228,6 +239,7 @@ public final class QuarryConfig {
         return forceReplaceBlocks;
     }
 
+    /** Raises configured tier maxima below the minimum quarry dimension. */
     private static void clampMaxArea() {
         for (int i = 0; i < maxArea.length; i++) {
 /*             if (maxArea[i] < MIN_AREA) {
@@ -243,6 +255,7 @@ public final class QuarryConfig {
         return normalizeSpeedSeconds(value.doubleValue(), fallback);
     }
 
+    /** Uses the fallback for non-finite durations and enforces a 0.01 second minimum. */
     private static double normalizeSpeedSeconds(double value, double fallback) {
         if (!Double.isFinite(value)) {
             return fallback;
@@ -250,6 +263,7 @@ public final class QuarryConfig {
         return Math.max(0.01, value);
     }
 
+    /** Uses the fallback for a missing decoded tick delay. */
     private static int normalizeDelayTicks(Integer value, int fallback) {
         if (value == null) {
             return fallback;
@@ -257,6 +271,7 @@ public final class QuarryConfig {
         return normalizeDelayTicks(value.intValue(), fallback);
     }
 
+    /** Uses the fallback for negative tick delays. */
     private static int normalizeDelayTicks(int value, int fallback) {
         if (value < 0) {
             return fallback;
