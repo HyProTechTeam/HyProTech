@@ -17,13 +17,15 @@ public class ItemStorageConfigComponent implements Component<ChunkStore> {
             BuilderCodec.<ItemStorageConfigComponent>builder(
                             ItemStorageConfigComponent.class,
                             ItemStorageConfigComponent::new)
-                    .addField(new KeyedCodec<>("Name", STRING_CODEC),
+                    .append(new KeyedCodec<>("Name", STRING_CODEC),
                             (component, value) -> component.name = normalizeName(value),
                             component -> component.name)
-                    .addField(new KeyedCodec<>("Priority", INTEGER_CODEC),
+                    .add()
+                    .append(new KeyedCodec<>("Priority", INTEGER_CODEC),
                             (component, value) -> component.priority = ItemNodeComponent.clampPriority(
                                     value == null ? ItemNodeComponent.DEFAULT_PRIORITY : value),
                             component -> component.priority)
+                    .add()
                     .build();
 
     private String name = "";

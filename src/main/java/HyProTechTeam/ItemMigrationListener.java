@@ -184,32 +184,34 @@ public class ItemMigrationListener {
 
     /** Scans the first 36 storage slots and replaces known IDs while retaining stack data. */
     public static void onPlayerJoin(PlayerConnectEvent event) {
-/*         if (event.isCancelled()) {
+        if (event == null || event.getPlayer() == null) {
             return;
-        } */
-        // Use the player's storage container as the migration target.
-        ItemContainer inventory = event.getPlayer().getInventory().getStorage();
-        
-        // Inspect the first 36 slots of the storage container.
-        for (short i = 0; i < 36; i++) {
-            ItemStack stack = inventory.getItemStack(i);
-            
-            // Empty slots have no item to migrate.
-            if (stack != null) {
-                String OLD_ID = stack.getItemId();
-                // Only IDs present in the migration table are replaced.
-                if( replace_map.containsKey( OLD_ID ) == true ) {
-                    // Keep the original quantity and metadata with the replacement ID.
-                    ItemStack newStack = new ItemStack(
-                        replace_map.get( OLD_ID ), 
-                        stack.getQuantity(), 
-                        stack.getMetadata()
-                    );
-                    
-                    // Replace the old stack in its existing slot.
-                    inventory.replaceItemStackInSlot(i, stack, newStack);
+        }
+        // TODO(0.7.5): the player's storage container can be absent while the player is still
+        // connecting (on the 2026.03.x API it was always present). Skip the migration instead of
+        // failing the whole PlayerConnectEvent dispatch.
+        com.hypixel.hytale.server.core.inventory.Inventory playerInventory =
+                event.getPlayer().getInventory();
+        ItemContainer inventory = playerInventory == null ? null : playerInventory.getStorage();
+        if (inventory == null) {
+            return;
+        }
+        try {
+            for (short i = 0; i < inventory.getCapacity(); i++) {
+                ItemStack stack = inventory.getItemStack(i);
+                if (stack == null) {
+                    continue;
                 }
+                String oldId = stack.getItemId();
+                String newId = replace_map.get(oldId);
+                if (newId == null || newId.equals(oldId)) {
+                    continue;
+                }
+                ItemStack newStack = new ItemStack(newId, stack.getQuantity(), stack.getMetadata());
+                inventory.replaceItemStackInSlot(i, stack, newStack);
             }
+        } catch (RuntimeException ignored) {
+            // Best effort: a failed migration must never break player join.
         }
     }
 }

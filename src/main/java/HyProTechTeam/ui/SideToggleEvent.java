@@ -9,22 +9,27 @@ public class SideToggleEvent {
     // Decode the UI event fields from their named string values.
     public static final BuilderCodec<SideToggleEvent> CODEC =
             BuilderCodec.<SideToggleEvent>builder(SideToggleEvent.class, SideToggleEvent::new)
-                    .addField(new KeyedCodec<>("Action", new StringCodec()),
-                            (event, value) -> event.action = value,
-                            event -> event.action)
-                    .addField(new KeyedCodec<>("Side", new StringCodec()),
-                            (event, value) -> event.side = value,
-                            event -> event.side)
-                    .addField(new KeyedCodec<>("Index", new StringCodec()),
-                            (event, value) -> event.index = value,
-                            event -> event.index)
-                    .addField(new KeyedCodec<>("@SearchQuery", new StringCodec()),
-                            (event, value) -> event.searchQuery = value,
-                            event -> event.searchQuery)
-                    .addField(new KeyedCodec<>("@Value", new StringCodec()),
-                            (event, value) -> event.value = value,
-                            event -> event.value)
-                    .build();
+                .append(new KeyedCodec<>("Action", new StringCodec()),
+                        (event, value) -> event.action = value,
+                        event -> event.action)
+                .add()
+                .append(new KeyedCodec<>("Side", new StringCodec()),
+                        (event, value) -> event.side = value,
+                        event -> event.side)
+                .add()
+                .append(new KeyedCodec<>("Index", new StringCodec()),
+                        (event, value) -> event.index = value,
+                        event -> event.index)
+                .add()
+                .append(new KeyedCodec<>("@SearchQuery", new StringCodec()),
+                        (event, value) -> event.searchQuery = value,
+                        event -> event.searchQuery)
+                .add()
+                .append(new KeyedCodec<>("@Value", new StringCodec()),
+                        (event, value) -> event.value = value,
+                        event -> event.value)
+                .add()
+                .build();
 
     private String action;
     private String side;

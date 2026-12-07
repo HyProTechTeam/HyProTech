@@ -1,15 +1,17 @@
 package HyProTechTeam.ui;
 
+import HyProTechTeam.BlockComponentCompat;
 import HyProTechTeam.BlockIdUtil;
+import HyProTechTeam.ChunkCompat;
 import HyProTechTeam.HyProTechComponents;
 import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.UpgradePersistence;
-import HyProTechTeam.energy.CableUpgradeConfig;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
 import HyProTechTeam.energy.EnergyUnits;
 import HyProTechTeam.item.ItemNodeComponent;
+import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
@@ -18,6 +20,7 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.inventory.Inventory;
@@ -30,16 +33,21 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -52,6 +60,8 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
     }
 
     private static final String ACTION_UPGRADE = "Upgrade";
+    private static final String ACTION_PICKUP_NETWORK = "PickupNetwork";
+    private static final int DEFAULT_MAX_STACK = 100;
     private static final String[] UPGRADE_ROW_IDS = {
             "#UpgradeReqRow1",
             "#UpgradeReqRow2",
@@ -81,6 +91,7 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
 
     private final Vector3i targetPos;
     private final CableType cableType;
+    private boolean confirmPickupArmed;
 
     public CableUpgradePage(PlayerRef playerRef, Vector3i targetPos, CableType cableType) {
         super(playerRef, CustomPageLifetime.CanDismiss, CableUpgradeEvent.CODEC);
@@ -100,6 +111,10 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
                 CustomUIEventBindingType.Activating,
                 "#UpgradeButton",
                 EventData.of("Action", ACTION_UPGRADE));
+        uiEventBuilder.addEventBinding(
+                CustomUIEventBindingType.Activating,
+                "#PickupNetworkButton",
+                EventData.of("Action", ACTION_PICKUP_NETWORK));
         World world = getWorld(store);
         ItemContainer inventory = getPlayerInventory(store);
         refresh(uiCommandBuilder, world, inventory);
@@ -111,15 +126,22 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         if (data == null || data.getAction() == null) {
             return;
         }
-        if (!ACTION_UPGRADE.equalsIgnoreCase(data.getAction())) {
-            return;
-        }
-
         World world = getWorld(store);
         if (world == null) {
             return;
         }
 
+        String action = data.getAction();
+        if (ACTION_PICKUP_NETWORK.equalsIgnoreCase(action)) {
+            handlePickupNetwork(playerRef, store, world);
+            return;
+        }
+
+        if (!ACTION_UPGRADE.equalsIgnoreCase(action)) {
+            return;
+        }
+
+        confirmPickupArmed = false;
         if (cableType == CableType.ENERGY) {
             handleEnergyUpgrade(playerRef, store, world);
         } else {
@@ -127,19 +149,234 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         }
     }
 
+    private void handlePickupNetwork(
+            Ref<EntityStore> playerRef,
+            Store<EntityStore> store,
+            World world) {
+        if (targetPos == null) {
+            return;
+        }
+
+        MachineUpgradeAsset asset = resolveUpgradeAsset();
+        List<CableBlockEntry> entries = new ArrayList<>();
+        Vector3i anchor = null;
+
+        if (cableType == CableType.ENERGY) {
+            EnergyNetworkSnapshot snapshot = collectEnergyNetwork(world, asset);
+            if (snapshot == null || snapshot.cables.isEmpty()) {
+                sendPlayerMessage(playerRef, store, "No cable network found.");
+                refreshAndSend(store, world);
+                return;
+            }
+            anchor = snapshot.anchor != null ? snapshot.anchor : targetPos;
+            for (EnergyCableEntry cable : snapshot.cables) {
+                if (cable.position != null) {
+                    entries.add(new CableBlockEntry(cable.position, cable.tier));
+                }
+            }
+        } else {
+            ItemNetworkSnapshot snapshot = collectItemNetwork(world, asset);
+            if (snapshot == null || snapshot.cables.isEmpty()) {
+                sendPlayerMessage(playerRef, store, "No cable network found.");
+                refreshAndSend(store, world);
+                return;
+            }
+            anchor = snapshot.anchor != null ? snapshot.anchor : targetPos;
+            for (ItemCableEntry cable : snapshot.cables) {
+                if (cable.position != null) {
+                    entries.add(new CableBlockEntry(cable.position, cable.tier));
+                }
+            }
+        }
+
+        if (entries.isEmpty()) {
+            sendPlayerMessage(playerRef, store, "No cable network found.");
+            refreshAndSend(store, world);
+            return;
+        }
+
+        if (!confirmPickupArmed) {
+            confirmPickupArmed = true;
+            sendPlayerMessage(playerRef, store, "Click again to pick up " + entries.size() + " cables.");
+            refreshAndSend(store, world);
+            return;
+        }
+
+        confirmPickupArmed = false;
+        final Vector3i dropPos = new Vector3i(targetPos);
+        final Vector3i queueAnchor = new Vector3i(anchor);
+        final CableType currentType = cableType;
+        final String fallbackBaseId = currentType == CableType.ENERGY
+                ? HyProTechIds.BLOCK_ENERGY_CABLE
+                : HyProTechIds.BLOCK_ITEM_CABLE;
+
+        world.execute(() -> {
+            Map<String, Integer> itemCounts = new LinkedHashMap<>();
+            LongOpenHashSet dirtyChunks = new LongOpenHashSet();
+            int removedCount = 0;
+
+            for (CableBlockEntry entry : entries) {
+                Vector3i pos = entry.position;
+                long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+                BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+                if (accessor == null) {
+                    continue;
+                }
+                BlockType current = accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+                if (current == null || current == BlockType.EMPTY || current.getId() == null) {
+                    continue;
+                }
+                String currentId = current.getId();
+                if (asset != null) {
+                    if (!asset.matchesBlockId(currentId)) {
+                        continue;
+                    }
+                } else if (!BlockIdUtil.isIdOrState(currentId, fallbackBaseId)) {
+                    continue;
+                }
+
+                String resolvedBlockId = asset != null
+                        ? asset.resolveBlockIdForTier(entry.tier)
+                        : MachineUpgradeAsset.extractCleanBlockId(currentId);
+                if (resolvedBlockId == null || resolvedBlockId.isEmpty()) {
+                    resolvedBlockId = fallbackBaseId;
+                }
+                String dropItemId = resolveDropItemId(resolvedBlockId);
+                if (dropItemId != null && !dropItemId.isEmpty()) {
+                    itemCounts.merge(dropItemId, 1, Integer::sum);
+                }
+
+                accessor.setBlock(pos.getX(), pos.getY(), pos.getZ(), BlockType.EMPTY);
+                clearBlockComponentsAt(world, pos);
+                dirtyChunks.add(chunkIndex);
+                removedCount++;
+            }
+
+            for (long chunkIndex : dirtyChunks) {
+                UpgradePersistence.cleanupInvalidChunkReferences(world, chunkIndex);
+            }
+
+            if (removedCount > 0) {
+                clearUpgradeProgress(world, currentType, queueAnchor);
+                List<ItemStack> stacks = buildStackedDrops(itemCounts);
+                UpgradePersistence.spawnDropsAt(world, stacks, dropPos);
+            }
+        });
+
+        sendPlayerMessage(playerRef, store, "Picked up " + entries.size() + " cables.");
+        close();
+    }
+
+    private static String resolveDropItemId(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return null;
+        }
+        int blockIndex = BlockType.getAssetMap().getIndex(blockId);
+        if (blockIndex != Integer.MIN_VALUE) {
+            BlockType blockType = BlockType.getAssetMap().getAsset(blockIndex);
+            if (blockType != null) {
+                Item item = blockType.getItem();
+                if (item != null && item.getId() != null && !item.getId().isEmpty()) {
+                    return item.getId();
+                }
+            }
+        }
+        return MachineUpgradeAsset.extractCleanBlockId(blockId);
+    }
+
+    private static List<ItemStack> buildStackedDrops(Map<String, Integer> itemCounts) {
+        if (itemCounts == null || itemCounts.isEmpty()) {
+            return List.of();
+        }
+        List<ItemStack> result = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : itemCounts.entrySet()) {
+            String itemId = entry.getKey();
+            int remaining = entry.getValue() == null ? 0 : entry.getValue();
+            if (itemId == null || itemId.isEmpty() || remaining <= 0) {
+                continue;
+            }
+            int maxStack = resolveMaxStack(itemId);
+            while (remaining > 0) {
+                int batch = Math.min(remaining, maxStack);
+                result.add(new ItemStack(itemId, batch));
+                remaining -= batch;
+            }
+        }
+        return result;
+    }
+
+    private static int resolveMaxStack(String itemId) {
+        if (itemId == null || itemId.isEmpty()) {
+            return DEFAULT_MAX_STACK;
+        }
+        Item item = Item.getAssetMap().getAsset(itemId);
+        if (item != null && item.getMaxStack() > 0) {
+            return item.getMaxStack();
+        }
+        return DEFAULT_MAX_STACK;
+    }
+
+    private static void clearBlockComponentsAt(World world, Vector3i pos) {
+        if (world == null || pos == null) {
+            return;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+        BlockComponentCompat.ChunkView view = BlockComponentCompat.ChunkView.of(world, chunkIndex);
+        if (view == null) {
+            return;
+        }
+        int blockIndex = BlockComponentCompat.index(
+                ChunkUtil.localCoordinate((long) pos.getX()),
+                pos.getY(),
+                ChunkUtil.localCoordinate((long) pos.getZ()));
+        view.removeAllBlockComponents(blockIndex);
+    }
+
+    private MachineUpgradeAsset resolveUpgradeAsset() {
+        String baseId = cableType == CableType.ENERGY
+                ? HyProTechIds.BLOCK_ENERGY_CABLE
+                : HyProTechIds.BLOCK_ITEM_CABLE;
+        MachineUpgradeAsset asset = MachineUpgradeAsset.findByBaseBlockId(baseId);
+        if (asset != null) {
+            return asset;
+        }
+        if (targetPos != null && playerRef.getReference() != null) {
+            Store<EntityStore> store = playerRef.getReference().getStore();
+            World world = getWorld(store);
+            if (world != null) {
+                long chunkIndex = ChunkUtil.indexChunkFromBlock(targetPos.getX(), targetPos.getZ());
+                BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+                if (accessor != null) {
+                    BlockType blockType = accessor.getBlockType(targetPos.getX(), targetPos.getY(), targetPos.getZ());
+                    if (blockType != null && blockType.getId() != null) {
+                        return MachineUpgradeAsset.findForBlockId(blockType.getId());
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Collects energy cables and accepts contributions until the lowest tier can be upgraded. */
     private void handleEnergyUpgrade(
             Ref<EntityStore> playerRef,
             Store<EntityStore> store,
             World world) {
-        EnergyNetworkSnapshot snapshot = collectEnergyNetwork(world);
+        MachineUpgradeAsset asset = resolveUpgradeAsset();
+        if (asset == null) {
+            sendPlayerMessage(playerRef, store, "Energy cable upgrade asset not found.");
+            return;
+        }
+
+        EnergyNetworkSnapshot snapshot = collectEnergyNetwork(world, asset);
         if (snapshot == null) {
             sendPlayerMessage(playerRef, store, "No cable network found.");
             return;
         }
 
         int currentTier = snapshot.minTier;
-        if (!CableUpgradeConfig.hasNextTier(currentTier)) {
+        int nextTier = currentTier + 1;
+        if (!asset.canUpgradeTo(nextTier)) {
             sendPlayerMessage(playerRef, store, "Cable network is already at max tier.");
             return;
         }
@@ -151,19 +388,23 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
 
         // Charge for cables at the lowest tier; higher-tier cables are already ahead.
         int upgradeCount = snapshot.minTierCount > 0 ? snapshot.minTierCount : snapshot.cableCount;
-        CableUpgradeConfig.Requirement[] requirements =
-                CableUpgradeConfig.getUpgradeRequirements(currentTier, upgradeCount);
+        List<MachineUpgradeAsset.ItemAmount> requirements = asset.getUpgradeRequirements(nextTier, upgradeCount);
         Vector3i anchor = snapshot.anchor != null ? snapshot.anchor : targetPos;
         UpgradeProgress progress = getUpgradeProgress(world, CableType.ENERGY, anchor, currentTier, true);
 
         if (isUpgradeComplete(requirements, progress)) {
-            completeEnergyUpgrade(world, snapshot, currentTier);
-            clearUpgradeProgress(world, CableType.ENERGY, anchor);
-            sendPlayerMessage(
-                    playerRef,
-                    store,
-                    "Upgraded cable network to " + CableUpgradeConfig.getTierName(currentTier + 1) + ".");
-            refreshAndSend(store, world);
+            int swapped = completeEnergyUpgrade(world, snapshot, asset, currentTier);
+            if (swapped > 0) {
+                clearUpgradeProgress(world, CableType.ENERGY, anchor);
+                sendPlayerMessage(
+                        playerRef,
+                        store,
+                        "Upgraded cable network to " + formatTierLabel(nextTier) + ".");
+                refreshAndSend(store, world);
+            } else {
+                sendPlayerMessage(playerRef, store, "Failed to upgrade cable segments.");
+                refreshAndSend(store, world);
+            }
             return;
         }
 
@@ -179,12 +420,18 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         }
 
         if (isUpgradeComplete(requirements, progress)) {
-            completeEnergyUpgrade(world, snapshot, currentTier);
-            clearUpgradeProgress(world, CableType.ENERGY, anchor);
-            sendPlayerMessage(
-                    playerRef,
-                    store,
-                    "Upgraded cable network to " + CableUpgradeConfig.getTierName(currentTier + 1) + ".");
+            int swapped = completeEnergyUpgrade(world, snapshot, asset, currentTier);
+            if (swapped > 0) {
+                clearUpgradeProgress(world, CableType.ENERGY, anchor);
+                sendPlayerMessage(
+                        playerRef,
+                        store,
+                        "Upgraded cable network to " + formatTierLabel(nextTier) + ".");
+                refreshAndSend(store, world);
+                return;
+            } else {
+                sendPlayerMessage(playerRef, store, "Failed to upgrade cable segments.");
+            }
         } else {
             sendPlayerMessage(playerRef, store, buildProgressMessage(requirements, progress));
         }
@@ -196,14 +443,21 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             Ref<EntityStore> playerRef,
             Store<EntityStore> store,
             World world) {
-        ItemNetworkSnapshot snapshot = collectItemNetwork(world);
+        MachineUpgradeAsset asset = resolveUpgradeAsset();
+        if (asset == null) {
+            sendPlayerMessage(playerRef, store, "Item cable upgrade asset not found.");
+            return;
+        }
+
+        ItemNetworkSnapshot snapshot = collectItemNetwork(world, asset);
         if (snapshot == null) {
             sendPlayerMessage(playerRef, store, "No cable network found.");
             return;
         }
 
         int currentTier = snapshot.minTier;
-        if (!CableUpgradeConfig.hasNextTier(currentTier)) {
+        int nextTier = currentTier + 1;
+        if (!asset.canUpgradeTo(nextTier)) {
             sendPlayerMessage(playerRef, store, "Cable network is already at max tier.");
             return;
         }
@@ -214,19 +468,23 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         }
 
         int upgradeCount = snapshot.minTierCount > 0 ? snapshot.minTierCount : snapshot.cableCount;
-        CableUpgradeConfig.Requirement[] requirements =
-                CableUpgradeConfig.getUpgradeRequirements(currentTier, upgradeCount);
+        List<MachineUpgradeAsset.ItemAmount> requirements = asset.getUpgradeRequirements(nextTier, upgradeCount);
         Vector3i anchor = snapshot.anchor != null ? snapshot.anchor : targetPos;
         UpgradeProgress progress = getUpgradeProgress(world, CableType.ITEM, anchor, currentTier, true);
 
         if (isUpgradeComplete(requirements, progress)) {
-            completeItemUpgrade(world, snapshot, currentTier);
-            clearUpgradeProgress(world, CableType.ITEM, anchor);
-            sendPlayerMessage(
-                    playerRef,
-                    store,
-                    "Upgraded cable network to " + CableUpgradeConfig.getTierName(currentTier + 1) + ".");
-            refreshAndSend(store, world);
+            int swapped = completeItemUpgrade(world, snapshot, asset, currentTier);
+            if (swapped > 0) {
+                clearUpgradeProgress(world, CableType.ITEM, anchor);
+                sendPlayerMessage(
+                        playerRef,
+                        store,
+                        "Upgraded cable network to " + formatTierLabel(nextTier) + ".");
+                refreshAndSend(store, world);
+            } else {
+                sendPlayerMessage(playerRef, store, "Failed to upgrade cable segments.");
+                refreshAndSend(store, world);
+            }
             return;
         }
 
@@ -242,12 +500,18 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         }
 
         if (isUpgradeComplete(requirements, progress)) {
-            completeItemUpgrade(world, snapshot, currentTier);
-            clearUpgradeProgress(world, CableType.ITEM, anchor);
-            sendPlayerMessage(
-                    playerRef,
-                    store,
-                    "Upgraded cable network to " + CableUpgradeConfig.getTierName(currentTier + 1) + ".");
+            int swapped = completeItemUpgrade(world, snapshot, asset, currentTier);
+            if (swapped > 0) {
+                clearUpgradeProgress(world, CableType.ITEM, anchor);
+                sendPlayerMessage(
+                        playerRef,
+                        store,
+                        "Upgraded cable network to " + formatTierLabel(nextTier) + ".");
+                refreshAndSend(store, world);
+                return;
+            } else {
+                sendPlayerMessage(playerRef, store, "Failed to upgrade cable segments.");
+            }
         } else {
             sendPlayerMessage(playerRef, store, buildProgressMessage(requirements, progress));
         }
@@ -269,8 +533,9 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             return;
         }
 
+        MachineUpgradeAsset asset = resolveUpgradeAsset();
         if (cableType == CableType.ENERGY) {
-            EnergyNetworkSnapshot snapshot = collectEnergyNetwork(world);
+            EnergyNetworkSnapshot snapshot = collectEnergyNetwork(world, asset);
             if (snapshot == null) {
                 showNoNetwork(update);
                 return;
@@ -278,12 +543,13 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             update.set("#CableNetworkType.Text", "Energy Cable Network");
             update.set("#CableNetworkSize.Text", "Cables: " + snapshot.cableCount);
             update.set("#CableNetworkStats.Text", buildEnergyStats(snapshot));
+            update.set("#PickupNetworkButton.Text", confirmPickupArmed ? "Confirm Pickup" : "Pick Up Network");
             Vector3i anchor = snapshot.anchor != null ? snapshot.anchor : targetPos;
             UpgradeProgress progress = getUpgradeProgress(world, CableType.ENERGY, anchor, snapshot.minTier, false);
             int upgradeCount = snapshot.minTierCount > 0 ? snapshot.minTierCount : snapshot.cableCount;
-            updateUpgradePanel(update, snapshot.minTier, snapshot.maxTier, upgradeCount, inventory, true, progress);
+            updateUpgradePanel(update, asset, snapshot.minTier, snapshot.maxTier, upgradeCount, inventory, true, progress);
         } else {
-            ItemNetworkSnapshot snapshot = collectItemNetwork(world);
+            ItemNetworkSnapshot snapshot = collectItemNetwork(world, asset);
             if (snapshot == null) {
                 showNoNetwork(update);
                 return;
@@ -291,11 +557,16 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             update.set("#CableNetworkType.Text", "Item Cable Network");
             update.set("#CableNetworkSize.Text", "Cables: " + snapshot.cableCount);
             update.set("#CableNetworkStats.Text", buildItemStats(snapshot));
+            update.set("#PickupNetworkButton.Text", confirmPickupArmed ? "Confirm Pickup" : "Pick Up Network");
             Vector3i anchor = snapshot.anchor != null ? snapshot.anchor : targetPos;
             UpgradeProgress progress = getUpgradeProgress(world, CableType.ITEM, anchor, snapshot.minTier, false);
             int upgradeCount = snapshot.minTierCount > 0 ? snapshot.minTierCount : snapshot.cableCount;
-            updateUpgradePanel(update, snapshot.minTier, snapshot.maxTier, upgradeCount, inventory, false, progress);
+            updateUpgradePanel(update, asset, snapshot.minTier, snapshot.maxTier, upgradeCount, inventory, false, progress);
         }
+    }
+
+    public void update(World world, Store<EntityStore> store) {
+        refreshAndSend(store, world);
     }
 
     /** Clears network details and requirement rows when no network is found. */
@@ -307,6 +578,7 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         update.set("#UpgradeNextTier.Text", "Next: -");
         update.set("#UpgradeStats.Text", "");
         update.set("#UpgradeButton.Text", "No Network");
+        update.set("#PickupNetworkButton.Text", "No Network");
         update.set("#UpgradeReqEmpty.Text", "No cable network found.");
         update.set("#UpgradeReqEmpty.Visible", true);
         for (int i = 0; i < UPGRADE_ROW_IDS.length; i++) {
@@ -320,6 +592,7 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
     /** Shows the tier range, next-tier statistics and paid or available upgrade materials. */
     private void updateUpgradePanel(
             UICommandBuilder update,
+            MachineUpgradeAsset asset,
             int minTier,
             int maxTier,
             int upgradeCount,
@@ -327,26 +600,27 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             boolean energyCable,
             UpgradeProgress progress) {
         String tierLabel = minTier == maxTier
-                ? CableUpgradeConfig.getTierName(minTier)
-                : "Mixed (" + CableUpgradeConfig.getTierName(minTier)
-                        + "-" + CableUpgradeConfig.getTierName(maxTier) + ")";
+                ? formatTierLabel(minTier)
+                : "Mixed (" + formatTierLabel(minTier) + "-" + formatTierLabel(maxTier) + ")";
         update.set("#UpgradeTier.Text", "Tier: " + tierLabel);
 
-        boolean hasNextTier = CableUpgradeConfig.hasNextTier(minTier);
+        int nextTier = minTier + 1;
+        boolean hasNextTier = asset != null && asset.canUpgradeTo(nextTier);
         String nextText = hasNextTier
-                ? "Next: " + CableUpgradeConfig.getTierName(minTier + 1)
+                ? "Next: " + formatTierLabel(nextTier)
                 : "Next: Max";
         update.set("#UpgradeNextTier.Text", nextText);
 
-        update.set("#UpgradeStats.Text", buildUpgradeStatsText(minTier, hasNextTier, energyCable));
+        update.set("#UpgradeStats.Text", buildUpgradeStatsText(asset, nextTier, hasNextTier, energyCable));
 
-        CableUpgradeConfig.Requirement[] requirements =
-                hasNextTier ? CableUpgradeConfig.getUpgradeRequirements(minTier, upgradeCount)
-                        : new CableUpgradeConfig.Requirement[0];
+        List<MachineUpgradeAsset.ItemAmount> requirements =
+                hasNextTier ? asset.getUpgradeRequirements(nextTier, upgradeCount) : List.of();
         boolean readyToUpgrade = hasNextTier;
         boolean hasDepositItems = false;
-        for (int i = 0; i < requirements.length; i++) {
-            CableUpgradeConfig.Requirement requirement = requirements[i];
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
+            if (requirement == null) {
+                continue;
+            }
             int required = requirement.getQuantity();
             int paidAmount = progress == null ? 0 : progress.getPaid(requirement.getItemId());
             if (paidAmount < required) {
@@ -371,15 +645,15 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         update.set("#UpgradeReqEmpty.Text", "No further upgrades.");
         update.set("#UpgradeReqEmpty.Visible", !hasNextTier);
         for (int i = 0; i < UPGRADE_ROW_IDS.length; i++) {
-            boolean visible = hasNextTier && i < requirements.length;
+            boolean visible = hasNextTier && i < requirements.size();
             update.set(UPGRADE_ROW_IDS[i] + ".Visible", visible);
             if (visible) {
-                CableUpgradeConfig.Requirement requirement = requirements[i];
+                MachineUpgradeAsset.ItemAmount requirement = requirements.get(i);
                 int required = requirement.getQuantity();
                 int paidAmount = progress == null ? 0 : progress.getPaid(requirement.getItemId());
                 int paid = Math.min(paidAmount, Math.max(0, required));
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(requirement.getItemId()));
-                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(requirement.getItemId()));
+                update.set(UPGRADE_NAME_IDS[i] + ".Text", UiItemIds.resolveItemDisplayName(requirement.getItemId()));
                 update.set(UPGRADE_QTY_IDS[i] + ".Text", paid + "/" + required);
             } else {
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", "");
@@ -390,56 +664,64 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
     }
 
     /** Raises lower-tier energy cables, updates their limits and queues their block swaps. */
-    private void completeEnergyUpgrade(World world, EnergyNetworkSnapshot snapshot, int currentTier) {
+    private int completeEnergyUpgrade(
+            World world,
+            EnergyNetworkSnapshot snapshot,
+            MachineUpgradeAsset asset,
+            int currentTier) {
         if (world == null || snapshot == null) {
-            return;
+            return 0;
         }
-        int nextTier = currentTier + 1;
-        String upgradedId = buildEnergyCableTieredId(nextTier);
+        int swapped = 0;
         for (EnergyCableEntry cable : snapshot.cables) {
-            if (cable.node.getCableTier() >= nextTier) {
+            if (cable.tier != currentTier || cable.position == null) {
                 continue;
             }
-            cable.node.setCableTier(nextTier);
-            applyEnergyCableTier(cable.node, nextTier);
-            cable.components.markNeedsSaving();
-            if (cable.position != null) {
-                queueCableUpgrade(world, cable.position, HyProTechIds.BLOCK_ENERGY_CABLE, upgradedId, cable.node, null);
+            MachineUpgradeAsset.TransitionPlan plan = asset != null
+                    ? asset.planUpgradeFromTier(cable.tier, 1)
+                    : MachineUpgradeAsset.planUpgrade(world, cable.position, 1);
+            if (plan != null && UpgradePersistence.executeTierTransition(world, cable.position, plan)) {
+                swapped++;
             }
         }
+        return swapped;
     }
 
     /** Raises lower-tier item cables, updates their limits and queues their block swaps. */
-    private void completeItemUpgrade(World world, ItemNetworkSnapshot snapshot, int currentTier) {
+    private int completeItemUpgrade(
+            World world,
+            ItemNetworkSnapshot snapshot,
+            MachineUpgradeAsset asset,
+            int currentTier) {
         if (world == null || snapshot == null) {
-            return;
+            return 0;
         }
-        int nextTier = currentTier + 1;
-        String upgradedId = TieredIdUtil.buildTieredId(HyProTechIds.BLOCK_ITEM_CABLE, nextTier);
+        int swapped = 0;
         for (ItemCableEntry cable : snapshot.cables) {
-            if (cable.node.getCableTier() >= nextTier) {
+            if (cable.tier != currentTier || cable.position == null) {
                 continue;
             }
-            cable.node.setCableTier(nextTier);
-            applyItemCableTier(cable.node, nextTier);
-            cable.components.markNeedsSaving();
-            if (cable.position != null) {
-                queueCableUpgrade(world, cable.position, HyProTechIds.BLOCK_ITEM_CABLE, upgradedId, null, cable.node);
+            MachineUpgradeAsset.TransitionPlan plan = asset != null
+                    ? asset.planUpgradeFromTier(cable.tier, 1)
+                    : MachineUpgradeAsset.planUpgrade(world, cable.position, 1);
+            if (plan != null && UpgradePersistence.executeTierTransition(world, cable.position, plan)) {
+                swapped++;
             }
         }
+        return swapped;
     }
 
     /** Checks whether contributions cover every positive requirement. */
     private boolean isUpgradeComplete(
-            CableUpgradeConfig.Requirement[] requirements,
+            List<MachineUpgradeAsset.ItemAmount> requirements,
             UpgradeProgress progress) {
-        if (requirements == null || requirements.length == 0) {
+        if (requirements == null || requirements.isEmpty()) {
             return true;
         }
         if (progress == null) {
             return false;
         }
-        for (CableUpgradeConfig.Requirement requirement : requirements) {
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
             if (requirement == null) {
                 continue;
             }
@@ -454,24 +736,15 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         return true;
     }
 
-    /** Uses the base energy-cable ID for tier zero and the S suffix for higher tiers. */
-    private static String buildEnergyCableTieredId(int tier) {
-        if (tier <= 0) {
-            return HyProTechIds.BLOCK_ENERGY_CABLE;
-        }
-        return HyProTechIds.BLOCK_ENERGY_CABLE + "_S" + tier;
-    }
-
-    /** Removes available required items and credits only successful inventory transactions. */
     private int depositUpgradeItems(
             ItemContainer inventory,
-            CableUpgradeConfig.Requirement[] requirements,
+            List<MachineUpgradeAsset.ItemAmount> requirements,
             UpgradeProgress progress) {
-        if (inventory == null || requirements == null || requirements.length == 0 || progress == null) {
+        if (inventory == null || requirements == null || requirements.isEmpty() || progress == null) {
             return 0;
         }
         int totalTaken = 0;
-        for (CableUpgradeConfig.Requirement requirement : requirements) {
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
             if (requirement == null) {
                 continue;
             }
@@ -490,8 +763,9 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             if (toTake <= 0) {
                 continue;
             }
+            String actualItemId = resolveMatchingInventoryItemId(inventory, itemId);
             List<ItemStack> stacks = new ArrayList<>(1);
-            stacks.add(new ItemStack(itemId, toTake));
+            stacks.add(new ItemStack(actualItemId, toTake));
             ListTransaction<ItemStackTransaction> transaction = inventory.removeItemStacks(stacks);
             if (transaction == null || !transaction.succeeded()) {
                 continue;
@@ -502,16 +776,34 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         return totalTaken;
     }
 
+    private String resolveMatchingInventoryItemId(ItemContainer container, String targetItemId) {
+        if (container == null || targetItemId == null) {
+            return targetItemId;
+        }
+        short capacity = container.getCapacity();
+        for (short slot = 0; slot < capacity; slot++) {
+            ItemStack stack = container.getItemStack(slot);
+            if (stack == null || ItemStack.isEmpty(stack)) {
+                continue;
+            }
+            String stackId = stack.getItemId();
+            if (stackId != null && targetItemId.equalsIgnoreCase(stackId)) {
+                return stackId;
+            }
+        }
+        return targetItemId;
+    }
+
     /** Formats contributed and required quantities for each upgrade material. */
     private String buildProgressMessage(
-            CableUpgradeConfig.Requirement[] requirements,
+            List<MachineUpgradeAsset.ItemAmount> requirements,
             UpgradeProgress progress) {
-        if (requirements == null || requirements.length == 0 || progress == null) {
+        if (requirements == null || requirements.isEmpty() || progress == null) {
             return "Upgrade progress updated.";
         }
         StringBuilder text = new StringBuilder("Upgrade progress: ");
         boolean first = true;
-        for (CableUpgradeConfig.Requirement requirement : requirements) {
+        for (MachineUpgradeAsset.ItemAmount requirement : requirements) {
             if (requirement == null) {
                 continue;
             }
@@ -619,8 +911,9 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         if (snapshot == null) {
             return "";
         }
+        int maxTransfer = snapshot.maxTransfer == Integer.MAX_VALUE ? 0 : snapshot.maxTransfer;
         return "Stored: " + EnergyUnits.formatEnergyWithCapacity(snapshot.totalEnergy, snapshot.totalCapacity)
-                + " | Max: " + snapshot.maxTransfer + " J/s";
+                + " | Max: " + maxTransfer + " J/s";
     }
 
     /** Formats the item network's limiting transfer rate. */
@@ -628,26 +921,83 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         if (snapshot == null) {
             return "";
         }
-        return "Max Transfer: " + snapshot.maxTransfer + " items/s";
+        int maxTransfer = snapshot.maxTransfer == Integer.MAX_VALUE ? 0 : snapshot.maxTransfer;
+        return "Max Transfer: " + maxTransfer + " items/s";
+    }
+
+    private static Holder<ChunkStore> resolveTierPrototype(MachineUpgradeAsset asset, int tier) {
+        if (asset == null || tier < 0) {
+            return null;
+        }
+        String blockId = asset.resolveBlockIdForTier(tier);
+        if (blockId == null || blockId.isEmpty()) {
+            return null;
+        }
+        int blockIndex = BlockType.getAssetMap().getIndex(blockId);
+        if (blockIndex == Integer.MIN_VALUE) {
+            return null;
+        }
+        BlockType blockType = BlockType.getAssetMap().getAsset(blockIndex);
+        return blockType == null ? null : blockType.getBlockEntity();
     }
 
     /** Describes the next energy or item cable tier, or reports the maximum tier. */
-    private String buildUpgradeStatsText(int tier, boolean hasNextTier, boolean energyCable) {
-        if (!hasNextTier) {
+    private String buildUpgradeStatsText(
+            MachineUpgradeAsset asset,
+            int nextTier,
+            boolean hasNextTier,
+            boolean energyCable) {
+        if (!hasNextTier || asset == null) {
             return "Max tier reached.";
         }
-        int nextTier = tier + 1;
+        Holder<ChunkStore> protoHolder = resolveTierPrototype(asset, nextTier);
+
         if (energyCable) {
-            int capacity = CableUpgradeConfig.getEnergyCapacityForTier(nextTier);
-            int maxTransfer = CableUpgradeConfig.getEnergyMaxTransferForTier(nextTier);
+            int capacity = 0;
+            int maxTransfer = 0;
+            if (protoHolder != null && HyProTechComponents.ENERGY != null) {
+                EnergyNodeComponent protoEnergy = protoHolder.getComponent(HyProTechComponents.ENERGY);
+                if (protoEnergy != null) {
+                    capacity = protoEnergy.getCapacity();
+                    maxTransfer = protoEnergy.getMaxTransfer();
+                }
+            }
             return "Next capacity: " + capacity + " each | Max: " + maxTransfer + " J/s";
         }
-        int maxTransfer = CableUpgradeConfig.getItemMaxTransferForTier(nextTier);
+
+        int maxTransfer = 0;
+        if (protoHolder != null && HyProTechComponents.ITEM != null) {
+            ItemNodeComponent protoItem = protoHolder.getComponent(HyProTechComponents.ITEM);
+            if (protoItem != null) {
+                maxTransfer = protoItem.getMaxTransfer();
+            }
+        }
         return "Next max transfer: " + maxTransfer + " items/s";
     }
 
+    private static String formatTierLabel(int tier) {
+        return tier <= 0 ? "Basic" : "Tier " + tier;
+    }
+
+    private int resolveCableTier(World world, int x, int y, int z, MachineUpgradeAsset asset, int fallbackTier) {
+        if (asset != null && world != null) {
+            long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
+            BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+            if (accessor != null) {
+                BlockType blockType = accessor.getBlockType(x, y, z);
+                if (blockType != null && blockType.getId() != null) {
+                    int parsed = asset.resolveTierFromBlockId(blockType.getId());
+                    if (parsed >= 0) {
+                        return parsed;
+                    }
+                }
+            }
+        }
+        return Math.max(0, fallbackTier);
+    }
+
     /** Traverses connected same-color energy cables using their enabled side connections. */
-    private EnergyNetworkSnapshot collectEnergyNetwork(World world) {
+    private EnergyNetworkSnapshot collectEnergyNetwork(World world, MachineUpgradeAsset asset) {
         if (world == null || HyProTechComponents.ENERGY == null) {
             return null;
         }
@@ -664,17 +1014,8 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         // Traverse each discovered cable once, collecting its tier and transfer statistics.
         while (!queue.isEmpty()) {
             Vector3i pos = queue.removeFirst();
-            long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-            BlockComponentChunk components =
-                    world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
-            if (components == null) {
-                continue;
-            }
-
-            int localX = ChunkUtil.localCoordinate((long) pos.getX());
-            int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-            int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
-            EnergyNodeComponent node = components.getComponent(blockIndex, HyProTechComponents.ENERGY);
+            EnergyNodeComponent node =
+                    BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.ENERGY);
             if (node == null || node.getNodeType() != EnergyNodeComponent.NodeType.CABLE) {
                 continue;
             }
@@ -686,7 +1027,8 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
                 continue;
             }
 
-            snapshot.addCable(node, components, blockIndex, new Vector3i(pos.getX(), pos.getY(), pos.getZ()));
+            int tier = resolveCableTier(world, pos.getX(), pos.getY(), pos.getZ(), asset, node.getCableTier());
+            snapshot.addCable(node, new Vector3i(pos.getX(), pos.getY(), pos.getZ()), tier);
 
             for (EnergySide side : EnergySide.VALUES) {
                 if (!canCableConnect(node, side)) {
@@ -702,18 +1044,8 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
                     continue;
                 }
 
-                long neighborChunkIndex = ChunkUtil.indexChunkFromBlock(nx, nz);
-                BlockComponentChunk neighborComponents =
-                        world.getChunkStore().getChunkComponent(neighborChunkIndex, BlockComponentChunk.getComponentType());
-                if (neighborComponents == null) {
-                    continue;
-                }
-                int nLocalX = ChunkUtil.localCoordinate((long) nx);
-                int nLocalZ = ChunkUtil.localCoordinate((long) nz);
-                int neighborIndex = ChunkUtil.indexBlockInColumn(nLocalX, ny, nLocalZ);
                 EnergyNodeComponent neighbor =
-                        neighborComponents.getComponent(neighborIndex, HyProTechComponents.ENERGY);
-                // A neighboring cable joins only if color and both facing sides are compatible.
+                        BlockComponentCompat.get(world, nx, ny, nz, HyProTechComponents.ENERGY);
                 EnergySide neighborSide = side.opposite();
                 if (neighbor != null
                         && neighbor.getNodeType() == EnergyNodeComponent.NodeType.CABLE
@@ -728,7 +1060,7 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
     }
 
     /** Traverses adjacent item cable components to build the upgrade snapshot. */
-    private ItemNetworkSnapshot collectItemNetwork(World world) {
+    private ItemNetworkSnapshot collectItemNetwork(World world, MachineUpgradeAsset asset) {
         if (world == null || HyProTechComponents.ITEM == null) {
             return null;
         }
@@ -744,22 +1076,14 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
 
         while (!queue.isEmpty()) {
             Vector3i pos = queue.removeFirst();
-            long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-            BlockComponentChunk components =
-                    world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
-            if (components == null) {
-                continue;
-            }
-
-            int localX = ChunkUtil.localCoordinate((long) pos.getX());
-            int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-            int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
-            ItemNodeComponent node = components.getComponent(blockIndex, HyProTechComponents.ITEM);
+            ItemNodeComponent node =
+                    BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.ITEM);
             if (node == null) {
                 continue;
             }
 
-            snapshot.addCable(node, components, blockIndex, new Vector3i(pos.getX(), pos.getY(), pos.getZ()));
+            int tier = resolveCableTier(world, pos.getX(), pos.getY(), pos.getZ(), asset, node.getCableTier());
+            snapshot.addCable(node, new Vector3i(pos.getX(), pos.getY(), pos.getZ()), tier);
 
             for (EnergySide side : EnergySide.VALUES) {
                 int nx = pos.getX() + side.dx();
@@ -771,17 +1095,8 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
                 if (!markVisited(visited, nx, ny, nz)) {
                     continue;
                 }
-                long neighborChunkIndex = ChunkUtil.indexChunkFromBlock(nx, nz);
-                BlockComponentChunk neighborComponents =
-                        world.getChunkStore().getChunkComponent(neighborChunkIndex, BlockComponentChunk.getComponentType());
-                if (neighborComponents == null) {
-                    continue;
-                }
-                int nLocalX = ChunkUtil.localCoordinate((long) nx);
-                int nLocalZ = ChunkUtil.localCoordinate((long) nz);
-                int neighborIndex = ChunkUtil.indexBlockInColumn(nLocalX, ny, nLocalZ);
                 ItemNodeComponent neighbor =
-                        neighborComponents.getComponent(neighborIndex, HyProTechComponents.ITEM);
+                        BlockComponentCompat.get(world, nx, ny, nz, HyProTechComponents.ITEM);
                 if (neighbor != null) {
                     queue.add(new Vector3i(nx, ny, nz));
                 }
@@ -801,7 +1116,7 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
         int localX = ChunkUtil.localCoordinate((long) x);
         int localZ = ChunkUtil.localCoordinate((long) z);
-        int blockIndex = ChunkUtil.indexBlockInColumn(localX, y, localZ);
+        int blockIndex = ChunkCompat.indexBlockInColumn(localX, y, localZ);
 
         IntOpenHashSet set = visited.get(chunkIndex);
         if (set == null) {
@@ -811,22 +1126,6 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         return set.add(blockIndex);
     }
 
-    /** Applies energy cable capacity and transfer limits, clamping stored energy. */
-    private void applyEnergyCableTier(EnergyNodeComponent node, int tier) {
-        int capacity = CableUpgradeConfig.getEnergyCapacityForTier(tier);
-        node.setCapacity(capacity);
-        if (node.getEnergy() > capacity) {
-            node.setEnergy(capacity);
-        }
-        node.setMaxTransfer(CableUpgradeConfig.getEnergyMaxTransferForTier(tier));
-    }
-
-    /** Applies the item transfer limit for a cable tier. */
-    private void applyItemCableTier(ItemNodeComponent node, int tier) {
-        node.setMaxTransfer(CableUpgradeConfig.getItemMaxTransferForTier(tier));
-    }
-
-    /** Retrieves the player's storage inventory for material contributions. */
     private ItemContainer getPlayerInventory(Store<EntityStore> store) {
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
         if (playerEntityRef == null) {
@@ -842,7 +1141,7 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
 
     /** Totals the matching item quantity across the container's slots. */
     private int countItem(ItemContainer container, String itemId) {
-        if (container == null || itemId == null) {
+        if (container == null || itemId == null || itemId.isEmpty()) {
             return 0;
         }
         short capacity = container.getCapacity();
@@ -852,7 +1151,8 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             if (stack == null || ItemStack.isEmpty(stack)) {
                 continue;
             }
-            if (itemId.equals(stack.getItemId())) {
+            String stackItemId = stack.getItemId();
+            if (stackItemId != null && itemId.equalsIgnoreCase(stackItemId)) {
                 total += stack.getQuantity();
             }
         }
@@ -878,7 +1178,11 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         if (player == null) {
             return;
         }
-        player.sendMessage(Message.raw(text));
+        com.hypixel.hytale.server.core.universe.PlayerRef target =
+                store.getComponent(playerRef, com.hypixel.hytale.server.core.universe.PlayerRef.getComponentType());
+        if (target != null) {
+            target.sendMessage(Message.raw(text));
+        }
     }
 
     /** Retrieves the world associated with the player's entity store. */
@@ -887,32 +1191,14 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         return entityStore == null ? null : entityStore.getWorld();
     }
 
-    /** Preserves the current namespace and queues a swap when the target tier differs. */
-    private void queueCableUpgrade(
-            World world,
-            Vector3i pos,
-            String baseId,
-            String upgradedId,
-            EnergyNodeComponent energyNode,
-            ItemNodeComponent itemNode) {
-        if (world == null || pos == null || baseId == null || upgradedId == null) {
-            return;
-        }
-        BlockType blockType = world.getBlockType(pos.getX(), pos.getY(), pos.getZ());
-        if (blockType == null || blockType.getId() == null) {
-            return;
-        }
-        String blockId = blockType.getId();
-        String resolvedUpgradedId = TieredIdUtil.applyNamespace(blockId, baseId, upgradedId);
-        if (isIdOrState(blockId, resolvedUpgradedId)) {
-            return;
-        }
-        UpgradePersistence.queueBlockSwap(world, pos, resolvedUpgradedId, energyNode, itemNode);
-    }
+    private static final class CableBlockEntry {
+        private final Vector3i position;
+        private final int tier;
 
-    /** Checks a cable ID and its state variants using the shared ID helper. */
-    private boolean isIdOrState(String blockId, String baseId) {
-        return BlockIdUtil.isIdOrState(blockId, baseId);
+        private CableBlockEntry(Vector3i position, int tier) {
+            this.position = position;
+            this.tier = tier;
+        }
     }
 
     /** Energy-cable entries and aggregate values captured during traversal. */
@@ -929,18 +1215,13 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         private int maxTier = Integer.MIN_VALUE;
 
         /** Adds an energy cable and updates totals, tier range, anchor and transfer limit. */
-        private void addCable(
-                EnergyNodeComponent node,
-                BlockComponentChunk components,
-                int blockIndex,
-                Vector3i position) {
-            cables.add(new EnergyCableEntry(node, components, blockIndex, position));
+        private void addCable(EnergyNodeComponent node, Vector3i position, int tier) {
+            cables.add(new EnergyCableEntry(node, position, tier));
             anchor = selectAnchor(anchor, position);
             cableCount++;
             totalEnergy += node.getEnergy();
             totalCapacity += node.getCapacity();
             maxTransfer = Math.min(maxTransfer, node.getMaxTransfer());
-            int tier = CableUpgradeConfig.clampTier(node.getCableTier());
             if (tier < minTier) {
                 minTier = tier;
                 minTierCount = 1;
@@ -949,24 +1230,55 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             }
             maxTier = Math.max(maxTier, tier);
         }
+
+        private void applySimulatedUpgrade(MachineUpgradeAsset asset, int targetTier) {
+            int oldMinTier = minTier;
+            Holder<ChunkStore> protoHolder = resolveTierPrototype(asset, targetTier);
+            EnergyNodeComponent protoEnergy = (protoHolder != null && HyProTechComponents.ENERGY != null)
+                    ? protoHolder.getComponent(HyProTechComponents.ENERGY)
+                    : null;
+
+            totalCapacity = 0;
+            maxTransfer = Integer.MAX_VALUE;
+            minTier = Integer.MAX_VALUE;
+            maxTier = Integer.MIN_VALUE;
+            minTierCount = 0;
+
+            for (EnergyCableEntry cable : cables) {
+                int newTier = cable.tier == oldMinTier ? targetTier : cable.tier;
+                int cap = cable.node.getCapacity();
+                int transfer = cable.node.getMaxTransfer();
+                if (cable.tier == oldMinTier && protoEnergy != null) {
+                    if (protoEnergy.getCapacity() > 0) {
+                        cap = protoEnergy.getCapacity();
+                    }
+                    if (protoEnergy.getMaxTransfer() > 0) {
+                        transfer = protoEnergy.getMaxTransfer();
+                    }
+                }
+                totalCapacity += cap;
+                maxTransfer = Math.min(maxTransfer, transfer);
+                if (newTier < minTier) {
+                    minTier = newTier;
+                    minTierCount = 1;
+                } else if (newTier == minTier) {
+                    minTierCount++;
+                }
+                maxTier = Math.max(maxTier, newTier);
+            }
+        }
     }
 
     /** An energy cable and the chunk data needed to save and replace it. */
     private static final class EnergyCableEntry {
         private final EnergyNodeComponent node;
-        private final BlockComponentChunk components;
-        private final int blockIndex;
         private final Vector3i position;
+        private final int tier;
 
-        private EnergyCableEntry(
-                EnergyNodeComponent node,
-                BlockComponentChunk components,
-                int blockIndex,
-                Vector3i position) {
+        private EnergyCableEntry(EnergyNodeComponent node, Vector3i position, int tier) {
             this.node = node;
-            this.components = components;
-            this.blockIndex = blockIndex;
             this.position = position;
+            this.tier = tier;
         }
     }
 
@@ -981,16 +1293,11 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
         private int maxTier = Integer.MIN_VALUE;
 
         /** Adds an item cable and updates its tier range, anchor and transfer limit. */
-        private void addCable(
-                ItemNodeComponent node,
-                BlockComponentChunk components,
-                int blockIndex,
-                Vector3i position) {
-            cables.add(new ItemCableEntry(node, components, blockIndex, position));
+        private void addCable(ItemNodeComponent node, Vector3i position, int tier) {
+            cables.add(new ItemCableEntry(node, position, tier));
             anchor = selectAnchor(anchor, position);
             cableCount++;
             maxTransfer = Math.min(maxTransfer, node.getMaxTransfer());
-            int tier = CableUpgradeConfig.clampTier(node.getCableTier());
             if (tier < minTier) {
                 minTier = tier;
                 minTierCount = 1;
@@ -999,24 +1306,47 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             }
             maxTier = Math.max(maxTier, tier);
         }
+
+        private void applySimulatedUpgrade(MachineUpgradeAsset asset, int targetTier) {
+            int oldMinTier = minTier;
+            Holder<ChunkStore> protoHolder = resolveTierPrototype(asset, targetTier);
+            ItemNodeComponent protoItem = (protoHolder != null && HyProTechComponents.ITEM != null)
+                    ? protoHolder.getComponent(HyProTechComponents.ITEM)
+                    : null;
+
+            maxTransfer = Integer.MAX_VALUE;
+            minTier = Integer.MAX_VALUE;
+            maxTier = Integer.MIN_VALUE;
+            minTierCount = 0;
+
+            for (ItemCableEntry cable : cables) {
+                int newTier = cable.tier == oldMinTier ? targetTier : cable.tier;
+                int transfer = cable.node.getMaxTransfer();
+                if (cable.tier == oldMinTier && protoItem != null && protoItem.getMaxTransfer() > 0) {
+                    transfer = protoItem.getMaxTransfer();
+                }
+                maxTransfer = Math.min(maxTransfer, transfer);
+                if (newTier < minTier) {
+                    minTier = newTier;
+                    minTierCount = 1;
+                } else if (newTier == minTier) {
+                    minTierCount++;
+                }
+                maxTier = Math.max(maxTier, newTier);
+            }
+        }
     }
 
     /** An item cable and the chunk data needed to save and replace it. */
     private static final class ItemCableEntry {
         private final ItemNodeComponent node;
-        private final BlockComponentChunk components;
-        private final int blockIndex;
         private final Vector3i position;
+        private final int tier;
 
-        private ItemCableEntry(
-                ItemNodeComponent node,
-                BlockComponentChunk components,
-                int blockIndex,
-                Vector3i position) {
+        private ItemCableEntry(ItemNodeComponent node, Vector3i position, int tier) {
             this.node = node;
-            this.components = components;
-            this.blockIndex = blockIndex;
             this.position = position;
+            this.tier = tier;
         }
     }
 
@@ -1070,12 +1400,16 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             this.tier = tier;
         }
 
+        private static String normalizeKey(String itemId) {
+            return itemId.toLowerCase(Locale.ROOT);
+        }
+
         /** Returns the contributed quantity for an item, defaulting to zero. */
         private int getPaid(String itemId) {
             if (itemId == null || itemId.isEmpty()) {
                 return 0;
             }
-            Integer value = paid.get(itemId);
+            Integer value = paid.get(normalizeKey(itemId));
             return value == null ? 0 : value;
         }
 
@@ -1084,8 +1418,9 @@ public class CableUpgradePage extends InteractiveCustomUIPage<CableUpgradeEvent>
             if (itemId == null || itemId.isEmpty() || amount <= 0) {
                 return;
             }
+            String key = normalizeKey(itemId);
             int current = getPaid(itemId);
-            paid.put(itemId, current + amount);
+            paid.put(key, current + amount);
         }
 
         /** Starts tracking a new tier and clears contributions from the previous tier. */

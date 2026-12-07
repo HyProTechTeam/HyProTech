@@ -1,0 +1,49 @@
+{
+  "BaseBlockId": "HyProTech_Quarry",
+  "TierPrefix": "_T",
+  "MaxAllowedTier": 5,
+  "Tiers": {
+    "1": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Steel", "Quantity": 8 },
+        { "ItemId": "HyProTech_Ingot_Electrum", "Quantity": 4 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Steel", "Quantity": 4 },
+        { "ItemId": "HyProTech_Ingot_Electrum", "Quantity": 2 }
+      ]
+    },
+    "2": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    },
+    "3": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    },
+    "4": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    },
+    "5": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    }
+  }
+}

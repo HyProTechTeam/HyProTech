@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+		{
+		"ItemId": "HyProTech_Strip_Steel",
+		"Quantity": 4
+		}
+	],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Item_Cable_T3",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+		"Type": "Crafting",
+		"Id": "HyProTech_Workbench",
+		"Categories": [
+		  "HyProTech_Cables"
+		]
+    }
+  ]
+}

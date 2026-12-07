@@ -18,12 +18,14 @@ public final class ChangelogConfig {
         // Normalize decoded strings before storing them.
         public static final BuilderCodec<Entry> CODEC =
                 BuilderCodec.<Entry>builder(Entry.class, Entry::new)
-                        .addField(new KeyedCodec<>("PlayerId", STRING_CODEC),
+                        .append(new KeyedCodec<>("PlayerId", STRING_CODEC),
                                 (entry, value) -> entry.playerId = normalize(value),
                                 entry -> entry.playerId)
-                        .addField(new KeyedCodec<>("LastSeen", STRING_CODEC),
+                        .add()
+                        .append(new KeyedCodec<>("LastSeen", STRING_CODEC),
                                 (entry, value) -> entry.lastSeen = normalize(value),
                                 entry -> entry.lastSeen)
+                        .add()
                         .build();
 
         private String playerId;
@@ -59,13 +61,14 @@ public final class ChangelogConfig {
     // Decode the player array, retaining the empty default when the field is null.
     public static final BuilderCodec<ChangelogConfig> CODEC =
             BuilderCodec.<ChangelogConfig>builder(ChangelogConfig.class, ChangelogConfig::new)
-                    .addField(new KeyedCodec<>("Players", ENTRY_ARRAY_CODEC),
+                    .append(new KeyedCodec<>("Players", ENTRY_ARRAY_CODEC),
                             (config, value) -> {
                                 if (value != null) {
                                     config.players = value;
                                 }
                             },
                             config -> config.players)
+                    .add()
                     .build();
 
     private Entry[] players = new Entry[0];

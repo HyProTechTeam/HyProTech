@@ -31,13 +31,15 @@ public final class WindUpgradeConfig {
         // Normalize decoded item IDs and quantities before storing them.
         public static final BuilderCodec<Requirement> CODEC =
                 BuilderCodec.builder(Requirement.class, Requirement::new)
-                        .addField(new KeyedCodec<>("ItemId", STRING_CODEC),
-                                (requirement, value) -> requirement.itemId = normalizeItemId(value),
-                                requirement -> requirement.itemId)
-                        .addField(new KeyedCodec<>("Quantity", INTEGER_CODEC),
-                                (requirement, value) -> requirement.quantity = normalizeQuantity(value),
-                                requirement -> requirement.quantity)
-                        .build();
+                    .append(new KeyedCodec<>("ItemId", STRING_CODEC),
+                            (requirement, value) -> requirement.itemId = normalizeItemId(value),
+                            requirement -> requirement.itemId)
+                    .add()
+                    .append(new KeyedCodec<>("Quantity", INTEGER_CODEC),
+                            (requirement, value) -> requirement.quantity = normalizeQuantity(value),
+                            requirement -> requirement.quantity)
+                    .add()
+                    .build();
 
         /** Supplies empty values until the codec populates the fields. */
         public Requirement() {
@@ -124,35 +126,39 @@ public final class WindUpgradeConfig {
         // Keep initialized defaults whenever a decoded field is null.
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
-                        .addField(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.tierNames = value;
-                                    }
-                                },
-                                config -> config.tierNames)
-                        .addField(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.capacity = value;
-                                    }
-                                },
-                                config -> config.capacity)
-                        .addField(new KeyedCodec<>("Generation", INT_ARRAY_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.generation = value;
-                                    }
-                                },
-                                config -> config.generation)
-                        .addField(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
-                                (config, value) -> {
-                                    if (value != null) {
-                                        config.upgradeRequirements = value;
-                                    }
-                                },
-                                config -> config.upgradeRequirements)
-                        .build();
+                    .append(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.tierNames = value;
+                                }
+                            },
+                            config -> config.tierNames)
+                    .add()
+                    .append(new KeyedCodec<>("Capacity", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.capacity = value;
+                                }
+                            },
+                            config -> config.capacity)
+                    .add()
+                    .append(new KeyedCodec<>("Generation", INT_ARRAY_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.generation = value;
+                                }
+                            },
+                            config -> config.generation)
+                    .add()
+                    .append(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
+                            (config, value) -> {
+                                if (value != null) {
+                                    config.upgradeRequirements = value;
+                                }
+                            },
+                            config -> config.upgradeRequirements)
+                    .add()
+                    .build();
 
         private String[] tierNames = DEFAULT_TIER_NAMES.clone();
         private int[] capacity = DEFAULT_CAPACITY.clone();

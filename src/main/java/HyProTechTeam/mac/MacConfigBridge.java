@@ -4,10 +4,11 @@ import HyProTechTeam.energy.BatteryUpgradeConfig;
 import HyProTechTeam.energy.CableUpgradeConfig;
 import HyProTechTeam.energy.SolarUpgradeConfig;
 import HyProTechTeam.energy.WindUpgradeConfig;
-import HyProTechTeam.furnace.FurnaceConfig;
 import HyProTechTeam.machine.AlloySmelterConfig;
 import HyProTechTeam.machine.OreCrusherConfig;
 import HyProTechTeam.machine.QuarryConfig;
+import HyProTechTeam.machineSimple.FurnaceConfig;
+
 import com.hypixel.hytale.common.plugin.PluginIdentifier;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -1365,19 +1366,11 @@ public final class MacConfigBridge {
                 base == null ? null : base.consumptionPerSecond,
                 tierCount,
                 0);
-        int minAreaValue = minArea != null ? Math.max(1, minArea) : Math.max(1, QuarryConfig.MIN_AREA);
         int[] maxArea = mergeIntList(
                 value == null ? null : value.maxArea,
                 base == null ? null : base.maxArea,
                 tierCount,
-                minAreaValue);
-
-        QuarryConfig.Requirement[][] requirements = buildRequirementTable(
-                value == null ? null : value.upgradeRequirements,
-                base == null ? null : base.upgradeRequirements,
-                tierCount,
-                QuarryConfig.Requirement::new,
-                QuarryConfig.Requirement.class);
+                1);
 
         QuarryConfig.ConfigData data = new QuarryConfig.ConfigData();
         setField(data, "baseArea", baseArea);
@@ -1390,7 +1383,6 @@ public final class MacConfigBridge {
         setField(data, "capacity", capacity);
         setField(data, "consumptionPerSecond", consumptionPerSecond);
         setField(data, "maxArea", maxArea);
-        setField(data, "upgradeRequirements", requirements);
         setField(data, "forceReplaceBlocks", forceReplace);
         return data;
     }
@@ -2220,8 +2212,8 @@ public final class MacConfigBridge {
                 AlloySmelterConfig.BonusDrop::getBaseChance,
                 AlloySmelterConfig.BonusDrop::getPerTierChance);
 
-        defaults.quarry.baseArea = QuarryConfig.BASE_AREA;
-        defaults.quarry.minArea = QuarryConfig.MIN_AREA;
+/*         defaults.quarry.baseArea = QuarryConfig.BASE_AREA;
+        defaults.quarry.minArea = QuarryConfig.MIN_AREA; */
         defaults.quarry.basicSpeedSeconds = QuarryConfig.getMiningSecondsForTier(QuarryConfig.MIN_TIER);
         defaults.quarry.quantumSpeedSeconds = QuarryConfig.getMiningSecondsForTier(QuarryConfig.MAX_TIER);
         defaults.quarry.backfillPlaceDelayTicks = QuarryConfig.getBackfillPlaceDelayTicks();
@@ -2231,25 +2223,10 @@ public final class MacConfigBridge {
                 QuarryConfig.MIN_TIER,
                 QuarryConfig.MAX_TIER,
                 QuarryConfig::getTierName);
-        defaults.quarry.capacity = buildIntList(
-                QuarryConfig.MIN_TIER,
-                QuarryConfig.MAX_TIER,
-                QuarryConfig::getCapacityForTier);
-        defaults.quarry.consumptionPerSecond = buildIntList(
-                QuarryConfig.MIN_TIER,
-                QuarryConfig.MAX_TIER,
-                QuarryConfig::getConsumptionPerSecond);
         defaults.quarry.maxArea = buildIntList(
                 QuarryConfig.MIN_TIER,
                 QuarryConfig.MAX_TIER,
                 QuarryConfig::getMaxAreaForTier);
-        defaults.quarry.upgradeRequirements = buildRequirementGroups(
-                QuarryConfig.MIN_TIER,
-                QuarryConfig.MAX_TIER,
-                tier -> toSettingRequirements(
-                        QuarryConfig.getUpgradeRequirements(tier),
-                        QuarryConfig.Requirement::getItemId,
-                        QuarryConfig.Requirement::getQuantity));
         defaults.quarry.forceReplaceBlocks = QuarryConfig.isForceReplaceBlocks();
 
         return defaults;

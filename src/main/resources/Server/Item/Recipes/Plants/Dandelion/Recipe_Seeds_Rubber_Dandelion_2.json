@@ -1,0 +1,28 @@
+{
+    "TimeSeconds": 0,
+    "Input": [
+        {
+        "ItemId": "HyProTech_Electric_Essence",
+        "Quantity": 2
+        }
+    ],
+    "Output": [
+        {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion",
+        "Quantity": 1
+        }
+    ],
+    "PrimaryOutput": {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion",
+        "Quantity": 1
+    },
+    "BenchRequirement": [
+        {
+        "Type": "Crafting",
+        "Id": "Farmingbench",
+        "Categories": [
+            "Seeds"
+        ]
+        }
+    ]
+}

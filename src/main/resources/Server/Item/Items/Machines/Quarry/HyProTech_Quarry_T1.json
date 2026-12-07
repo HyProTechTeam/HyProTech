@@ -33,11 +33,6 @@
     },
     "PlayerAnimationsId": "Block",
     "Set": "Rock_Stone",
-    "Metadata": {
-        "BlockState": {
-            "Type": "container"
-        }
-    },
     "BlockType": {
         "Material": "Solid",
         "DrawType": "Model",
@@ -62,15 +57,38 @@
         "BlockBreakingDecalId": "Breaking_Decals_Rock",
         "BlockEntity": {
             "Components": {
+                "ItemContainerBlock": {
+                    "Capacity": 10
+                },
                 "HyProTech:energy_node": {
                     "NodeType": "Machine",
                     "Energy": 0,
-                    "Capacity": 12500,
-                    "MaxTransfer": 4000,
-                    "Consumption": 4000,
+                    "Capacity": 50000,
+                    "MaxTransfer": 12000,
+                    "Consumption": 3000,
                     "InputMask": 63,
                     "OutputMask": 0,
                     "Enabled": true
+                },
+                "HyProTech:area_machine": {
+                    "MachineId": "HyProTech:quarry",
+                    "Tier": 1,
+                    "Progress": 0,
+                    "ProgressMax": 25,
+                    "Enabled": true,
+                    "Working": false,
+                    "LastAnimTier": 0,
+                    "WidthMin": 1,
+                    "DepthMin": 1,
+                    "HeightMin": 1,
+                    "WidthMax": 10,
+                    "DepthMax": 10,
+                    "HeightMax": 400,
+                    "Width": 5,
+                    "Depth": 5,
+                    "Height": 5,
+                    "AreaVisible": false,
+                    "ReplaceMinedBlocks": false
                 }
             }
         },

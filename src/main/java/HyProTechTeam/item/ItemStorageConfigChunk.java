@@ -16,9 +16,10 @@ public class ItemStorageConfigChunk implements Component<ChunkStore> {
     // Decode the map into a mutable map while retaining its component values.
     public static final BuilderCodec<ItemStorageConfigChunk> CODEC =
             BuilderCodec.<ItemStorageConfigChunk>builder(ItemStorageConfigChunk.class, ItemStorageConfigChunk::new)
-                    .addField(new KeyedCodec<>("Configs", CONFIG_CODEC),
+                    .append(new KeyedCodec<>("Configs", CONFIG_CODEC),
                             (component, value) -> component.configs = copyConfigs(value),
                             component -> component.configs)
+                    .add()
                     .build();
 
     private Int2ObjectMap<ItemStorageConfigComponent> configs = new Int2ObjectOpenHashMap<>();

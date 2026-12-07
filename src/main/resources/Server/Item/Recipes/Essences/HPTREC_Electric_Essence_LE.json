@@ -1,0 +1,21 @@
+{
+  "TimeSeconds": 60,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Life_Essence",
+      "Quantity": 1
+    }
+	],
+  "Output": [
+    {
+      "ItemId": "HyProTech_Electric_Essence",
+      "Quantity": 1
+    }
+  ],
+  "BenchRequirement": [
+    {
+      "Type": "Processing",
+      "Id": "HyProTech_Essence_Condenser"
+    }
+  ]
+}

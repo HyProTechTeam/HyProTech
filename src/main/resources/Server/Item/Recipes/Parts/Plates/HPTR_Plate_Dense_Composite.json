@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 1,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Ingot_Dense_Composite",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Plate_Dense_Composite",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}

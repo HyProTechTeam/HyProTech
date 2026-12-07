@@ -31,12 +31,14 @@ public final class CableUpgradeConfig {
         // Normalize each decoded field before saving it in the requirement.
         public static final BuilderCodec<Requirement> CODEC =
                 BuilderCodec.builder(Requirement.class, Requirement::new)
-                        .addField(new KeyedCodec<>("ItemId", STRING_CODEC),
+                        .append(new KeyedCodec<>("ItemId", STRING_CODEC),
                                 (requirement, value) -> requirement.itemId = normalizeItemId(value),
                                 requirement -> requirement.itemId)
-                        .addField(new KeyedCodec<>("Quantity", INTEGER_CODEC),
+                        .add()
+                        .append(new KeyedCodec<>("Quantity", INTEGER_CODEC),
                                 (requirement, value) -> requirement.quantity = normalizeQuantity(value),
                                 requirement -> requirement.quantity)
+                        .add()
                         .build();
 
         /** Initializes empty values for the codec to populate. */
@@ -104,19 +106,24 @@ public final class CableUpgradeConfig {
     // A row gives the cost to upgrade from that tier; the last tier has no next upgrade.
     private static final Requirement[][] DEFAULT_UPGRADE_REQUIREMENTS = {
             new Requirement[] {
-                    req("Ingredient_Bar_Iron", 1)
+                    req("HyProTech_Wire_Copper", 2),
+                    req("HyProTech_Plate_Rubber", 1)
             },
             new Requirement[] {
-                    req("Ingredient_Bar_Silver", 1)
+                    req("HyProTech_Wire_Copper", 4),
+                    req("HyProTech_Plate_Rubber", 1)
             },
             new Requirement[] {
-                    req("Ingredient_Bar_Gold", 1)
+                    req("HyProTech_Wire_Copper", 8),
+                    req("HyProTech_Plate_Rubber", 1)
             },
             new Requirement[] {
-                    req("Ingredient_Bar_Adamantite", 1)
+                    req("HyProTech_Wire_Copper", 16),
+                    req("HyProTech_Plate_Rubber", 1)
             },
             new Requirement[] {
-                    req("Ingredient_Bar_Adamantite", 2)
+                    req("HyProTech_Wire_Copper", 32),
+                    req("HyProTech_Plate_Rubber", 1)
             },
             new Requirement[0]
     };
@@ -133,41 +140,46 @@ public final class CableUpgradeConfig {
         // Null fields leave the initialized defaults unchanged.
         public static final BuilderCodec<ConfigData> CODEC =
                 BuilderCodec.builder(ConfigData.class, ConfigData::new)
-                        .addField(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
+                        .append(new KeyedCodec<>("TierNames", STRING_ARRAY_CODEC),
                                 (config, value) -> {
                                     if (value != null) {
                                         config.tierNames = value;
                                     }
                                 },
                                 config -> config.tierNames)
-                        .addField(new KeyedCodec<>("EnergyCapacity", INT_ARRAY_CODEC),
+                        .add()
+                        .append(new KeyedCodec<>("EnergyCapacity", INT_ARRAY_CODEC),
                                 (config, value) -> {
                                     if (value != null) {
                                         config.energyCapacity = value;
                                     }
                                 },
                                 config -> config.energyCapacity)
-                        .addField(new KeyedCodec<>("EnergyMaxTransfer", INT_ARRAY_CODEC),
+                        .add()
+                        .append(new KeyedCodec<>("EnergyMaxTransfer", INT_ARRAY_CODEC),
                                 (config, value) -> {
                                     if (value != null) {
                                         config.energyMaxTransfer = value;
                                     }
                                 },
                                 config -> config.energyMaxTransfer)
-                        .addField(new KeyedCodec<>("ItemMaxTransfer", INT_ARRAY_CODEC),
+                        .add()
+                        .append(new KeyedCodec<>("ItemMaxTransfer", INT_ARRAY_CODEC),
                                 (config, value) -> {
                                     if (value != null) {
                                         config.itemMaxTransfer = value;
                                     }
                                 },
                                 config -> config.itemMaxTransfer)
-                        .addField(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
+                        .add()
+                        .append(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
                                 (config, value) -> {
                                     if (value != null) {
                                         config.upgradeRequirements = value;
                                     }
                                 },
                                 config -> config.upgradeRequirements)
+                        .add()
                         .build();
 
         private String[] tierNames = DEFAULT_TIER_NAMES.clone();

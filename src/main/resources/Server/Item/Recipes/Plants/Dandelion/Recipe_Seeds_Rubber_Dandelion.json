@@ -1,0 +1,32 @@
+{
+    "TimeSeconds": 0,
+    "Input": [
+        {
+        "ItemId": "Ingredient_Life_Essence",
+        "Quantity": 2
+        },
+        {
+        "ItemId": "Plant_Flower_Common_Yellow2",
+        "Quantity": 1
+        }
+    ],
+    "Output": [
+        {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion",
+        "Quantity": 1
+        }
+    ],
+    "PrimaryOutput": {
+        "ItemId": "Plant_Seeds_Rubber_Dandelion",
+        "Quantity": 1
+    },
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Farmingbench",
+        "Categories": [
+          "Seeds"
+        ]
+      }
+    ]
+}

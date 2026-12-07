@@ -1,0 +1,397 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyProTech_Essence_Condenser.name",
+    "Description": "server.items.HyProTech_Essence_Condenser.description"
+  },
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/Machines/Electric_Furnace/Electric_Furnace.png",
+  "Categories": [
+    "Blocks.Misc"
+  ],
+  "Recipe": {
+    "TimeSeconds": 2,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "HyProTech_Slag",
+        "Quantity": 10
+      },
+      {
+        "ItemId": "HyProTech_Ore_Chips",
+        "Quantity": 6
+      },
+      {
+        "ItemId": "HyProTech_Powder_Copper",
+        "Quantity": 8
+      },
+      {
+        "ItemId": "HyProTech_Powder_Stone",
+        "Quantity": 6
+      }
+    ],
+    "Output": [
+      {
+        "ItemId": "HyProTech_Essence_Condenser"
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "HyProTech_Workbench",
+        "Categories": [
+          "HyProTech_Crafting"
+        ]
+      }
+    ]
+  },
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "PlayerAnimationsId": "Block",
+  "Set": "Rock_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "Group": "Tech",
+    "Flags": {
+      "IsUsable": true
+    },
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks"
+      }
+    },
+    "InteractionHint": "server.interactionHints.HyProTech_open_Essence_Condenser",
+    "BlockParticleSetId": "Stone",
+    "CustomModel": "Blocks/HyProTech/ElectricFurnace/ElectricFurnace.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/ElectricFurnace.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "ParticleColor": "#b56b5c",
+    "BlockSoundSetId": "Stone",
+    "BlockBreakingDecalId": "Breaking_Decals_Rock",
+    "Bench": {
+      "Type": "Processing",
+      "AllowNoInputProcessing": false,
+      "Input": [
+        {
+          "FilterValidIngredients": true
+        }
+      ],
+      "OutputSlotsCount": 1,
+      "Id": "HyProTech_Essence_Condenser",
+      "TierLevels": [
+        {
+          "UpgradeRequirement": {
+            "Material": [
+              {
+                "ItemId": "Ingredient_Bar_Copper",
+                "Quantity": 20
+              },
+              {
+                "ItemId": "Ingredient_Bar_Iron",
+                "Quantity": 10
+              },
+              {
+                "ItemId": "Ingredient_Leather_Medium",
+                "Quantity": 10
+              },
+              {
+                "ItemId": "Ingredient_Bar_Silver",
+                "Quantity": 5
+              }
+            ],
+            "TimeSeconds": 3
+          },
+          "CraftingTimeReductionModifier": 0.0,
+          "ExtraInputSlot": 3
+        },
+        {
+          "UpgradeRequirement": {
+            "Material": [
+              {
+                "ItemId": "Ingredient_Bar_Iron",
+                "Quantity": 20
+              },
+              {
+                "ItemId": "Ingredient_Bar_Silver",
+                "Quantity": 10
+              },
+              {
+                "ItemId": "Ingredient_Bar_Gold",
+                "Quantity": 8
+              },
+              {
+                "ItemId": "Ingredient_Bar_Cobalt",
+                "Quantity": 6
+              }
+            ],
+            "TimeSeconds": 3
+          },
+          "CraftingTimeReductionModifier": 0.18,
+          "ExtraInputSlot": 3
+        },
+        {
+          "UpgradeRequirement": {
+            "Material": [
+              {
+                "ItemId": "Ingredient_Bar_Cobalt",
+                "Quantity": 12
+              },
+              {
+                "ItemId": "Ingredient_Bar_Adamantite",
+                "Quantity": 4
+              },
+              {
+                "ItemId": "HyProTech_Slag",
+                "Quantity": 12
+              },
+              {
+                "ItemId": "HyProTech_Ore_Chips",
+                "Quantity": 8
+              },
+              {
+                "ItemId": "HyProTech_Powder_Cobalt",
+                "Quantity": 10
+              }
+            ],
+            "TimeSeconds": 3
+          },
+          "CraftingTimeReductionModifier": 0.36,
+          "ExtraInputSlot": 3
+        },
+        {
+          "UpgradeRequirement": {
+            "Material": [
+              {
+                "ItemId": "Ingredient_Bar_Adamantite",
+                "Quantity": 10
+              },
+              {
+                "ItemId": "Ingredient_Bar_Thorium",
+                "Quantity": 6
+              },
+              {
+                "ItemId": "HyProTech_Slag",
+                "Quantity": 18
+              },
+              {
+                "ItemId": "HyProTech_Ore_Chips",
+                "Quantity": 12
+              },
+              {
+                "ItemId": "HyProTech_Powder_Iron",
+                "Quantity": 16
+              }
+            ],
+            "TimeSeconds": 3
+          },
+          "CraftingTimeReductionModifier": 0.54,
+          "ExtraInputSlot": 3
+        },
+        {
+          "UpgradeRequirement": {
+            "Material": [
+              {
+                "ItemId": "Ingredient_Bar_Adamantite",
+                "Quantity": 20
+              },
+              {
+                "ItemId": "Ingredient_Bar_Thorium",
+                "Quantity": 10
+              },
+              {
+                "ItemId": "HyProTech_Slag",
+                "Quantity": 25
+              },
+              {
+                "ItemId": "HyProTech_Ore_Chips",
+                "Quantity": 18
+              },
+              {
+                "ItemId": "HyProTech_Powder_Gold",
+                "Quantity": 20
+              }
+            ],
+            "TimeSeconds": 3
+          },
+          "CraftingTimeReductionModifier": 0.72,
+          "ExtraInputSlot": 3
+        },
+        {
+          "CraftingTimeReductionModifier": 0.9,
+          "ExtraInputSlot": 3
+        }
+      ]
+    },
+    "State": {
+      "Id": "processingBench",
+      "Definitions": {
+        "Processing": {
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "ProcessCompleted": {
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T0": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T0_Working": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "Furnace_T1": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T1_Working": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "Furnace_T2": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T2_Working": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "Furnace_T3": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T3_Working": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "Furnace_T4": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T4_Working": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "Furnace_T5": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_open.blockyanim"
+        },
+        "Furnace_T5_Working": {
+          "CustomModelTexture": [
+            {
+              "Texture": "BlockTextures/ElectricFurnace.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/FurnaceOn.blockyanim",
+          "Looping": true
+        },
+        "ProcessingStart": {
+          "CustomModelAnimation": "Blocks/HyProTech/ElectricFurnace/furnace_close.blockyanim"
+        }
+      }
+    },
+    "BlockEntity": {
+      "Components": {
+        "BenchBlock": {},
+        "ProcessingBenchBlock": {},
+        "HyProTech:energy_node": {
+          "NodeType": "Furnace",
+          "Energy": 0,
+          "Capacity": 5000,
+          "MaxTransfer": 5000,
+          "Consumption": 3,
+          "FurnaceBaseConsumption": 3,
+          "Progress": 0,
+          "ProgressMax": 10000,
+          "InputMask": 5,
+          "OutputMask": 0,
+          "Enabled": true
+        }
+      }
+    },
+    "HitboxType": "HyProTech_Electric_Furnace_1x1_Tall",
+    "InteractionHitboxType": "HyProTech_Electric_Furnace_1x1_Tall",
+    "Support": {
+      "Down": [
+        {
+          "FaceType": "Full"
+        }
+      ]
+    },
+    "Interactions": {
+      "Use": "HyProTech_Open_Powered_Bench"
+    }
+  }
+}

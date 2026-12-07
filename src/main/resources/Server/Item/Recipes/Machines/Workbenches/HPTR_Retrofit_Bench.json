@@ -1,0 +1,26 @@
+{
+  "TimeSeconds": 1,
+  "Input": [
+    {
+      "ResourceTypeId": "Wood_Trunk",
+      "Quantity": 10
+    },
+    {
+      "ItemId": "HyProTech_Frame_Copper",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Retrofit_Bench",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "Workbench",
+      "Categories": [
+        "Workbench_Crafting"
+      ]
+    }
+  ]
+}

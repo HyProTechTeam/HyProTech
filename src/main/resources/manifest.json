@@ -1,20 +1,26 @@
 {
     "Group": "HyProTechTeam",
     "Name": "HyProTech",
-    "Version": "1.4.1",
+    "Version": "1.5.2",
     "Description": "A Hytale Modern Technology mod!",
     "Authors": [
         {
             "Name": "Yoofe"
+        },
+        {
+            "Name": "AxeL EleXte"
+        },
+        {
+            "Name": "HyProTechTeam"
         }
     ],
-    "Website": "example.org",
-    "ServerVersion": "2026.02.19-1a311a592",
+    "Website": "https://github.com/HyProTechTeam/HyProTech",
+    "ServerVersion": ">=0.7.6 <0.9.0",
     "Dependencies": {
-        "DTAPGAMING:OreGenLibrary": "*"
     },
     "OptionalDependencies": {
-        "Ellie:HyUI": "*"
+        "Ellie:HyUI": "*",
+        "DTAPGAMING:OreGenLibrary": ">=1.2.0"
     },
     "DisabledByDefault": false,
     "Main": "HyProTechTeam.HyProTech",

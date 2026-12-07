@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Bar_Copper",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Wire_Copper",
+    "Quantity": 2
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}

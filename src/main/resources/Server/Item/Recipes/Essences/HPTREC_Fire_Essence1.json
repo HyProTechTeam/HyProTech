@@ -1,0 +1,21 @@
+{
+  "TimeSeconds": 30,
+  "Input": [
+    {
+      "ItemId": "Ingredient_Charcoal",
+      "Quantity": 1
+    }
+	],
+  "Output": [
+    {
+      "ItemId": "Ingredient_Fire_Essence",
+      "Quantity": 1
+    }
+  ],
+  "BenchRequirement": [
+    {
+      "Type": "Processing",
+      "Id": "HyProTech_Essence_Condenser"
+    }
+  ]
+}

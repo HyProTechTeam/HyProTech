@@ -9,9 +9,10 @@ public class CableUpgradeEvent {
     // Decode the UI event fields from their named string values.
     public static final BuilderCodec<CableUpgradeEvent> CODEC =
             BuilderCodec.<CableUpgradeEvent>builder(CableUpgradeEvent.class, CableUpgradeEvent::new)
-                    .addField(new KeyedCodec<>("Action", new StringCodec()),
+                    .append(new KeyedCodec<>("Action", new StringCodec()),
                             (event, value) -> event.action = value,
                             event -> event.action)
+                    .add()
                     .build();
 
     private String action;

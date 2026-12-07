@@ -1,16 +1,17 @@
 package HyProTechTeam.ui;
 
+import HyProTechTeam.BlockComponentCompat;
+import HyProTechTeam.ChunkCompat;
+import HyProTechTeam.HyProTechIds;
+import HyProTechTeam.MachineUpgradeAsset;
+import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
 import HyProTechTeam.energy.EnergyUnits;
-import HyProTechTeam.energy.SolarUpgradeConfig;
 import HyProTechTeam.energy.SunlightUtil;
-import HyProTechTeam.energy.WindUpgradeConfig;
 import HyProTechTeam.energy.WindUtil;
-import HyProTechTeam.energy.CableUpgradeConfig;
-import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.item.ItemNodeComponent;
+import HyProTechTeam.machine.AreaMachineComponent;
 import HyProTechTeam.machine.MachineComponent;
 import com.hypixel.hytale.builtin.crafting.window.ProcessingBenchWindow;
 import com.hypixel.hytale.component.Archetype;
@@ -18,7 +19,6 @@ import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
-import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
@@ -29,6 +29,7 @@ import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageEvent;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageEventType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.HudManager;
@@ -38,7 +39,6 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
@@ -63,19 +63,24 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
     private static final long FURNACE_HUD_SHOW_GRACE_MS = 250L;
     private static final boolean ENABLE_FURNACE_HUD = false;
 
+    private static int tick_delay = 0;
+
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
     private final ComponentType<ChunkStore, ItemNodeComponent> itemType;
     private final ComponentType<ChunkStore, MachineComponent> machineType;
+    private final ComponentType<ChunkStore, AreaMachineComponent> areaMachineType;
     private final Map<UUID, DisplayState> displayStates = new HashMap<>();
     private final Map<UUID, FurnaceHudState> furnaceHudStates = new HashMap<>();
 
     public PlayerUiSystem(
             ComponentType<ChunkStore, EnergyNodeComponent> energyType,
             ComponentType<ChunkStore, ItemNodeComponent> itemType,
-            ComponentType<ChunkStore, MachineComponent> machineType) {
+            ComponentType<ChunkStore, MachineComponent> machineType,
+            ComponentType<ChunkStore, AreaMachineComponent> areaMachineType) {
         this.energyType = energyType;
         this.itemType = itemType;
         this.machineType = machineType;
+        this.areaMachineType = areaMachineType;
     }
 
     /** Runs only for entities carrying a player component. */
@@ -98,6 +103,14 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             ArchetypeChunk<EntityStore> chunk,
             Store<EntityStore> store,
             CommandBuffer<EntityStore> commandBuffer) {
+        // Tick delay to save resources for update
+        tick_delay++;
+        if ( tick_delay <= 5 ) {
+            return;
+        } else {
+            tick_delay = 0;
+        }
+
         Player player = chunk.getComponent(entityIndex, Player.getComponentType());
         if (player == null) {
             return;
@@ -127,7 +140,8 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             World world,
             Store<EntityStore> store,
             CommandBuffer<EntityStore> commandBuffer) {
-        Vector3i target = TargetUtil.getTargetBlock(entityRef, LOOK_DISTANCE, commandBuffer);
+        org.joml.Vector3i targetRaw = TargetUtil.getTargetBlock(entityRef, LOOK_DISTANCE, commandBuffer);
+        Vector3i target = targetRaw == null ? null : new Vector3i(targetRaw);
         DisplayState state = getDisplayState(playerRef);
 
         if (target == null) {
@@ -136,7 +150,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         }
 
         long chunkIndex = ChunkUtil.indexChunkFromBlock(target.getX(), target.getZ());
-        BlockAccessor accessor = world.getChunkIfLoaded(chunkIndex);
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
         if (accessor == null) {
             hideTitleIfNeeded(playerRef, state);
             return;
@@ -178,16 +192,16 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 sunlightFactor = 0.0;
             }
             int output = (int) Math.round(node.getGeneration() * sunlightFactor);
-            int tier = SolarUpgradeConfig.clampTier(node.getSolarTier());
-            title = SolarUpgradeConfig.getTierName(tier) + " Solar Panel";
+            int tier = resolveBlockTier(world, target.getX(), target.getY(), target.getZ(), node.getSolarTier());
+            title = formatTierName(tier) + " Solar Panel";
             subtitle = "Output: " + EnergyUnits.formatWatts(output);
             targetKind = TargetKind.SOLAR;
         } else if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.WIND) {
             // Wind output uses the factor calculated for the turbine's position.
             double windFactor = WindUtil.getWindFactor(world, target.getX(), target.getY(), target.getZ());
             int output = (int) Math.round(node.getGeneration() * windFactor);
-            int tier = WindUpgradeConfig.clampTier(node.getWindTier());
-            title = WindUpgradeConfig.getTierName(tier) + " Wind Turbine";
+            int tier = resolveBlockTier(world, target.getX(), target.getY(), target.getZ(), node.getWindTier());
+            title = formatTierName(tier) + " Wind Turbine";
             subtitle = "Output: " + EnergyUnits.formatWatts(output);
             targetKind = TargetKind.WIND;
         } else if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.CABLE) {
@@ -197,7 +211,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 return;
             }
             String tierName = info.minTier == info.maxTier
-                    ? CableUpgradeConfig.getTierName(info.minTier)
+                    ? formatTierName(info.minTier)
                     : "Mixed";
             title = info.cableCount > 1
                     ? tierName + " Cable (" + info.cableCount + "x)"
@@ -225,7 +239,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 return;
             }
             String tierName = info.minTier == info.maxTier
-                    ? CableUpgradeConfig.getTierName(info.minTier)
+                    ? formatTierName(info.minTier)
                     : "Mixed";
             title = info.cableCount > 1
                     ? tierName + " Item Cable (" + info.cableCount + "x)"
@@ -351,6 +365,9 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 if (node != null) {
                     itemCablePage.update(node);
                 }
+            } else if (page instanceof CableUpgradePage) {
+                CableUpgradePage cableUpgradePage = (CableUpgradePage) page;
+                cableUpgradePage.update(world, store);
             } else if (page instanceof ItemNetworkPriorityPage) {
                 ItemNetworkPriorityPage priorityPage = (ItemNetworkPriorityPage) page;
                 priorityPage.update();
@@ -413,12 +430,12 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                     node = chunkStore.getComponent(ref, energyType);
                 }
                 if (node != null && EnergyNodeComponent.isMachineLike(node.getNodeType())) {
-                    MachineComponent machine = pos == null
+                    AreaMachineComponent machine = pos == null
                             ? null
-                            : getMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
+                            : getAreaMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
                     if (machine == null) {
                         Ref<ChunkStore> ref = quarryPage.resolveBlockRef(world);
-                        machine = chunkStore.getComponent(ref, machineType);
+                        machine = chunkStore.getComponent(ref, areaMachineType);
                     }
                     quarryPage.update(node, machine);
                 }
@@ -439,7 +456,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             return;
         }
         try {
-            player.getPageManager().handleEvent(
+            player.getPageManager().handleLegacyCustomPageEvent(
                     playerEntityRef,
                     store,
                     new CustomPageEvent(CustomPageEventType.Dismiss, ""));
@@ -453,7 +470,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         HudManager hudManager = player.getHudManager();
         if (!ENABLE_FURNACE_HUD) {
             if (hudManager != null && state.visible) {
-                hideFurnaceHudIfOwned(state, playerRef, hudManager, hudManager.getCustomHud());
+                hideFurnaceHudIfOwned(state, playerRef, hudManager, hudManager.getCustomHud(FurnaceHud.KEY));
             }
             return;
         }
@@ -464,7 +481,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             }
             return;
         }
-        CustomUIHud activeHud = hudManager.getCustomHud();
+        CustomUIHud activeHud = hudManager.getCustomHud(FurnaceHud.KEY);
         CustomUIPage openPage = player.getPageManager().getCustomPage();
         if (openPage instanceof FurnacePage) {
             hideFurnaceHudIfOwned(state, playerRef, hudManager, activeHud);
@@ -500,7 +517,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         }
 
         long chunkIndex = ChunkUtil.indexChunkFromBlock(basePos.getX(), basePos.getZ());
-        BlockAccessor accessor = world.getChunkIfLoaded(chunkIndex);
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
         if (accessor == null) {
             if (state.visible && now - state.lastWindowSeenMs > FURNACE_WINDOW_GRACE_MS) {
                 hideFurnaceHudIfOwned(state, playerRef, hudManager, activeHud);
@@ -537,7 +554,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
 
         if (!state.visible) {
             state.hud.resetCache();
-            hudManager.setCustomHud(playerRef, state.hud);
+            hudManager.addCustomHud(playerRef, state.hud);
             state.visible = true;
             state.lastHudShownMs = now;
             return;
@@ -547,7 +564,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             return;
         }
 
-        CustomUIHud currentHud = hudManager.getCustomHud();
+        CustomUIHud currentHud = hudManager.getCustomHud(FurnaceHud.KEY);
         if (currentHud != state.hud) {
             state.visible = false;
             state.hud.resetCache();
@@ -591,7 +608,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         int x = window.getX();
         int y = window.getY();
         int z = window.getZ();
-        BlockPosition baseBlock = world.getBaseBlock(new BlockPosition(x, y, z));
+        BlockPosition baseBlock = BlockAccessor.resolveBaseBlock(world, new BlockPosition(x, y, z));
         if (baseBlock != null) {
             return new Vector3i(baseBlock.x, baseBlock.y, baseBlock.z);
         }
@@ -674,7 +691,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             } else {
                 info.maxTransfer = Math.min(info.maxTransfer, node.getMaxTransfer());
             }
-            int tier = CableUpgradeConfig.clampTier(node.getCableTier());
+            int tier = resolveBlockTier(world, pos.getX(), pos.getY(), pos.getZ(), node.getCableTier());
             info.minTier = Math.min(info.minTier, tier);
             info.maxTier = Math.max(info.maxTier, tier);
             info.cableCount++;
@@ -719,7 +736,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
         int localX = ChunkUtil.localCoordinate((long) x);
         int localZ = ChunkUtil.localCoordinate((long) z);
-        int blockIndex = ChunkUtil.indexBlockInColumn(localX, y, localZ);
+        int blockIndex = ChunkCompat.indexBlockInColumn(localX, y, localZ);
 
         IntOpenHashSet set = visited.get(chunkIndex);
         if (set == null) {
@@ -744,6 +761,10 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         return getComponentAt(world, x, y, z, machineType);
     }
 
+    private AreaMachineComponent getAreaMachineAt(World world, int x, int y, int z) {
+        return getComponentAt(world, x, y, z, areaMachineType);
+    }
+
     /** Reads a component from a loaded block holder or live reference, removing stale references. */
     private <T extends Component<ChunkStore>> T getComponentAt(
             World world,
@@ -761,43 +782,17 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             return null;
         }
         long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
-        if (world.getChunkIfLoaded(chunkIndex) == null) {
+        if (BlockAccessor.loaded(world, chunkIndex) == null) {
             return null;
         }
         ChunkStore chunkStore = world.getChunkStore();
         if (chunkStore == null) {
             return null;
         }
-        BlockComponentChunk blockComponents =
-                chunkStore.getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
-        if (blockComponents == null) {
-            return null;
-        }
-        int localX = ChunkUtil.localCoordinate((long) x);
-        int localZ = ChunkUtil.localCoordinate((long) z);
-        int blockIndex = ChunkUtil.indexBlockInColumn(localX, y, localZ);
-        Ref<ChunkStore> ref = blockComponents.getEntityReference(blockIndex);
-        if (ref != null && !ref.isValid()) {
-            blockComponents.removeEntityReference(blockIndex, ref);
-            blockComponents.markNeedsSaving();
-            return null;
-        }
-        Holder<ChunkStore> holder = ref == null ? blockComponents.getEntityHolder(blockIndex) : null;
-        if (holder != null) {
-            return holder.getComponent(type);
-        }
-        if (ref == null) {
-            return null;
-        }
-        Store<ChunkStore> chunkStoreData = chunkStore.getStore();
-        if (chunkStoreData == null) {
-            return null;
-        }
         try {
-            return chunkStoreData.getComponent(ref, type);
+            return BlockComponentCompat.get(world, x, y, z, type);
         } catch (IllegalStateException ex) {
-            blockComponents.removeEntityReference(blockIndex, ref);
-            blockComponents.markNeedsSaving();
+            BlockComponentCompat.removeInvalidReferences(world, chunkIndex);
             return null;
         }
     }
@@ -824,7 +819,8 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 continue;
             }
 
-            info.addCable(node);
+            int tier = resolveBlockTier(world, pos.getX(), pos.getY(), pos.getZ(), node.getCableTier());
+            info.addCable(node, tier);
 
             for (EnergySide side : EnergySide.VALUES) {
                 int nx = pos.getX() + side.dx();
@@ -844,6 +840,38 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         }
 
         return info.cableCount > 0 ? info : null;
+    }
+
+    // Hytale Server API 0.7.5: чтение BlockType через загруженный чанк (BlockAccessor.loaded)
+    private String resolveBlockIdAt(World world, int x, int y, int z) {
+        if (world == null || y < ChunkUtil.MIN_Y || y >= ChunkUtil.HEIGHT) {
+            return null;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+        if (accessor == null) {
+            return null;
+        }
+        BlockType blockType = accessor.getBlockType(x, y, z);
+        return blockType == null ? null : blockType.getId();
+    }
+
+    private int resolveBlockTier(World world, int x, int y, int z, int fallbackTier) {
+        String blockId = resolveBlockIdAt(world, x, y, z);
+        if (blockId != null && !blockId.isEmpty()) {
+            MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+            if (asset != null) {
+                int parsed = asset.resolveTierFromBlockId(blockId);
+                if (parsed >= 0) {
+                    return parsed;
+                }
+            }
+        }
+        return Math.max(0, fallbackTier);
+    }
+
+    private static String formatTierName(int tier) {
+        return tier <= 0 ? "Basic" : "Tier " + tier;
     }
 
     /** Categories whose target changes require a contextual title refresh. */
@@ -875,10 +903,9 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         private int maxTier = Integer.MIN_VALUE;
 
         /** Includes one cable in the aggregate, retaining the network's lowest transfer limit. */
-        private void addCable(ItemNodeComponent node) {
+        private void addCable(ItemNodeComponent node, int tier) {
             cableCount++;
             maxTransfer = Math.min(maxTransfer, node.getMaxTransfer());
-            int tier = CableUpgradeConfig.clampTier(node.getCableTier());
             minTier = Math.min(minTier, tier);
             maxTier = Math.max(maxTier, tier);
         }

@@ -29,29 +29,5 @@
       -11.0
     ]
   },
-  "Recipe": {
-    "TimeSeconds": 0,
-    "Input": [
-      {
-        "ItemId": "Ingredient_Life_Essence",
-        "Quantity": 2
-      }
-    ],
-    "Output": [
-      {
-        "ItemId": "Plant_Seeds_Rubber_Dandelion",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "Farmingbench",
-        "Categories": [
-          "Seeds"
-        ]
-      }
-    ]
-  },
   "ItemLevel": 3
 }

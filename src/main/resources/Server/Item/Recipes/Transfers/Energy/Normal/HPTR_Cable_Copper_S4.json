@@ -1,0 +1,26 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+		{
+		"ItemId": "HyProTech_Wire_Copper",
+		"Quantity": 32
+		},
+		{
+		"ItemId": "HyProTech_Plate_Rubber",
+		"Quantity": 5
+		}
+	],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Cable_Copper_S4",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+		"Type": "Crafting",
+		"Id": "HyProTech_Workbench",
+		"Categories": [
+		  "HyProTech_Cables"
+		]
+    }
+  ]
+}

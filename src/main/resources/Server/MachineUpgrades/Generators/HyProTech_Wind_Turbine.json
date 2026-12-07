@@ -1,0 +1,57 @@
+{
+  "BaseBlockId": "HyProTech_Wind_Turbine",
+  "TierPrefix": "_T",
+  "MaxAllowedTier": 5,
+  "Tiers": {
+    "1": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Frame_Iron", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Iron", "Quantity": 6 },
+        { "ItemId": "HyProTech_Generator_Small", "Quantity": 2 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Frame_Iron", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Iron", "Quantity": 6 },
+        { "ItemId": "HyProTech_Generator_Small", "Quantity": 2 }
+      ]
+    },
+    "2": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Frame_Steel", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Aluminum", "Quantity": 3 },
+        { "ItemId": "HyProTech_Rotor_Steel", "Quantity": 1 },
+        { "ItemId": "HyProTech_Generator_Medium", "Quantity": 2 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Frame_Steel", "Quantity": 3 },
+        { "ItemId": "HyProTech_Wind_Blade_Aluminum", "Quantity": 3 },
+        { "ItemId": "HyProTech_Rotor_Steel", "Quantity": 1 },
+        { "ItemId": "HyProTech_Generator_Medium", "Quantity": 2 }
+      ]
+    },
+    "3": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    },
+    "4": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    },
+    "5": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 12 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Ingot_Invar", "Quantity": 6 }
+      ]
+    }
+  }
+}

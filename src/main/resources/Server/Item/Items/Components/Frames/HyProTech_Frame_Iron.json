@@ -6,32 +6,6 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 3,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Plate_Iron",
-        "Quantity": 2
-      },
-      {
-        "ItemId": "HyProTech_Rod_Iron",
-        "Quantity": 8
-      },
-      {
-        "ItemId": "HyProTech_Bolts_Iron",
-        "Quantity": 2
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Components"
-        ]
-      }
-    ]
-  },
   "Model": "Blocks/HyProTech/MachineFrame/Frame_Base.blockymodel",
   "Texture": "Blocks/HyProTech/MachineFrame/machineframe.png",
   "Icon": "Icons/ItemsGenerated/Components/Frame_Iron.png",

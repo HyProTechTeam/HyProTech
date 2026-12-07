@@ -6,28 +6,6 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 2,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Rod_Iron",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "HyProTech_Plate_Iron",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Parts"
-        ]
-      }
-    ]
-  },
   "Model": "Items/Models/Parts/Rods/Rod_Base.blockymodel",
   "Texture": "Items/Textures/Parts/Rods/Rod_Reinforced_Iron.png",
   "Icon": "Icons/ItemsGenerated/Parts/Rod_Reinforced_Iron.png",

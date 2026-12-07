@@ -8,28 +8,6 @@
   "Categories": [
     "Blocks.Misc"
   ],
-  "Recipe": {
-    "TimeSeconds": 0,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Cable_Copper_S3",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "Ingredient_Bar_Adamantite",
-        "Quantity": 1
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Cables"
-        ]
-      }
-    ]
-  },
   "PlayerAnimationsId": "Block",
   "Set": "Rock_Stone",
   "BlockType": {

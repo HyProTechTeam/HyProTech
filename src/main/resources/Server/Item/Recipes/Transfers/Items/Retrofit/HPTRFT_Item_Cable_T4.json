@@ -1,0 +1,26 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Item_Cable_T3",
+      "Quantity": 1
+    },
+    {
+      "ItemId": "HyProTech_Strip_Adamantite",
+      "Quantity": 3
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Item_Cable_T4",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Retrofit",
+      "Categories": [
+        "HyProTech_Cables_RTF"
+      ]
+    }
+  ]
+}

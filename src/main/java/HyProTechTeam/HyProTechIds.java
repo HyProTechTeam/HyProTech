@@ -7,6 +7,7 @@ public final class HyProTechIds {
     public static final String ITEM_STORAGE_COMPONENT_ID = "HyProTech:item_storage";
     public static final String ITEM_STORAGE_CHUNK_COMPONENT_ID = "HyProTech:item_storage_chunk";
     public static final String MACHINE_COMPONENT_ID = "HyProTech:machine";
+    public static final String AREA_MACHINE_COMPONENT_ID = "HyProTech:area_machine";
     public static final String OPEN_UI_INTERACTION_ID = "HyProTech_open_ui";
     public static final String OPEN_UI_WITH_WINDOWS_INTERACTION_ID = "HyProTech_open_ui_with_windows";
     public static final String OPEN_POWERED_BENCH_INTERACTION_ID = "HyProTech_open_powered_bench";
@@ -29,6 +30,7 @@ public final class HyProTechIds {
     public static final String BLOCK_ITEM_CABLE = "HyProTech_Item_Cable";
     public static final String BLOCK_BATTERY = "HyProTech_Battery_Rack_S";
     public static final String BLOCK_ELECTRIC_FURNACE = "HyProTech_Electric_Furnace";
+    public static final String BLOCK_ESSENCE_CONDENSER = "HyProTech_Essence_Condenser";
     public static final String BLOCK_ORE_CRUSHER = "HyProTech_Ore_Crusher";
     public static final String BLOCK_ALLOY_SMELTER = "HyProTech_Alloy_Smelter";
     public static final String BLOCK_ELECTRICAL_WORKBENCH = "HyProTech_Electrical_Workbench";

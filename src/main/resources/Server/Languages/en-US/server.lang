@@ -1,6 +1,8 @@
 # Benches and tools
 items.HyProTech_Electrical_Workbench.name = Electrical Workbench
 items.HyProTech_Electrical_Workbench.description = Crafts HyProTech components.
+items.HyProTech_Retrofit_Bench.name = Retrofit Bench
+items.HyProTech_Retrofit_Bench.description = For upgrade HyProTech components.
 items.HyProTech_Cable_Tool.name = Cable Tool
 items.HyProTech_Cable_Tool.description = Toggles cable sides between input and output.
 items.HyProTech_Cable_Upgrade_Tool.name = Wrench
@@ -148,6 +150,12 @@ items.HyProTech_Electric_Furnace_T4.name = Electric Furnace - Precision
 items.HyProTech_Electric_Furnace_T4.description = Smelts using stored energy.
 items.HyProTech_Electric_Furnace_T5.name = Electric Furnace - Quantum
 items.HyProTech_Electric_Furnace_T5.description = Smelts using stored energy.
+
+# Essence Condenser
+items.HyProTech_Essence_Condenser.name = Essence Condenser
+items.HyProTech_Essence_Condenser.description = Condense electric power and some powders to essences 
+server.items.HyProTech_Essence_Condenser.name = Essence Condenser
+server.items.HyProTech_Essence_Condenser.description = Condense electric power and some powders to essences 
 
 # Battery Rack Small
 items.HyProTech_Battery_Rack_S.name = Battery Rack: Small
@@ -362,10 +370,10 @@ items.HyProTech_Ore_Chips.name = Ore Chips
 items.HyProTech_Ore_Chips.description = Jagged chips left from crushing.
 server.items.HyProTech_Ore_Chips.name = Ore Chips
 server.items.HyProTech_Ore_Chips.description = Jagged chips left from crushing.
-items.HyProTech_Tungsten_Carbide_Chunk.name = Tungsten Carbide Chunk
-items.HyProTech_Tungsten_Carbide_Chunk.description = A crafted component used in advanced recipes.
-server.items.HyProTech_Tungsten_Carbide_Chunk.name = Tungsten Carbide Chunk
-server.items.HyProTech_Tungsten_Carbide_Chunk.description = A crafted component used in advanced recipes.
+items.HyProTech_Chunk_Tungsten_Carbide.name = Tungsten Carbide Chunk
+items.HyProTech_Chunk_Tungsten_Carbide.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Chunk_Tungsten_Carbide.name = Tungsten Carbide Chunk
+server.items.HyProTech_Chunk_Tungsten_Carbide.description = A crafted component used in advanced recipes.
 
 # Ingots
 items.HyProTech_Ingot_Electrum.name = Electrum Ingot
@@ -448,6 +456,32 @@ items.HyProTech_Ingot_TiV.name = Titanium-Vanadium Ingot
 items.HyProTech_Ingot_TiV.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Ingot_TiV.name = Titanium-Vanadium Ingot
 server.items.HyProTech_Ingot_TiV.description = A crafted component used in advanced recipes.
+
+# Liquids
+items.HyProTech_Lubricant.name = Lubricant
+items.HyProTech_Lubricant.description = An industrial fluid used in advanced processing.
+server.items.HyProTech_Lubricant.name = Lubricant
+server.items.HyProTech_Lubricant.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Acid_Solution.name = Acid Solution
+items.HyProTech_Acid_Solution.description = An industrial fluid used in advanced processing.
+server.items.HyProTech_Acid_Solution.name = Acid Solution
+server.items.HyProTech_Acid_Solution.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Coolant_Fluid.name = Coolant Fluid
+items.HyProTech_Coolant_Fluid.description = An industrial fluid used in advanced processing.
+server.items.HyProTech_Coolant_Fluid.name = Coolant Fluid
+server.items.HyProTech_Coolant_Fluid.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Cryogenic_Cooler.name = Cryogenic Cooler
+items.HyProTech_Cryogenic_Cooler.description = An industrial fluid used in advanced processing.
+server.items.HyProTech_Cryogenic_Cooler.name = Cryogenic Cooler
+server.items.HyProTech_Cryogenic_Cooler.description = An industrial fluid used in advanced processing.
+
+items.HyProTech_Electrolyte_Gel.name = Electrolyte Gel
+items.HyProTech_Electrolyte_Gel.description = An industrial fluid used in advanced processing.
+server.items.HyProTech_Electrolyte_Gel.name = Electrolyte Gel
+server.items.HyProTech_Electrolyte_Gel.description = An industrial fluid used in advanced processing.
 
 # Frames
 items.HyProTech_Frame_Iron.name = Frame - Iron
@@ -570,14 +604,40 @@ server.items.HyProTech_Rod_Reinforced_Copper.name = Reinforced Rod - Copper
 server.items.HyProTech_Rod_Reinforced_Copper.description = A crafted component used in advanced recipes.
 
 # Bolts
-items.HyProTech_Bolts_Iron.name = Bolts - Iron
-items.HyProTech_Bolts_Iron.description = A crafted component used in advanced recipes.
-server.items.HyProTech_Bolts_Iron.name = Bolts - Iron
-server.items.HyProTech_Bolts_Iron.description = A crafted component used in advanced recipes.
 items.HyProTech_Bolts_Copper.name = Bolts - Copper
 items.HyProTech_Bolts_Copper.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Bolts_Copper.name = Bolts - Copper
 server.items.HyProTech_Bolts_Copper.description = A crafted component used in advanced recipes.
+items.HyProTech_Bolts_Iron.name = Bolts - Iron
+items.HyProTech_Bolts_Iron.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Bolts_Iron.name = Bolts - Iron
+server.items.HyProTech_Bolts_Iron.description = A crafted component used in advanced recipes.
+
+# Strips
+items.HyProTech_Strip_Copper.name = Strip - Copper
+items.HyProTech_Strip_Copper.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Copper.name = Strip - Copper
+server.items.HyProTech_Strip_Copper.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Iron.name = Strip - Iron
+items.HyProTech_Strip_Iron.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Iron.name = Strip - Iron
+server.items.HyProTech_Strip_Iron.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Bronze.name = Strip - Bronze
+items.HyProTech_Strip_Bronze.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Bronze.name = Strip - Bronze
+server.items.HyProTech_Strip_Bronze.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Steel.name = Strip - Steel
+items.HyProTech_Strip_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Steel.name = Strip - Steel
+server.items.HyProTech_Strip_Steel.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Adamantite.name = Strip - Adamantite
+items.HyProTech_Strip_Adamantite.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Adamantite.name = Strip - Adamantite
+server.items.HyProTech_Strip_Adamantite.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Mithril.name = Strip - Mithril
+items.HyProTech_Strip_Mithril.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Mithril.name = Strip - Mithril
+server.items.HyProTech_Strip_Mithril.description = A crafted component used in advanced recipes.
 
 # Spring
 items.HyProTech_Spring_Iron.name = Spring - Iron
@@ -625,8 +685,30 @@ server.items.HyProTech_Rubber.name = Rubber
 server.items.HyProTech_Rubber.description = Highly elastic, flexible, and waterproof material used in thousands of products.
 
 # Wastes
+items.HyProTech_Wastes_Rubber.name = Wastes - Rubber
+items.HyProTech_Wastes_Rubber.description = Wastes - Rubber
 server.items.HyProTech_Wastes_Rubber.name = Wastes - Rubber
 server.items.HyProTech_Wastes_Rubber.description = Wastes - Rubber
+
+# Motors Components
+items.HyProTech_Motor_Rotor.name = Motor Rotor
+items.HyProTech_Motor_Rotor.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Motor_Rotor.name = Motor Rotor
+server.items.HyProTech_Motor_Rotor.description = A crafted component used in advanced recipes.
+items.HyProTech_Motor_Stator.name = Motor Stator
+items.HyProTech_Motor_Stator.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Motor_Stator.name = Motor Stator
+server.items.HyProTech_Motor_Stator.description = A crafted component used in advanced recipes.
+
+# Motors
+items.HyProTech_Motor.name = Motor
+items.HyProTech_Motor.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Motor.name = Motor
+server.items.HyProTech_Motor.description = A crafted component used in advanced recipes.
+items.HyProTech_Electric_Motor_Iron.name = Motor - Iron
+items.HyProTech_Electric_Motor_Iron.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Electric_Motor_Iron.name = Motor - Iron
+server.items.HyProTech_Electric_Motor_Iron.description = A crafted component used in advanced recipes.
 
 items.HyProTech_Silicon_Wafer.name = Silicon Wafer
 items.HyProTech_Silicon_Wafer.description = A crafted component used in advanced recipes.
@@ -656,22 +738,6 @@ items.HyProTech_Turbine_Blade.description = A crafted component used in advanced
 server.items.HyProTech_Turbine_Blade.name = Turbine Blade
 server.items.HyProTech_Turbine_Blade.description = A crafted component used in advanced recipes.
 
-
-
-items.HyProTech_Lubricant.name = Lubricant
-items.HyProTech_Lubricant.description = An industrial fluid used in advanced processing.
-server.items.HyProTech_Lubricant.name = Lubricant
-server.items.HyProTech_Lubricant.description = An industrial fluid used in advanced processing.
-
-items.HyProTech_Motor_Rotor.name = Motor Rotor
-items.HyProTech_Motor_Rotor.description = A crafted component used in advanced recipes.
-server.items.HyProTech_Motor_Rotor.name = Motor Rotor
-server.items.HyProTech_Motor_Rotor.description = A crafted component used in advanced recipes.
-items.HyProTech_Motor_Stator.name = Motor Stator
-items.HyProTech_Motor_Stator.description = A crafted component used in advanced recipes.
-server.items.HyProTech_Motor_Stator.name = Motor Stator
-server.items.HyProTech_Motor_Stator.description = A crafted component used in advanced recipes.
-
 items.HyProTech_Processor_Unit.name = Processor Unit
 items.HyProTech_Processor_Unit.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Processor_Unit.name = Processor Unit
@@ -682,10 +748,6 @@ items.HyProTech_Advanced_Processor.description = A crafted component used in adv
 server.items.HyProTech_Advanced_Processor.name = Advanced Processor
 server.items.HyProTech_Advanced_Processor.description = A crafted component used in advanced recipes.
 
-items.HyProTech_Motor.name = Motor
-items.HyProTech_Motor.description = A crafted component used in advanced recipes.
-server.items.HyProTech_Motor.name = Motor
-server.items.HyProTech_Motor.description = A crafted component used in advanced recipes.
 items.HyProTech_Processor.name = Processor
 items.HyProTech_Processor.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Processor.name = Processor
@@ -759,204 +821,423 @@ items.Ore_Vanadinite.description = A raw ore used for processing.
 server.items.Ore_Vanadinite.name = Vanadinite Ore
 server.items.Ore_Vanadinite.description = A raw ore used for processing.
 
+#Ores: Bauxite
 items.Ore_Bauxite_Stone.name = Bauxite Ore (Stone)
+items.Ore_Bauxite_Stone.description = Bauxite Ore (Stone)
 server.items.Ore_Bauxite_Stone.name = Bauxite Ore (Stone)
+server.items.Ore_Bauxite_Stone.description = Bauxite Ore (Stone)
 items.Ore_Bauxite_Shale.name = Bauxite Ore (Shale)
+items.Ore_Bauxite_Shale.description = Bauxite Ore (Shale)
 server.items.Ore_Bauxite_Shale.name = Bauxite Ore (Shale)
+server.items.Ore_Bauxite_Shale.description = Bauxite Ore (Shale)
 items.Ore_Bauxite_Slate.name = Bauxite Ore (Slate)
+items.Ore_Bauxite_Slate.description = Bauxite Ore (Slate)
 server.items.Ore_Bauxite_Slate.name = Bauxite Ore (Slate)
+server.items.Ore_Bauxite_Slate.description = Bauxite Ore (Slate)
 items.Ore_Bauxite_Basalt.name = Bauxite Ore (Basalt)
+items.Ore_Bauxite_Basalt.description = Bauxite Ore (Basalt)
 server.items.Ore_Bauxite_Basalt.name = Bauxite Ore (Basalt)
+server.items.Ore_Bauxite_Basalt.description = Bauxite Ore (Basalt)
 items.Ore_Bauxite_Sandstone.name = Bauxite Ore (Sandstone)
+items.Ore_Bauxite_Sandstone.description = Bauxite Ore (Sandstone)
 server.items.Ore_Bauxite_Sandstone.name = Bauxite Ore (Sandstone)
+server.items.Ore_Bauxite_Sandstone.description = Bauxite Ore (Sandstone)
 items.Ore_Bauxite_Calcite.name = Bauxite Ore (Calcite)
+items.Ore_Bauxite_Calcite.description = Bauxite Ore (Calcite)
 server.items.Ore_Bauxite_Calcite.name = Bauxite Ore (Calcite)
+server.items.Ore_Bauxite_Calcite.description = Bauxite Ore (Calcite)
 items.Ore_Bauxite_Volcanic.name = Bauxite Ore (Volcanic)
+items.Ore_Bauxite_Volcanic.description = Bauxite Ore (Volcanic)
 server.items.Ore_Bauxite_Volcanic.name = Bauxite Ore (Volcanic)
+server.items.Ore_Bauxite_Volcanic.description = Bauxite Ore (Volcanic)
 items.Ore_Bauxite_Dry_Mud.name = Bauxite Ore (Dry Mud)
+items.Ore_Bauxite_Dry_Mud.description = Bauxite Ore (Dry Mud)
 server.items.Ore_Bauxite_Dry_Mud.name = Bauxite Ore (Dry Mud)
+server.items.Ore_Bauxite_Dry_Mud.description = Bauxite Ore (Dry Mud)
 items.Ore_Bauxite_Magma.name = Bauxite Ore (Magma)
+items.Ore_Bauxite_Magma.description = Bauxite Ore (Magma)
 server.items.Ore_Bauxite_Magma.name = Bauxite Ore (Magma)
+server.items.Ore_Bauxite_Magma.description = Bauxite Ore (Magma)
+
+#Ores: Cassiterite
 items.Ore_Cassiterite_Stone.name = Cassiterite Ore (Stone)
+items.Ore_Cassiterite_Stone.description = Cassiterite Ore (Stone)
 server.items.Ore_Cassiterite_Stone.name = Cassiterite Ore (Stone)
+server.items.Ore_Cassiterite_Stone.description = Cassiterite Ore (Stone)
 items.Ore_Cassiterite_Shale.name = Cassiterite Ore (Shale)
+items.Ore_Cassiterite_Shale.description = Cassiterite Ore (Shale)
 server.items.Ore_Cassiterite_Shale.name = Cassiterite Ore (Shale)
+server.items.Ore_Cassiterite_Shale.description = Cassiterite Ore (Shale)
 items.Ore_Cassiterite_Slate.name = Cassiterite Ore (Slate)
+items.Ore_Cassiterite_Slate.description = Cassiterite Ore (Slate)
 server.items.Ore_Cassiterite_Slate.name = Cassiterite Ore (Slate)
+server.items.Ore_Cassiterite_Slate.description = Cassiterite Ore (Slate)
 items.Ore_Cassiterite_Basalt.name = Cassiterite Ore (Basalt)
+items.Ore_Cassiterite_Basalt.description = Cassiterite Ore (Basalt)
 server.items.Ore_Cassiterite_Basalt.name = Cassiterite Ore (Basalt)
+server.items.Ore_Cassiterite_Basalt.description = Cassiterite Ore (Basalt)
 items.Ore_Cassiterite_Sandstone.name = Cassiterite Ore (Sandstone)
+items.Ore_Cassiterite_Sandstone.description = Cassiterite Ore (Sandstone)
 server.items.Ore_Cassiterite_Sandstone.name = Cassiterite Ore (Sandstone)
+server.items.Ore_Cassiterite_Sandstone.description = Cassiterite Ore (Sandstone)
 items.Ore_Cassiterite_Calcite.name = Cassiterite Ore (Calcite)
+items.Ore_Cassiterite_Calcite.description = Cassiterite Ore (Calcite)
 server.items.Ore_Cassiterite_Calcite.name = Cassiterite Ore (Calcite)
+server.items.Ore_Cassiterite_Calcite.description = Cassiterite Ore (Calcite)
 items.Ore_Cassiterite_Volcanic.name = Cassiterite Ore (Volcanic)
+items.Ore_Cassiterite_Volcanic.description = Cassiterite Ore (Volcanic)
 server.items.Ore_Cassiterite_Volcanic.name = Cassiterite Ore (Volcanic)
+server.items.Ore_Cassiterite_Volcanic.description = Cassiterite Ore (Volcanic)
 items.Ore_Cassiterite_Dry_Mud.name = Cassiterite Ore (Dry Mud)
+items.Ore_Cassiterite_Dry_Mud.description = Cassiterite Ore (Dry Mud)
 server.items.Ore_Cassiterite_Dry_Mud.name = Cassiterite Ore (Dry Mud)
+server.items.Ore_Cassiterite_Dry_Mud.description = Cassiterite Ore (Dry Mud)
 items.Ore_Cassiterite_Magma.name = Cassiterite Ore (Magma)
+items.Ore_Cassiterite_Magma.description = Cassiterite Ore (Magma)
 server.items.Ore_Cassiterite_Magma.name = Cassiterite Ore (Magma)
+server.items.Ore_Cassiterite_Magma.description = Cassiterite Ore (Magma)
+
+#Ores: Chromite
 items.Ore_Chromite_Stone.name = Chromite Ore (Stone)
+items.Ore_Chromite_Stone.description = Chromite Ore (Stone)
 server.items.Ore_Chromite_Stone.name = Chromite Ore (Stone)
+server.items.Ore_Chromite_Stone.description = Chromite Ore (Stone)
 items.Ore_Chromite_Shale.name = Chromite Ore (Shale)
+items.Ore_Chromite_Shale.description = Chromite Ore (Shale)
 server.items.Ore_Chromite_Shale.name = Chromite Ore (Shale)
+server.items.Ore_Chromite_Shale.description = Chromite Ore (Shale)
 items.Ore_Chromite_Slate.name = Chromite Ore (Slate)
+items.Ore_Chromite_Slate.description = Chromite Ore (Slate)
 server.items.Ore_Chromite_Slate.name = Chromite Ore (Slate)
+server.items.Ore_Chromite_Slate.description = Chromite Ore (Slate)
 items.Ore_Chromite_Basalt.name = Chromite Ore (Basalt)
+items.Ore_Chromite_Basalt.description = Chromite Ore (Basalt)
 server.items.Ore_Chromite_Basalt.name = Chromite Ore (Basalt)
+server.items.Ore_Chromite_Basalt.description = Chromite Ore (Basalt)
 items.Ore_Chromite_Sandstone.name = Chromite Ore (Sandstone)
+items.Ore_Chromite_Sandstone.description = Chromite Ore (Sandstone)
 server.items.Ore_Chromite_Sandstone.name = Chromite Ore (Sandstone)
+server.items.Ore_Chromite_Sandstone.description = Chromite Ore (Sandstone)
 items.Ore_Chromite_Calcite.name = Chromite Ore (Calcite)
+items.Ore_Chromite_Calcite.description = Chromite Ore (Calcite)
 server.items.Ore_Chromite_Calcite.name = Chromite Ore (Calcite)
+server.items.Ore_Chromite_Calcite.description = Chromite Ore (Calcite)
 items.Ore_Chromite_Volcanic.name = Chromite Ore (Volcanic)
+items.Ore_Chromite_Volcanic.description = Chromite Ore (Volcanic)
 server.items.Ore_Chromite_Volcanic.name = Chromite Ore (Volcanic)
+server.items.Ore_Chromite_Volcanic.description = Chromite Ore (Volcanic)
 items.Ore_Chromite_Dry_Mud.name = Chromite Ore (Dry Mud)
+items.Ore_Chromite_Dry_Mud.description = Chromite Ore (Dry Mud)
 server.items.Ore_Chromite_Dry_Mud.name = Chromite Ore (Dry Mud)
+server.items.Ore_Chromite_Dry_Mud.description = Chromite Ore (Dry Mud)
 items.Ore_Chromite_Magma.name = Chromite Ore (Magma)
+items.Ore_Chromite_Magma.description = Chromite Ore (Magma)
 server.items.Ore_Chromite_Magma.name = Chromite Ore (Magma)
+server.items.Ore_Chromite_Magma.description = Chromite Ore (Magma)
+
+#Ores: Ilmenite
 items.Ore_Ilmenite_Stone.name = Ilmenite Ore (Stone)
+items.Ore_Ilmenite_Stone.description = Ilmenite Ore (Stone)
 server.items.Ore_Ilmenite_Stone.name = Ilmenite Ore (Stone)
+server.items.Ore_Ilmenite_Stone.description = Ilmenite Ore (Stone)
 items.Ore_Ilmenite_Shale.name = Ilmenite Ore (Shale)
+items.Ore_Ilmenite_Shale.description = Ilmenite Ore (Shale)
 server.items.Ore_Ilmenite_Shale.name = Ilmenite Ore (Shale)
+server.items.Ore_Ilmenite_Shale.description = Ilmenite Ore (Shale)
 items.Ore_Ilmenite_Slate.name = Ilmenite Ore (Slate)
+items.Ore_Ilmenite_Slate.description = Ilmenite Ore (Slate)
 server.items.Ore_Ilmenite_Slate.name = Ilmenite Ore (Slate)
+server.items.Ore_Ilmenite_Slate.description = Ilmenite Ore (Slate)
 items.Ore_Ilmenite_Basalt.name = Ilmenite Ore (Basalt)
+items.Ore_Ilmenite_Basalt.description = Ilmenite Ore (Basalt)
 server.items.Ore_Ilmenite_Basalt.name = Ilmenite Ore (Basalt)
+server.items.Ore_Ilmenite_Basalt.description = Ilmenite Ore (Basalt)
 items.Ore_Ilmenite_Sandstone.name = Ilmenite Ore (Sandstone)
+items.Ore_Ilmenite_Sandstone.description = Ilmenite Ore (Sandstone)
 server.items.Ore_Ilmenite_Sandstone.name = Ilmenite Ore (Sandstone)
+server.items.Ore_Ilmenite_Sandstone.description = Ilmenite Ore (Sandstone)
 items.Ore_Ilmenite_Calcite.name = Ilmenite Ore (Calcite)
+items.Ore_Ilmenite_Calcite.description = Ilmenite Ore (Calcite)
 server.items.Ore_Ilmenite_Calcite.name = Ilmenite Ore (Calcite)
+server.items.Ore_Ilmenite_Calcite.description = Ilmenite Ore (Calcite)
 items.Ore_Ilmenite_Volcanic.name = Ilmenite Ore (Volcanic)
+items.Ore_Ilmenite_Volcanic.description = Ilmenite Ore (Volcanic)
 server.items.Ore_Ilmenite_Volcanic.name = Ilmenite Ore (Volcanic)
+server.items.Ore_Ilmenite_Volcanic.description = Ilmenite Ore (Volcanic)
 items.Ore_Ilmenite_Dry_Mud.name = Ilmenite Ore (Dry Mud)
+items.Ore_Ilmenite_Dry_Mud.description = Ilmenite Ore (Dry Mud)
 server.items.Ore_Ilmenite_Dry_Mud.name = Ilmenite Ore (Dry Mud)
+server.items.Ore_Ilmenite_Dry_Mud.description = Ilmenite Ore (Dry Mud)
 items.Ore_Ilmenite_Magma.name = Ilmenite Ore (Magma)
+items.Ore_Ilmenite_Magma.description = Ilmenite Ore (Magma)
 server.items.Ore_Ilmenite_Magma.name = Ilmenite Ore (Magma)
+server.items.Ore_Ilmenite_Magma.description = Ilmenite Ore (Magma)
+
+#Ores: Manganese
 items.Ore_Manganese_Stone.name = Manganese Ore (Stone)
+items.Ore_Manganese_Stone.description = Manganese Ore (Stone)
 server.items.Ore_Manganese_Stone.name = Manganese Ore (Stone)
+server.items.Ore_Manganese_Stone.description = Manganese Ore (Stone)
 items.Ore_Manganese_Shale.name = Manganese Ore (Shale)
+items.Ore_Manganese_Shale.description = Manganese Ore (Shale)
 server.items.Ore_Manganese_Shale.name = Manganese Ore (Shale)
+server.items.Ore_Manganese_Shale.description = Manganese Ore (Shale)
 items.Ore_Manganese_Slate.name = Manganese Ore (Slate)
+items.Ore_Manganese_Slate.description = Manganese Ore (Slate)
 server.items.Ore_Manganese_Slate.name = Manganese Ore (Slate)
+server.items.Ore_Manganese_Slate.description = Manganese Ore (Slate)
 items.Ore_Manganese_Basalt.name = Manganese Ore (Basalt)
+items.Ore_Manganese_Basalt.description = Manganese Ore (Basalt)
 server.items.Ore_Manganese_Basalt.name = Manganese Ore (Basalt)
+server.items.Ore_Manganese_Basalt.description = Manganese Ore (Basalt)
 items.Ore_Manganese_Sandstone.name = Manganese Ore (Sandstone)
+items.Ore_Manganese_Sandstone.description = Manganese Ore (Sandstone)
 server.items.Ore_Manganese_Sandstone.name = Manganese Ore (Sandstone)
+server.items.Ore_Manganese_Sandstone.description = Manganese Ore (Sandstone)
 items.Ore_Manganese_Calcite.name = Manganese Ore (Calcite)
+items.Ore_Manganese_Calcite.description = Manganese Ore (Calcite)
 server.items.Ore_Manganese_Calcite.name = Manganese Ore (Calcite)
+server.items.Ore_Manganese_Calcite.description = Manganese Ore (Calcite)
 items.Ore_Manganese_Volcanic.name = Manganese Ore (Volcanic)
+items.Ore_Manganese_Volcanic.description = Manganese Ore (Volcanic)
 server.items.Ore_Manganese_Volcanic.name = Manganese Ore (Volcanic)
+server.items.Ore_Manganese_Volcanic.description = Manganese Ore (Volcanic)
 items.Ore_Manganese_Dry_Mud.name = Manganese Ore (Dry Mud)
+items.Ore_Manganese_Dry_Mud.description = Manganese Ore (Dry Mud)
 server.items.Ore_Manganese_Dry_Mud.name = Manganese Ore (Dry Mud)
+server.items.Ore_Manganese_Dry_Mud.description = Manganese Ore (Dry Mud)
 items.Ore_Manganese_Magma.name = Manganese Ore (Magma)
+items.Ore_Manganese_Magma.description = Manganese Ore (Magma)
 server.items.Ore_Manganese_Magma.name = Manganese Ore (Magma)
+server.items.Ore_Manganese_Magma.description = Manganese Ore (Magma)
+
+#Ores: Pentlandite
 items.Ore_Pentlandite_Stone.name = Pentlandite Ore (Stone)
+items.Ore_Pentlandite_Stone.description = Pentlandite Ore (Stone)
 server.items.Ore_Pentlandite_Stone.name = Pentlandite Ore (Stone)
+server.items.Ore_Pentlandite_Stone.description = Pentlandite Ore (Stone)
 items.Ore_Pentlandite_Shale.name = Pentlandite Ore (Shale)
+items.Ore_Pentlandite_Shale.description = Pentlandite Ore (Shale)
 server.items.Ore_Pentlandite_Shale.name = Pentlandite Ore (Shale)
+server.items.Ore_Pentlandite_Shale.description = Pentlandite Ore (Shale)
 items.Ore_Pentlandite_Slate.name = Pentlandite Ore (Slate)
+items.Ore_Pentlandite_Slate.description = Pentlandite Ore (Slate)
 server.items.Ore_Pentlandite_Slate.name = Pentlandite Ore (Slate)
+server.items.Ore_Pentlandite_Slate.description = Pentlandite Ore (Slate)
 items.Ore_Pentlandite_Basalt.name = Pentlandite Ore (Basalt)
+items.Ore_Pentlandite_Basalt.description = Pentlandite Ore (Basalt)
 server.items.Ore_Pentlandite_Basalt.name = Pentlandite Ore (Basalt)
+server.items.Ore_Pentlandite_Basalt.description = Pentlandite Ore (Basalt)
 items.Ore_Pentlandite_Sandstone.name = Pentlandite Ore (Sandstone)
+items.Ore_Pentlandite_Sandstone.description = Pentlandite Ore (Sandstone)
 server.items.Ore_Pentlandite_Sandstone.name = Pentlandite Ore (Sandstone)
+server.items.Ore_Pentlandite_Sandstone.description = Pentlandite Ore (Sandstone)
 items.Ore_Pentlandite_Calcite.name = Pentlandite Ore (Calcite)
+items.Ore_Pentlandite_Calcite.description = Pentlandite Ore (Calcite)
 server.items.Ore_Pentlandite_Calcite.name = Pentlandite Ore (Calcite)
+server.items.Ore_Pentlandite_Calcite.description = Pentlandite Ore (Calcite)
 items.Ore_Pentlandite_Volcanic.name = Pentlandite Ore (Volcanic)
+items.Ore_Pentlandite_Volcanic.description = Pentlandite Ore (Volcanic)
 server.items.Ore_Pentlandite_Volcanic.name = Pentlandite Ore (Volcanic)
+server.items.Ore_Pentlandite_Volcanic.description = Pentlandite Ore (Volcanic)
 items.Ore_Pentlandite_Dry_Mud.name = Pentlandite Ore (Dry Mud)
+items.Ore_Pentlandite_Dry_Mud.description = Pentlandite Ore (Dry Mud)
 server.items.Ore_Pentlandite_Dry_Mud.name = Pentlandite Ore (Dry Mud)
+server.items.Ore_Pentlandite_Dry_Mud.description = Pentlandite Ore (Dry Mud)
 items.Ore_Pentlandite_Magma.name = Pentlandite Ore (Magma)
+items.Ore_Pentlandite_Magma.description = Pentlandite Ore (Magma)
 server.items.Ore_Pentlandite_Magma.name = Pentlandite Ore (Magma)
+server.items.Ore_Pentlandite_Magma.description = Pentlandite Ore (Magma)
+
+#Ores: Quartzite
 items.Ore_Quartzite_Stone.name = Quartzite Ore (Stone)
+items.Ore_Quartzite_Stone.description = Quartzite Ore (Stone)
 server.items.Ore_Quartzite_Stone.name = Quartzite Ore (Stone)
+server.items.Ore_Quartzite_Stone.description = Quartzite Ore (Stone)
 items.Ore_Quartzite_Shale.name = Quartzite Ore (Shale)
+items.Ore_Quartzite_Shale.description = Quartzite Ore (Shale)
 server.items.Ore_Quartzite_Shale.name = Quartzite Ore (Shale)
+server.items.Ore_Quartzite_Shale.description = Quartzite Ore (Shale)
 items.Ore_Quartzite_Slate.name = Quartzite Ore (Slate)
+items.Ore_Quartzite_Slate.description = Quartzite Ore (Slate)
 server.items.Ore_Quartzite_Slate.name = Quartzite Ore (Slate)
+server.items.Ore_Quartzite_Slate.description = Quartzite Ore (Slate)
 items.Ore_Quartzite_Basalt.name = Quartzite Ore (Basalt)
+items.Ore_Quartzite_Basalt.description = Quartzite Ore (Basalt)
 server.items.Ore_Quartzite_Basalt.name = Quartzite Ore (Basalt)
+server.items.Ore_Quartzite_Basalt.description = Quartzite Ore (Basalt)
 items.Ore_Quartzite_Sandstone.name = Quartzite Ore (Sandstone)
+items.Ore_Quartzite_Sandstone.description = Quartzite Ore (Sandstone)
 server.items.Ore_Quartzite_Sandstone.name = Quartzite Ore (Sandstone)
+server.items.Ore_Quartzite_Sandstone.description = Quartzite Ore (Sandstone)
 items.Ore_Quartzite_Calcite.name = Quartzite Ore (Calcite)
+items.Ore_Quartzite_Calcite.description = Quartzite Ore (Calcite)
 server.items.Ore_Quartzite_Calcite.name = Quartzite Ore (Calcite)
+server.items.Ore_Quartzite_Calcite.description = Quartzite Ore (Calcite)
 items.Ore_Quartzite_Volcanic.name = Quartzite Ore (Volcanic)
+items.Ore_Quartzite_Volcanic.description = Quartzite Ore (Volcanic)
 server.items.Ore_Quartzite_Volcanic.name = Quartzite Ore (Volcanic)
+server.items.Ore_Quartzite_Volcanic.description = Quartzite Ore (Volcanic)
 items.Ore_Quartzite_Dry_Mud.name = Quartzite Ore (Dry Mud)
+items.Ore_Quartzite_Dry_Mud.description = Quartzite Ore (Dry Mud)
 server.items.Ore_Quartzite_Dry_Mud.name = Quartzite Ore (Dry Mud)
+server.items.Ore_Quartzite_Dry_Mud.description = Quartzite Ore (Dry Mud)
 items.Ore_Quartzite_Magma.name = Quartzite Ore (Magma)
+items.Ore_Quartzite_Magma.description = Quartzite Ore (Magma)
 server.items.Ore_Quartzite_Magma.name = Quartzite Ore (Magma)
+server.items.Ore_Quartzite_Magma.description = Quartzite Ore (Magma)
+
+#Ores: Scheelite
 items.Ore_Scheelite_Stone.name = Scheelite Ore (Stone)
+items.Ore_Scheelite_Stone.description = Scheelite Ore (Stone)
 server.items.Ore_Scheelite_Stone.name = Scheelite Ore (Stone)
+server.items.Ore_Scheelite_Stone.description = Scheelite Ore (Stone)
 items.Ore_Scheelite_Shale.name = Scheelite Ore (Shale)
+items.Ore_Scheelite_Shale.description = Scheelite Ore (Shale)
 server.items.Ore_Scheelite_Shale.name = Scheelite Ore (Shale)
+server.items.Ore_Scheelite_Shale.description = Scheelite Ore (Shale)
 items.Ore_Scheelite_Slate.name = Scheelite Ore (Slate)
+items.Ore_Scheelite_Slate.description = Scheelite Ore (Slate)
 server.items.Ore_Scheelite_Slate.name = Scheelite Ore (Slate)
+server.items.Ore_Scheelite_Slate.description = Scheelite Ore (Slate)
 items.Ore_Scheelite_Basalt.name = Scheelite Ore (Basalt)
+items.Ore_Scheelite_Basalt.description = Scheelite Ore (Basalt)
 server.items.Ore_Scheelite_Basalt.name = Scheelite Ore (Basalt)
+server.items.Ore_Scheelite_Basalt.description = Scheelite Ore (Basalt)
 items.Ore_Scheelite_Sandstone.name = Scheelite Ore (Sandstone)
+items.Ore_Scheelite_Sandstone.description = Scheelite Ore (Sandstone)
 server.items.Ore_Scheelite_Sandstone.name = Scheelite Ore (Sandstone)
+server.items.Ore_Scheelite_Sandstone.description = Scheelite Ore (Sandstone)
 items.Ore_Scheelite_Calcite.name = Scheelite Ore (Calcite)
+items.Ore_Scheelite_Calcite.description = Scheelite Ore (Calcite)
 server.items.Ore_Scheelite_Calcite.name = Scheelite Ore (Calcite)
+server.items.Ore_Scheelite_Calcite.description = Scheelite Ore (Calcite)
 items.Ore_Scheelite_Volcanic.name = Scheelite Ore (Volcanic)
+items.Ore_Scheelite_Volcanic.description = Scheelite Ore (Volcanic)
 server.items.Ore_Scheelite_Volcanic.name = Scheelite Ore (Volcanic)
+server.items.Ore_Scheelite_Volcanic.description = Scheelite Ore (Volcanic)
 items.Ore_Scheelite_Dry_Mud.name = Scheelite Ore (Dry Mud)
+items.Ore_Scheelite_Dry_Mud.description = Scheelite Ore (Dry Mud)
 server.items.Ore_Scheelite_Dry_Mud.name = Scheelite Ore (Dry Mud)
+server.items.Ore_Scheelite_Dry_Mud.description = Scheelite Ore (Dry Mud)
 items.Ore_Scheelite_Magma.name = Scheelite Ore (Magma)
+items.Ore_Scheelite_Magma.description = Scheelite Ore (Magma)
 server.items.Ore_Scheelite_Magma.name = Scheelite Ore (Magma)
+server.items.Ore_Scheelite_Magma.description = Scheelite Ore (Magma)
+
+#Ores: Spodumene
 items.Ore_Spodumene_Stone.name = Spodumene Ore (Stone)
+items.Ore_Spodumene_Stone.description = Spodumene Ore (Stone)
 server.items.Ore_Spodumene_Stone.name = Spodumene Ore (Stone)
+server.items.Ore_Spodumene_Stone.description = Spodumene Ore (Stone)
 items.Ore_Spodumene_Shale.name = Spodumene Ore (Shale)
+items.Ore_Spodumene_Shale.description = Spodumene Ore (Shale)
 server.items.Ore_Spodumene_Shale.name = Spodumene Ore (Shale)
+server.items.Ore_Spodumene_Shale.description = Spodumene Ore (Shale)
 items.Ore_Spodumene_Slate.name = Spodumene Ore (Slate)
+items.Ore_Spodumene_Slate.description = Spodumene Ore (Slate)
 server.items.Ore_Spodumene_Slate.name = Spodumene Ore (Slate)
+server.items.Ore_Spodumene_Slate.description = Spodumene Ore (Slate)
 items.Ore_Spodumene_Basalt.name = Spodumene Ore (Basalt)
+items.Ore_Spodumene_Basalt.description = Spodumene Ore (Basalt)
 server.items.Ore_Spodumene_Basalt.name = Spodumene Ore (Basalt)
+server.items.Ore_Spodumene_Basalt.description = Spodumene Ore (Basalt)
 items.Ore_Spodumene_Sandstone.name = Spodumene Ore (Sandstone)
+items.Ore_Spodumene_Sandstone.description = Spodumene Ore (Sandstone)
 server.items.Ore_Spodumene_Sandstone.name = Spodumene Ore (Sandstone)
+server.items.Ore_Spodumene_Sandstone.description = Spodumene Ore (Sandstone)
 items.Ore_Spodumene_Calcite.name = Spodumene Ore (Calcite)
+items.Ore_Spodumene_Calcite.description = Spodumene Ore (Calcite)
 server.items.Ore_Spodumene_Calcite.name = Spodumene Ore (Calcite)
+server.items.Ore_Spodumene_Calcite.description = Spodumene Ore (Calcite)
 items.Ore_Spodumene_Volcanic.name = Spodumene Ore (Volcanic)
+items.Ore_Spodumene_Volcanic.description = Spodumene Ore (Volcanic)
 server.items.Ore_Spodumene_Volcanic.name = Spodumene Ore (Volcanic)
+server.items.Ore_Spodumene_Volcanic.description = Spodumene Ore (Volcanic)
 items.Ore_Spodumene_Dry_Mud.name = Spodumene Ore (Dry Mud)
+items.Ore_Spodumene_Dry_Mud.description = Spodumene Ore (Dry Mud)
 server.items.Ore_Spodumene_Dry_Mud.name = Spodumene Ore (Dry Mud)
+server.items.Ore_Spodumene_Dry_Mud.description = Spodumene Ore (Dry Mud)
 items.Ore_Spodumene_Magma.name = Spodumene Ore (Magma)
+items.Ore_Spodumene_Magma.description = Spodumene Ore (Magma)
 server.items.Ore_Spodumene_Magma.name = Spodumene Ore (Magma)
+server.items.Ore_Spodumene_Magma.description = Spodumene Ore (Magma)
+
+#Ores: Uraninite
 items.Ore_Uraninite_Stone.name = Uraninite Ore (Stone)
+items.Ore_Uraninite_Stone.description = Uraninite Ore (Stone)
 server.items.Ore_Uraninite_Stone.name = Uraninite Ore (Stone)
+server.items.Ore_Uraninite_Stone.description = Uraninite Ore (Stone)
 items.Ore_Uraninite_Shale.name = Uraninite Ore (Shale)
+items.Ore_Uraninite_Shale.description = Uraninite Ore (Shale)
 server.items.Ore_Uraninite_Shale.name = Uraninite Ore (Shale)
+server.items.Ore_Uraninite_Shale.description = Uraninite Ore (Shale)
 items.Ore_Uraninite_Slate.name = Uraninite Ore (Slate)
+items.Ore_Uraninite_Slate.description = Uraninite Ore (Slate)
 server.items.Ore_Uraninite_Slate.name = Uraninite Ore (Slate)
+server.items.Ore_Uraninite_Slate.description = Uraninite Ore (Slate)
 items.Ore_Uraninite_Basalt.name = Uraninite Ore (Basalt)
+items.Ore_Uraninite_Basalt.description = Uraninite Ore (Basalt)
 server.items.Ore_Uraninite_Basalt.name = Uraninite Ore (Basalt)
+server.items.Ore_Uraninite_Basalt.description = Uraninite Ore (Basalt)
 items.Ore_Uraninite_Sandstone.name = Uraninite Ore (Sandstone)
+items.Ore_Uraninite_Sandstone.description = Uraninite Ore (Sandstone)
 server.items.Ore_Uraninite_Sandstone.name = Uraninite Ore (Sandstone)
+server.items.Ore_Uraninite_Sandstone.description = Uraninite Ore (Sandstone)
 items.Ore_Uraninite_Calcite.name = Uraninite Ore (Calcite)
+items.Ore_Uraninite_Calcite.description = Uraninite Ore (Calcite)
 server.items.Ore_Uraninite_Calcite.name = Uraninite Ore (Calcite)
+server.items.Ore_Uraninite_Calcite.description = Uraninite Ore (Calcite)
 items.Ore_Uraninite_Volcanic.name = Uraninite Ore (Volcanic)
+items.Ore_Uraninite_Volcanic.description = Uraninite Ore (Volcanic)
 server.items.Ore_Uraninite_Volcanic.name = Uraninite Ore (Volcanic)
+server.items.Ore_Uraninite_Volcanic.description = Uraninite Ore (Volcanic)
 items.Ore_Uraninite_Dry_Mud.name = Uraninite Ore (Dry Mud)
+items.Ore_Uraninite_Dry_Mud.description = Uraninite Ore (Dry Mud)
 server.items.Ore_Uraninite_Dry_Mud.name = Uraninite Ore (Dry Mud)
+server.items.Ore_Uraninite_Dry_Mud.description = Uraninite Ore (Dry Mud)
 items.Ore_Uraninite_Magma.name = Uraninite Ore (Magma)
+items.Ore_Uraninite_Magma.description = Uraninite Ore (Magma)
 server.items.Ore_Uraninite_Magma.name = Uraninite Ore (Magma)
+server.items.Ore_Uraninite_Magma.description = Uraninite Ore (Magma)
+
+#Ores: Vanadinite
 items.Ore_Vanadinite_Stone.name = Vanadinite Ore (Stone)
+items.Ore_Vanadinite_Stone.description = Vanadinite Ore (Stone)
 server.items.Ore_Vanadinite_Stone.name = Vanadinite Ore (Stone)
+server.items.Ore_Vanadinite_Stone.description = Vanadinite Ore (Stone)
 items.Ore_Vanadinite_Shale.name = Vanadinite Ore (Shale)
+items.Ore_Vanadinite_Shale.description = Vanadinite Ore (Shale)
 server.items.Ore_Vanadinite_Shale.name = Vanadinite Ore (Shale)
+server.items.Ore_Vanadinite_Shale.description = Vanadinite Ore (Shale)
 items.Ore_Vanadinite_Slate.name = Vanadinite Ore (Slate)
+items.Ore_Vanadinite_Slate.description = Vanadinite Ore (Slate)
 server.items.Ore_Vanadinite_Slate.name = Vanadinite Ore (Slate)
+server.items.Ore_Vanadinite_Slate.description = Vanadinite Ore (Slate)
 items.Ore_Vanadinite_Basalt.name = Vanadinite Ore (Basalt)
+items.Ore_Vanadinite_Basalt.description = Vanadinite Ore (Basalt)
 server.items.Ore_Vanadinite_Basalt.name = Vanadinite Ore (Basalt)
+server.items.Ore_Vanadinite_Basalt.description = Vanadinite Ore (Basalt)
 items.Ore_Vanadinite_Sandstone.name = Vanadinite Ore (Sandstone)
+items.Ore_Vanadinite_Sandstone.description = Vanadinite Ore (Sandstone)
 server.items.Ore_Vanadinite_Sandstone.name = Vanadinite Ore (Sandstone)
+server.items.Ore_Vanadinite_Sandstone.description = Vanadinite Ore (Sandstone)
 items.Ore_Vanadinite_Calcite.name = Vanadinite Ore (Calcite)
+items.Ore_Vanadinite_Calcite.description = Vanadinite Ore (Calcite)
 server.items.Ore_Vanadinite_Calcite.name = Vanadinite Ore (Calcite)
+server.items.Ore_Vanadinite_Calcite.description = Vanadinite Ore (Calcite)
 items.Ore_Vanadinite_Volcanic.name = Vanadinite Ore (Volcanic)
+items.Ore_Vanadinite_Volcanic.description = Vanadinite Ore (Volcanic)
 server.items.Ore_Vanadinite_Volcanic.name = Vanadinite Ore (Volcanic)
+server.items.Ore_Vanadinite_Volcanic.description = Vanadinite Ore (Volcanic)
 items.Ore_Vanadinite_Dry_Mud.name = Vanadinite Ore (Dry Mud)
+items.Ore_Vanadinite_Dry_Mud.description = Vanadinite Ore (Dry Mud)
 server.items.Ore_Vanadinite_Dry_Mud.name = Vanadinite Ore (Dry Mud)
+server.items.Ore_Vanadinite_Dry_Mud.description = Vanadinite Ore (Dry Mud)
 items.Ore_Vanadinite_Magma.name = Vanadinite Ore (Magma)
+items.Ore_Vanadinite_Magma.description = Vanadinite Ore (Magma)
 server.items.Ore_Vanadinite_Magma.name = Vanadinite Ore (Magma)
+server.items.Ore_Vanadinite_Magma.description = Vanadinite Ore (Magma)
 
 # Plants
 items.Plant_Crop_Rubber_Dandelion_StageFinal.name = Rubber Dandelion
@@ -977,8 +1258,15 @@ server.items.Plant_Seeds_Rubber_Dandelion.description = Seeds Rubber Dandelion t
 server.items.Plant_Seeds_Rubber_Dandelion_Eternal.name = Rubber Dandelion Eternal Seeds
 server.items.Plant_Seeds_Rubber_Dandelion_Eternal.description = Seeds Rubber Dandelion to grow on farmlands.
 
+# Essences
+items.HyProTech_Electric_Essence.name = Electric Essence
+items.HyProTech_Electric_Essence.description = Essence fulled by electric power.
+server.items.HyProTech_Electric_Essence.name = Electric Essence
+server.items.HyProTech_Electric_Essence.description = Essence fulled by electric power.
+
 # Interactions
 interactionHints.HyProTech_open_electric_furnace = Press [{key}] to open Electric Furnace
+interactionHints.HyProTech_open_Essence_Condenser = Press [{key}] to open Essence Condenser
 interactionHints.HyProTech_open_ore_crusher = Press [{key}] to open Ore Crusher
 interactionHints.HyProTech_open_alloy_smelter = Press [{key}] to open Alloy Smelter
 
@@ -995,3 +1283,43 @@ server.benchCategories.hyprotech.crafting_parts = Parts
 server.benchCategories.hyprotech.crafting_components = Components
 server.benchCategories.hyprotech.crafting_recycle = Recycle
 server.benchCategories.hyprotech.crafting_generators = Generators
+
+# Retrofit Bench Tabs
+benchCategories.hyprotech.retrofit_cables = Cables
+benchCategories.hyprotech.retrofit_machines1 = Machines
+benchCategories.hyprotech.retrofit_generators = Generators
+server.benchCategories.hyprotech.retrofit_cables = Cables
+server.benchCategories.hyprotech.retrofit_machines1 = Machines
+server.benchCategories.hyprotech.retrofit_generators = Generators
+
+# Probably not need
+
+items.HyProTech_Insulated_Cable.name = Insulated Cable
+items.HyProTech_Insulated_Cable.description = Insulated Cable
+server.items.HyProTech_Insulated_Cable.name = Insulated Cable
+server.items.HyProTech_Insulated_Cable.description = Insulated Cable
+
+items.HyProTech_Enriched_Uranium.name = Enriched Uranium
+items.HyProTech_Enriched_Uranium.description = Enriched Uranium
+server.items.HyProTech_Enriched_Uranium.name = Enriched Uranium
+server.items.HyProTech_Enriched_Uranium.description = Enriched Uranium
+
+items.HyProTech_Servo.name = Servo
+items.HyProTech_Servo.description = Servo
+server.items.HyProTech_Servo.name = Servo
+server.items.HyProTech_Servo.description = Servo
+
+items.HyProTech_Valve.name = Valve
+items.HyProTech_Valve.description = Valve
+server.items.HyProTech_Valve.name = Valve
+server.items.HyProTech_Valve.description = Valve
+
+items.HyProTech_Servo_Driver.name = Servo Driver
+items.HyProTech_Servo_Driver.description = Servo Driver
+server.items.HyProTech_Servo_Driver.name = Servo Driver
+server.items.HyProTech_Servo_Driver.description = Servo Driver
+
+items.HyProTech_Programmable_Chip.name = Programmable Chip
+items.HyProTech_Programmable_Chip.description = Programmable Chip
+server.items.HyProTech_Programmable_Chip.name = Programmable Chip
+server.items.HyProTech_Programmable_Chip.description = Programmable Chip

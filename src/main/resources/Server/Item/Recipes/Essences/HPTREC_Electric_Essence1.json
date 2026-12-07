@@ -1,0 +1,21 @@
+{
+  "TimeSeconds": 30,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Powder_Stone",
+      "Quantity": 2
+    }
+	],
+  "Output": [
+    {
+      "ItemId": "HyProTech_Electric_Essence",
+      "Quantity": 1
+    }
+  ],
+  "BenchRequirement": [
+    {
+      "Type": "Processing",
+      "Id": "HyProTech_Essence_Condenser"
+    }
+  ]
+}

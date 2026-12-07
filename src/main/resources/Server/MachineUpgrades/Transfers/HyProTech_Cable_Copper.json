@@ -1,0 +1,57 @@
+{
+  "BaseBlockId": "HyProTech_Cable_Copper",
+  "TierPrefix": "_S",
+  "MaxAllowedTier": 5,
+  "Tiers": {
+    "1": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 2 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 2 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ]
+    },
+    "2": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 4 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 4 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ]
+    },
+    "3": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 8 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 8 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ]
+    },
+    "4": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 16 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 16 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ]
+    },
+    "5": {
+      "Requirements": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 32 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ],
+      "Refunds": [
+        { "ItemId": "HyProTech_Wire_Copper", "Quantity": 32 },
+        { "ItemId": "HyProTech_Plate_Rubber", "Quantity": 1 }
+      ]
+    }
+  }
+}

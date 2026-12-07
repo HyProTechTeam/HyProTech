@@ -1,0 +1,21 @@
+{
+  "TimeSeconds": 60,
+  "Input": [
+    {
+      "ItemId": "Food_Fish_Raw",
+      "Quantity": 2
+    }
+	],
+  "Output": [
+    {
+      "ItemId": "Ingredient_Water_Essence",
+      "Quantity": 1
+    }
+  ],
+  "BenchRequirement": [
+    {
+      "Type": "Processing",
+      "Id": "HyProTech_Essence_Condenser"
+    }
+  ]
+}

@@ -7,6 +7,8 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 /** Displays a furnace's energy and progress, sending updates only when values change. */
 public class FurnaceHud extends CustomUIHud {
+    public static final String KEY = "HyProTech_FurnaceHud";
+
     private int lastEnergy = Integer.MIN_VALUE;
     private int lastCapacity = Integer.MIN_VALUE;
     private int lastProgress = Integer.MIN_VALUE;
@@ -14,7 +16,7 @@ public class FurnaceHud extends CustomUIHud {
 
     /** Associates the HUD with a player. */
     public FurnaceHud(PlayerRef playerRef) {
-        super(playerRef);
+        super(playerRef, KEY);
     }
 
     /** Loads the furnace HUD layout. */

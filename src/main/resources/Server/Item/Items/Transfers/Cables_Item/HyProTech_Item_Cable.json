@@ -8,28 +8,6 @@
   "Categories": [
     "Blocks.Misc"
   ],
-  "Recipe": {
-    "TimeSeconds": 0,
-    "Input": [
-      {
-        "ItemId": "Ingredient_Bar_Copper",
-        "Quantity": 1
-      },
-      {
-        "ResourceTypeId": "Rock",
-        "Quantity": 5
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Cables"
-        ]
-      }
-    ]
-  },
   "PlayerAnimationsId": "Block",
   "Set": "Rock_Stone",
   "BlockType": {

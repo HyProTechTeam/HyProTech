@@ -6,11 +6,13 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 /** Displays solar output and suppresses duplicate UI updates. */
 public class SolarHud extends CustomUIHud {
+    public static final String KEY = "HyProTech_SolarHud";
+
     private int lastOutput = Integer.MIN_VALUE;
 
     /** Associates the HUD with a player. */
     public SolarHud(PlayerRef playerRef) {
-        super(playerRef);
+        super(playerRef, KEY);
     }
 
     /** Loads the solar HUD layout. */

@@ -6,9 +6,11 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 /** Loads the empty HUD layout for a player. */
 public class EmptyHud extends CustomUIHud {
+    public static final String KEY = "HyProTech_EmptyHud";
+
     /** Associates the empty HUD with a player. */
     public EmptyHud(PlayerRef playerRef) {
-        super(playerRef);
+        super(playerRef, KEY);
     }
 
     /** Appends the empty HUD layout. */

@@ -1,0 +1,26 @@
+{
+  "TimeSeconds": 1,
+  "Input": [
+    {
+      "ResourceTypeId": "Wood_Trunk",
+      "Quantity": 10
+    },
+    {
+      "ItemId": "Ingredient_Bar_Copper",
+      "Quantity": 4
+    }
+	],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Electrical_Workbench",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+		"Type": "Crafting",
+		"Id": "Workbench",
+		"Categories": [
+		  "Workbench_Crafting"
+		]
+    }
+  ]
+}

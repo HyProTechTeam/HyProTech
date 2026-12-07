@@ -6,24 +6,6 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 2,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Plate_Iron",
-        "Quantity": 2
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Parts"
-        ]
-      }
-    ]
-  },
   "Model": "Items/Models/Parts/Plates/Plate_Base.blockymodel",
   "Texture": "Items/Textures/Parts/Plates/Plate_Reinforced_Iron.png",
   "Icon": "Icons/ItemsGenerated/Parts/Plate_Reinforced_Iron.png",

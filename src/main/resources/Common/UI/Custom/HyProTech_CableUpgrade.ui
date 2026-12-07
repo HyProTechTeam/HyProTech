@@ -4,7 +4,7 @@ $C = "Common.ui";
 // Cable network page; Java page logic fills the fields and handles actions.
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 360, Height: 480);
+    Anchor: (Width: 360, Height: 520);
 
     #Title {
       Group {
@@ -19,6 +19,7 @@ $C.@PageOverlay {
 
       Group {
         LayoutMode: Top;
+        FlexWeight: 1;
         Padding: (Top: 8, Left: 8, Right: 8);
 
         // Current tier or network status values appear at the top.
@@ -251,15 +252,25 @@ $C.@PageOverlay {
             Visible: false;
           }
         }
+      }
 
-        Group {
-          Anchor: (Height: 8);
-        }
+      Group {
+        LayoutMode: Top;
+        Padding: (Left: 8, Right: 8, Bottom: 8);
 
         // The page binds this button to its upgrade action.
         $C.@TextButton #UpgradeButton {
           Anchor: (Left: 0, Right: 0, Height: 34);
           Text: "Upgrade";
+        }
+
+        Group {
+          Anchor: (Height: 6);
+        }
+
+        $C.@TextButton #PickupNetworkButton {
+          Anchor: (Left: 0, Right: 0, Height: 34);
+          Text: "Pick Up Network";
         }
       }
     }

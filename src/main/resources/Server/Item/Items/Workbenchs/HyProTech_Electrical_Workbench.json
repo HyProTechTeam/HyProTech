@@ -7,32 +7,14 @@
   "Categories": [
     "Furniture.Benches"
   ],
-  "Recipe": {
-    "TimeSeconds": 1,
-    "Input": [
-      {
-        "ResourceTypeId": "Wood_Trunk",
-        "Quantity": 5
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "Workbench",
-        "Categories": [
-          "Workbench_Crafting"
-        ]
-      }
-    ]
-  },
   "BlockType": {
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/HyProTech/ElectricalWorkbench/Workbench.blockymodel",
+    "CustomModel": "Blocks/HyProTech/Workbenches/Electrical.blockymodel",
     "CustomModelTexture": [
       {
-        "Texture": "BlockTextures/ElectricalWorkbench.png",
+        "Texture": "BlockTextures/Workbenches/ElectricalWorkbench.png",
         "Weight": 1
       }
     ],
@@ -84,6 +66,11 @@
           "CraftingTimeReductionModifier": 0.0
         }
       ]
+    },
+    "BlockEntity": {
+      "Components": {
+        "BenchBlock": {}
+      }
     },
     "State": {
       "Id": "crafting",

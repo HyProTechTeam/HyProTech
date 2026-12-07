@@ -1,0 +1,40 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyProTech_Strip_Copper.name",
+    "Description": "server.items.HyProTech_Strip_Copper.description"
+  },
+  "Categories": [
+    "Items"
+  ],
+  "Model": "Items/Models/Parts/PlateStrip.blockymodel",
+  "Texture": "Items/Textures/Materials/Copper_64.png",
+  "Icon": "Icons/ItemsGenerated/Parts/Strip_Copper.png",
+  "PlayerAnimationsId": "Item",
+  "IconProperties": {
+    "Scale": 1,
+    "Translation": [
+      0,
+      -3
+    ],
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ]
+  },
+  "Tags": {
+    "Type": [
+      "Ingredient"
+    ]
+  },
+  "ItemEntity": {
+    "ParticleSystemId": null
+  },
+  "ItemSoundSetId": "ISS_Items_Ingots",
+  "DropOnDeath": true,
+  "ResourceTypes": [
+    {
+      "Id": "Metal_Bars"
+    }
+  ]
+}

@@ -6,9 +6,11 @@
 !gradle/**
 
 /.idea/
+bin/
 build/
 docs/
 server/
+/*.log
 
 # ALLOW ONLY THESE FOLDERS
 !.github/

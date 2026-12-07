@@ -1,5 +1,11 @@
 package HyProTechTeam.machine;
 
+import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+
+import HyProTechTeam.HyProTechComponents;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
 
@@ -7,7 +13,7 @@ import HyProTechTeam.energy.EnergySide;
 public abstract class MasterMachine implements MachineDefinition {
     /** Returns the fallback energy capacity. */
     protected int defaultCapacity() {
-        return 50000;
+        return 10000;
     }
 
     /** Returns the fallback maximum energy transfer. */
@@ -42,5 +48,31 @@ public abstract class MasterMachine implements MachineDefinition {
         if (machine != null && machine.getProgressMax() <= 0) {
             machine.setProgressMax(defaultProgressMax());
         }
+    }
+
+    public int resolvePrototypeConsumption(BlockType blockType) {
+        if (blockType == null) {
+            return 0;
+        }
+        Holder<ChunkStore> protoHolder = blockType.getBlockEntity();
+        if (protoHolder == null) {
+            return 0;
+        }
+        EnergyNodeComponent protoEnergy = protoHolder.getComponent(HyProTechComponents.ENERGY);
+        return protoEnergy == null ? 0 : Math.max(0, protoEnergy.getConsumption());
+    }
+
+    protected int getProtoTier(BlockType blockType, ComponentType<ChunkStore, ? extends MachineComponent> componentType) {
+        int ret = -1;
+        if (blockType != null && componentType != null) {
+            Holder<ChunkStore> proto = blockType.getBlockEntity();
+            if (proto != null) {
+                MachineComponent mc = proto.getComponent(componentType);
+                if ( mc != null ) {
+                    ret = mc.getTier();
+                }
+            }
+        }
+        return ret;
     }
 }

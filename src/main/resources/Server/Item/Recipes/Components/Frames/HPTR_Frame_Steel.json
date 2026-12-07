@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 3,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Strip_Steel",
+      "Quantity": 8
+    },
+    {
+      "ItemId": "HyProTech_Rod_Steel",
+      "Quantity": 8
+    },
+    {
+      "ItemId": "HyProTech_Bolts_Steel",
+      "Quantity": 4
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Frame_Steel",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}

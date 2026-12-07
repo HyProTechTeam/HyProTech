@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 2,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Rod_Steel",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Bolts_Steel",
+    "Quantity": 2
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}

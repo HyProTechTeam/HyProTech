@@ -1,6 +1,7 @@
 package HyProTechTeam.ui;
 
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 
 /** Validates item IDs before they are passed to UI item displays. */
@@ -29,5 +30,41 @@ final class UiItemIds {
         }
         Item item = Item.getAssetMap().getAsset(itemId);
         return item != null && item != Item.UNKNOWN && !item.isState();
+    }
+
+    static Message resolveItemDisplayName(String itemId) {
+        if (itemId == null || itemId.isEmpty()) {
+            return Message.raw("");
+        }
+        Item item = Item.getAssetMap().getAsset(itemId);
+        if (item != null && item.getTranslationKey() != null && !item.getTranslationKey().isEmpty()) {
+            return Message.translation(item.getTranslationKey());
+        }
+        return Message.raw(formatRequirementName(itemId));
+    }
+
+    // TMP solution. Need reform that capital.
+    private static String formatRequirementName(String itemId) {
+        if (itemId == null) {
+            return "";
+        }
+        String name = itemId;
+        String ingotPrefix = "Ingredient_Bar_";
+        if (name.startsWith(ingotPrefix)) {
+            name = name.substring(ingotPrefix.length()) + " Ingot";
+        }
+        String hidePrefix = "Ingredient_Hide_";
+        if (name.startsWith(hidePrefix)) {
+            name = name.substring(hidePrefix.length()) + " Hide";
+        }
+        String leatherPrefix = "Ingredient_Leather_";
+        if (name.startsWith(leatherPrefix)) {
+            name = name.substring(leatherPrefix.length()) + " Leather";
+        }
+        String ingredientPrefix = "Ingredient_";
+        if (name.startsWith(ingredientPrefix)) {
+            name = name.substring(ingredientPrefix.length());
+        }
+        return name.replace('_', ' ');
     }
 }

@@ -1,5 +1,11 @@
 package HyProTechTeam.ui;
 
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import HyProTechTeam.BlockComponentCompat;
+import HyProTechTeam.ChunkCompat;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
+import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
+
 import HyProTechTeam.HyProTechIds;
 import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.UpgradePersistence;
@@ -37,7 +43,7 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
+import HyProTechTeam.BlockComponentCompat;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -390,7 +396,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         if (world != null) {
             Vector3i pos = resolveBlockPosition(world);
             if (pos != null) {
-                BlockType blockType = world.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+                BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
                 String blockId = blockType == null ? null : blockType.getId();
                 int parsedTier = TieredIdUtil.parseTierSuffix(blockId, HyProTechIds.BLOCK_ORE_CRUSHER);
                 if (parsedTier > 0 && machine != null && machine.getTier() != parsedTier && node != null) {
@@ -1069,7 +1075,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         Vector3i pos = resolveBlockPosition(world);
         if (pos != null) {
             String upgradedId = TieredIdUtil.buildTieredId(HyProTechIds.BLOCK_ORE_CRUSHER, nextTier);
-            BlockType blockType = world.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+            BlockType blockType = BlockAccessor.blockTypeAt(world, pos.getX(), pos.getY(), pos.getZ());
             String blockId = blockType == null ? null : blockType.getId();
             upgradedId = TieredIdUtil.applyNamespace(blockId, HyProTechIds.BLOCK_ORE_CRUSHER, upgradedId);
             UpgradePersistence.queueBlockSwapWithContainer(world, pos, upgradedId, node);
@@ -1426,13 +1432,13 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     /** Returns the hotbar capacity or the default when no hotbar is available. */
     private int getHotbarCapacity(Inventory inventory) {
         ItemContainer hotbar = inventory == null ? null : inventory.getHotbar();
-        return hotbar == null ? Inventory.DEFAULT_HOTBAR_CAPACITY : hotbar.getCapacity();
+        return hotbar == null ? InventoryComponent.DEFAULT_HOTBAR_CAPACITY : hotbar.getCapacity();
     }
 
     /** Returns the storage capacity or the default when no storage is available. */
     private int getStorageCapacity(Inventory inventory) {
         ItemContainer storage = inventory == null ? null : inventory.getStorage();
-        return storage == null ? Inventory.DEFAULT_STORAGE_CAPACITY : storage.getCapacity();
+        return storage == null ? InventoryComponent.DEFAULT_STORAGE_CAPACITY : storage.getCapacity();
     }
 
     /** Builds a change-detection key for the hotbar and storage stacks. */
@@ -1481,15 +1487,15 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
             return blockRef;
         }
         long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-        BlockComponentChunk blockComponents =
-                world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
+        BlockComponentCompat.ChunkView blockComponents =
+                BlockComponentCompat.ChunkView.of(world, chunkIndex);
         if (blockComponents == null) {
             return blockRef;
         }
         int localX = ChunkUtil.localCoordinate((long) pos.getX());
         int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-        int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
-        Ref<ChunkStore> ref = blockComponents.getEntityReferences().get(blockIndex);
+        int blockIndex = BlockComponentCompat.index(localX, pos.getY(), localZ);
+        Ref<ChunkStore> ref = blockComponents.getEntityReference(blockIndex);
         if (ref != null && (blockRef == null || ref.getIndex() != blockRef.getIndex())) {
             blockRef = ref;
         }
@@ -1504,12 +1510,12 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         Vector3i pos = resolveBlockPosition(world);
         if (pos != null) {
             long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-            BlockComponentChunk blockComponents =
-                    world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
+            BlockComponentCompat.ChunkView blockComponents =
+                    BlockComponentCompat.ChunkView.of(world, chunkIndex);
             if (blockComponents != null) {
                 int localX = ChunkUtil.localCoordinate((long) pos.getX());
                 int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-                int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
+                int blockIndex = BlockComponentCompat.index(localX, pos.getY(), localZ);
                 EnergyNodeComponent node = blockComponents.getComponent(blockIndex, energyType);
                 if (node != null) {
                     return node;
@@ -1533,12 +1539,12 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         Vector3i pos = resolveBlockPosition(world);
         if (pos != null) {
             long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-            BlockComponentChunk blockComponents =
-                    world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
+            BlockComponentCompat.ChunkView blockComponents =
+                    BlockComponentCompat.ChunkView.of(world, chunkIndex);
             if (blockComponents != null) {
                 int localX = ChunkUtil.localCoordinate((long) pos.getX());
                 int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-                int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
+                int blockIndex = BlockComponentCompat.index(localX, pos.getY(), localZ);
                 MachineComponent machine = blockComponents.getComponent(blockIndex, machineType);
                 if (machine != null) {
                     return machine;
@@ -1562,12 +1568,12 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         Vector3i pos = resolveBlockPosition(world);
         if (pos != null) {
             long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-            BlockComponentChunk blockComponents =
-                    world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
+            BlockComponentCompat.ChunkView blockComponents =
+                    BlockComponentCompat.ChunkView.of(world, chunkIndex);
             if (blockComponents != null) {
                 int localX = ChunkUtil.localCoordinate((long) pos.getX());
                 int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-                int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
+                int blockIndex = BlockComponentCompat.index(localX, pos.getY(), localZ);
                 Ref<ChunkStore> ref = blockComponents.getEntityReference(blockIndex);
                 if (ref != null && !ref.isValid()) {
                     blockComponents.removeEntityReference(blockIndex, ref);
@@ -1609,12 +1615,12 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         Vector3i pos = resolveBlockPosition(world);
         if (pos != null) {
             long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-            BlockComponentChunk blockComponents =
-                    world.getChunkStore().getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
+            BlockComponentCompat.ChunkView blockComponents =
+                    BlockComponentCompat.ChunkView.of(world, chunkIndex);
             if (blockComponents != null) {
                 int localX = ChunkUtil.localCoordinate((long) pos.getX());
                 int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
-                int blockIndex = ChunkUtil.indexBlockInColumn(localX, pos.getY(), localZ);
+                int blockIndex = BlockComponentCompat.index(localX, pos.getY(), localZ);
                 Ref<ChunkStore> ref = blockComponents.getEntityReference(blockIndex);
                 if (ref != null && !ref.isValid()) {
                     blockComponents.removeEntityReference(blockIndex, ref);
@@ -1657,7 +1663,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
         if (player == null) {
             return;
         }
-        player.sendMessage(Message.raw(text));
+        player.getPlayerRef().sendMessage(Message.raw(text));
     }
 
     /** Finds the reference in loaded chunks and caches its world position. */
@@ -1671,8 +1677,8 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
 
         ChunkStore chunkStoreResource = world.getChunkStore();
         for (long chunkIndex : chunkStoreResource.getChunkIndexes()) {
-            BlockComponentChunk blockComponents =
-                    chunkStoreResource.getChunkComponent(chunkIndex, BlockComponentChunk.getComponentType());
+            BlockComponentCompat.ChunkView blockComponents =
+                    BlockComponentCompat.ChunkView.of(chunkStoreResource.getWorld(), chunkIndex);
             if (blockComponents == null) {
                 continue;
             }
@@ -1684,9 +1690,9 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
 
             int chunkX = ChunkUtil.xOfChunkIndex(chunkIndex);
             int chunkZ = ChunkUtil.zOfChunkIndex(chunkIndex);
-            int localX = ChunkUtil.xFromBlockInColumn(blockIndex);
-            int localY = ChunkUtil.yFromBlockInColumn(blockIndex);
-            int localZ = ChunkUtil.zFromBlockInColumn(blockIndex);
+            int localX = BlockComponentCompat.localX(blockIndex);
+            int localY = BlockComponentCompat.localY(blockIndex);
+            int localZ = BlockComponentCompat.localZ(blockIndex);
 
             int worldX = ChunkUtil.worldCoordFromLocalCoord(chunkX, localX);
             int worldZ = ChunkUtil.worldCoordFromLocalCoord(chunkZ, localZ);
@@ -1698,19 +1704,18 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Finds the chunk-local index corresponding to this page's reference. */
-    private int findBlockIndex(BlockComponentChunk blockComponents) {
-        int targetIndex = blockRef.getIndex();
-        if (targetIndex == Integer.MIN_VALUE) {
+    private int findBlockIndex(BlockComponentCompat.ChunkView blockComponents) {
+        if (blockComponents == null) {
             return Integer.MIN_VALUE;
         }
-        for (it.unimi.dsi.fastutil.ints.Int2ReferenceMap.Entry<Ref<ChunkStore>> entry
-                : blockComponents.getEntityReferences().int2ReferenceEntrySet()) {
-            Ref<ChunkStore> entryRef = entry.getValue();
-            if (entryRef != null && entryRef.getIndex() == targetIndex) {
-                return entry.getIntKey();
-            }
+        // TODO(0.7.5): 0.7.5 exposes no Ref->block-index lookup; derive the index from the block position.
+        Vector3i pos = resolveBlockPosition(blockComponents.getWorld());
+        if (pos == null) {
+            return Integer.MIN_VALUE;
         }
-        return Integer.MIN_VALUE;
+        int localX = ChunkUtil.localCoordinate((long) pos.getX());
+        int localZ = ChunkUtil.localCoordinate((long) pos.getZ());
+        return BlockComponentCompat.index(localX, pos.getY(), localZ);
     }
 
     /** Retrieves the world associated with the player's entity store. */

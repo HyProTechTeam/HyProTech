@@ -1,0 +1,68 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyProTech_Frame_Steel.name",
+    "Description": "server.items.HyProTech_Frame_Steel.description"
+  },
+  "Categories": [
+    "Items"
+  ],
+  "Model": "Blocks/HyProTech/MachineFrame/Frame_Base.blockymodel",
+  "Texture": "Blocks/HyProTech/MachineFrame/machineframe.png",
+  "Icon": "Icons/ItemsGenerated/Components/Frame_Iron.png",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "PlayerAnimationsId": "Block",
+  "Set": "Rock_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Group": "Tech",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks"
+      }
+    },
+    "BlockParticleSetId": "Stone",
+    "CustomModel": "Blocks/HyProTech/MachineFrame/Frame_Base.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyProTech/MachineFrame/machineframe.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "ParticleColor": "#9d9d9d",
+    "BlockSoundSetId": "Stone",
+    "BlockBreakingDecalId": "Breaking_Decals_Rock"
+  },
+  "IconProperties": {
+    "Scale": 1,
+    "Translation": [
+      0,
+      -3
+    ],
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ]
+  },
+  "Tags": {
+    "Type": [
+      "Ingredient"
+    ]
+  },
+  "ItemEntity": {
+    "ParticleSystemId": null
+  },
+  "ItemSoundSetId": "ISS_Items_Ingots",
+  "DropOnDeath": true,
+  "ResourceTypes": [
+    {
+      "Id": "Metal_Bars"
+    }
+  ]
+}

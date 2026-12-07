@@ -6,35 +6,9 @@
   "Categories": [
     "Items"
   ],
-  "Recipe": {
-    "TimeSeconds": 3,
-    "Input": [
-      {
-        "ItemId": "HyProTech_Plate_Copper",
-        "Quantity": 1
-      },
-      {
-        "ItemId": "HyProTech_Rod_Copper",
-        "Quantity": 4
-      },
-      {
-        "ItemId": "HyProTech_Bolts_Copper",
-        "Quantity": 2
-      }
-    ],
-    "BenchRequirement": [
-      {
-        "Type": "Crafting",
-        "Id": "HyProTech_Workbench",
-        "Categories": [
-          "HyProTech_Components"
-        ]
-      }
-    ]
-  },
   "Model": "Blocks/HyProTech/MachineFrame/Frame_Base.blockymodel",
-  "Texture": "BlockTextures/Materials/Copper2.png",
-  "Icon": "Icons/ItemsGenerated/Components/Frame_Iron.png",
+  "Texture": "Items/Textures/Materials/Copper_128.png",
+  "Icon": "Icons/ItemsGenerated/Components/Frame_Copper.png",
   "Interactions": {
     "Primary": "Block_Primary",
     "Secondary": "Block_Secondary"
@@ -55,7 +29,7 @@
     "CustomModel": "Blocks/HyProTech/MachineFrame/Frame_Base.blockymodel",
     "CustomModelTexture": [
       {
-        "Texture": "BlockTextures/Materials/Copper2.png",
+        "Texture": "Items/Textures/Materials/Copper_128.png",
         "Weight": 1
       }
     ],

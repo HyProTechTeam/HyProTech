@@ -1,0 +1,30 @@
+{
+  "TimeSeconds": 3,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Strip_Copper",
+      "Quantity": 4
+    },
+    {
+      "ItemId": "HyProTech_Rod_Copper",
+      "Quantity": 4
+    },
+    {
+      "ItemId": "HyProTech_Bolts_Copper",
+      "Quantity": 2
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Frame_Copper",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Components"
+      ]
+    }
+  ]
+}
