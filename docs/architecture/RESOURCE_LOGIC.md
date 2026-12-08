@@ -1,3 +1,5 @@
+> **[🏠 Main README](../../README.md)** &nbsp;▸&nbsp; **[📚 Wiki Hub](../README.md)** &nbsp;▸&nbsp; **[🔧 Architecture Index](./README.md)**
+
 # Resource and configuration logic
 
 The Java and `.ui` files contain the executable and interface logic. The asset
@@ -56,3 +58,5 @@ assets. Their presence in that folder does not by itself establish that they
 are loaded at runtime. Block models, animations, textures and audio are media
 assets; their formats are not Java source files. The `HyProTech-Resources`
 submodule contains Blockbench model files and a license at the pinned revision.
+
+> **[🏠 Main README](../../README.md)** &nbsp;▸&nbsp; **[📚 Wiki Hub](../README.md)** &nbsp;▸&nbsp; **[🔧 Architecture Index](./README.md)**

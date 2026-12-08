@@ -8,7 +8,7 @@
 /.idea/
 bin/
 build/
-docs/
+docs/3rd party/
 server/
 /*.log
 

@@ -39,124 +39,22 @@
 
 <p>&nbsp;</p>
 
----
 
-## ✅ What’s implemented (current code + resources)
+## Documentation & Wiki
 
-This section reflects the actual state of the project based on:
-`src/main/java` + `src/main/resources`.
+| Section / Page | Description |
+| :--- | :--- |
+| **[📚 Wiki Hub & Overview](./docs/README.md)** | General mod overview, status, roadmap & full index |
+| `├─` **[⚙️ Architecture ](./docs/architecture/README.md)** | All about our mod backend. |
+| &nbsp;&nbsp;&nbsp;&nbsp;`├─` **[⚙️ Systems](./docs/architecture/systems.md)** | Java systems, package layout, UI |
+| &nbsp;&nbsp;&nbsp;&nbsp;`├─` **[⚙️ Content](./docs/architecture/content.md)** | Item JSONs, prototypes list |
+| &nbsp;&nbsp;&nbsp;&nbsp;`└─` **[⚙️ Assets](./docs/architecture/assets.md)** | Models, textures |
+| `└─` **[🔧 Mechanics & Machines](./docs/mechanics/README.md)** | Index of all in-game mechanics and machines |
+| &nbsp;&nbsp;&nbsp;&nbsp;`├─` **[⚡ Energy Networks](./docs/mechanics/energy.md)** | Generation, storage, cables & tier scaling |
+| &nbsp;&nbsp;&nbsp;&nbsp;`├─` **[📦 Item Transport](./docs/mechanics/items.md)** | Routing, filters, side configs & priorities |
+| &nbsp;&nbsp;&nbsp;&nbsp;`└─` **[⛏️ Quarry & Processing](./docs/mechanics/machines.md)** | Quarry mechanics, furnaces, smelters & crushers |
+| **[⚠ Status & Roadmap](./docs/status.md)** | Current asset mismatches and upcoming plans |
 
-### 🧠 Systems (code)
-
-- **Core plugin**
-  - Registers components/systems/interactions, custom pages, commands
-  - Hooks into break/place for upgrade persistence  
-  **Files:** `HyProTech.java`, `HyProTechCommand.java`
-
-- **Energy**
-  - `EnergyNodeComponent` types: `SOLAR`, `CABLE`, `BATTERY`, `MACHINE`, `FURNACE`
-  - `EnergyNetworkSystem`: tick-based transfer, cable networks, node colors, side modes,
-    solar output based on daylight, furnace consumption
-  - Integration with **EnergyStorage API** (`EnergyNodeStorage`, `EnergyUnits`)  
-  **Path:** `src/main/java/com/example/plugin/energy/*`
-
-- **Item Transport**
-  - `ItemNodeComponent`: modes, side configuration, filters, targets (`Input/Fuel/Output`)
-  - `ItemNetworkSystem`: network building + transfer between containers / processing bench
-  - Transfer rate per tier  
-  **Path:** `src/main/java/com/example/plugin/item/*`
-
-- **Machines**
-  - `MachineSystem` + `MachineRegistry/Definition` + `MasterMachine`
-  - Implemented machine: **Quarry**
-    - mining area, energy consumption, drops, storage
-    - `QuarryAreaManager` (visual border)
-    - `MachineItemAccess`  
-  **Path:** `src/main/java/com/example/plugin/machine/*`
-
-- **Upgrades / Persistence**
-  - `TieredIdUtil`, `UpgradePersistence` (break/place metadata, block swap, tiered drops)
-  - Tier configs: **battery/solar/cable/quarry**  
-  **Files:** `UpgradePersistence.java`, `*UpgradeConfig.java`, `QuarryConfig.java`
-
-- **Interactions + UI**
-  - **CableSideTool**: toggle side input/output
-  - **CableNetworkUpgrade**: UI for upgrading networks
-  - **OpenPoweredBench / OpenCustomUIWithWindows**
-  - UI pages: Battery / Solar / Cable / Item Cable / Furnace / Quarry + HUD/tooltips  
-  **Paths:** `src/main/java/com/example/plugin/interaction/*`, `src/main/java/com/example/plugin/ui/*`
-
----
-
-### 🎨 Content / Assets (resources)
-
-- **Server item JSON**
-  - Battery Rack: Small **T0–T5**
-  - Electric Furnace **T0–T5**
-  - Alloy Smelter **T0–T5**
-  - Ore Crusher **T0–T5**
-  - Solar Panel **T0–T5**
-  - Wind Turbine **T0–T5**
-  - Quarry **T0–T5** + `Quarry_Torch`
-  - Energy Cable **T0–T5**
-  - Item Cable **T0–T5**
-  - Electrical Workbench
-  - Cable Tool + Cable Upgrade Tool  
-  **Path:** `src/main/resources/Server/Item/Items`
-
-- **Models / Textures**
-  - HyProTech blocks: Alloy Smelter, Ore Crusher, BasicBattery, border, cable tiers,
-    ElectricalWorkbench, ElectricFurnace, OreCrusher, Quarry, SolarPanel  
-  **Paths:**  
-  `src/main/resources/Common/Blocks/HyProTech`  
-  `src/main/resources/Common/BlockTextures`
-
-- **Generated item icons**
-  - Batteries / Solars / Furnace / Cables / Quarry / Wrench  
-  **Path:** `src/main/resources/Common/Icons/ItemsGenerated`
-
-- **Custom UI layouts**
-  - Battery / Cable / CableUpgrade / EmptyHud / Furnace / FurnaceHud
-  - Item_Cable / Quarry / Solar / SolarHud  
-  **Path:** `src/main/resources/Common/UI/Custom`
-
-- **Localization**
-  - `items.lang`, `server.lang`, `fallback.lang` (Common + Server)  
-  **Notes:** item names + descriptions
-
----
-
-## ⚠️ Coverage / Known mismatches (current status)
-
-- **HyProTech_Cable_Tool**
-  - has server item JSON, **but missing Icon/Model/Texture** → asset mismatch
-
-- **Battery Rack: Large**
-  - has full asset, not implementation
-
-- **Press + Extractor**
-  - has server item JSON, but other is placeholders
-
----
-
-## 🗺️ Project structure (high-level)
-
-- `src/main/java/com/example/plugin/energy/*` — energy nodes + network system
-- `src/main/java/com/example/plugin/item/*` — item nodes + item network system
-- `src/main/java/com/example/plugin/machine/*` — machine framework + quarry
-- `src/main/java/com/example/plugin/interaction/*` — tools/interactions
-- `src/main/java/com/example/plugin/ui/*` — pages/windows/HUD
-- `src/main/resources/Server/Item/Items` — item json definitions
-- `src/main/resources/Common/*` — block models, textures, icons, UI, localization
-
----
-
-## 🧩 Roadmap (near-term)
-
-- Fix Cable Tool asset mismatch (icon/model/texture)
-- Improve distribution logic / priority UI for item networks
-
----
 
 ## 🐞 Issues / Feedback
 
