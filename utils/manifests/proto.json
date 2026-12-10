@@ -1,0 +1,26 @@
+{
+    "Group": "HyProTechTeam",
+    "Name": "HyProTechProto",
+    "Version": "@version@",
+    "Description": "Customizable machine prototypes, generators, plants, drops, and ore generation for HyProTech.",
+    "Authors": [
+        {
+            "Name": "Yoofe"
+        },
+        {
+            "Name": "AxeL EleXte"
+        },
+        {
+            "Name": "HyProTechTeam"
+        }
+    ],
+    "Website": "https://github.com/HyProTechTeam/HyProTech",
+    "ServerVersion": "@serverVersion@",
+    "Dependencies": {
+        "HyProTechTeam:HyProTechCore": ">=@version@"
+    },
+    "OptionalDependencies": {
+    },
+    "DisabledByDefault": false,
+    "IncludesAssetPack": true
+}

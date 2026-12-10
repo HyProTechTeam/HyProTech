@@ -167,7 +167,7 @@ public class OpenPoweredBenchInteraction extends SimpleInstantInteraction {
         }
 
         ProcessingBenchWindow window = new ProcessingBenchWindow(
-                bench, benchBlock, null,
+                bench, benchBlock, null, world.getChunkStore(),
                 pos.getX(), pos.getY(), pos.getZ(), 0, blockType);
         if (windows != null) {
             BenchWindow prior = windows.putIfAbsent(playerId, window);

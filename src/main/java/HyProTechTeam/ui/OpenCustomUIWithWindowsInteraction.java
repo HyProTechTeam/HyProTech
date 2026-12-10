@@ -219,7 +219,7 @@ public class OpenCustomUIWithWindowsInteraction extends SimpleInstantInteraction
 
         // Register one window per player and reuse a concurrently registered window if present.
         ProcessingBenchWindow window = new ProcessingBenchWindow(
-                bench, benchBlock, null, x, y, z, 0, blockType);
+                bench, benchBlock, null, world.getChunkStore(), x, y, z, 0, blockType);
         if (windows != null) {
             BenchWindow prior = windows.putIfAbsent(playerId, window);
             if (prior != null) {

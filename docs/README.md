@@ -15,6 +15,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;`├─` **[⚡ Energy Networks](./docs/mechanics/energy.md)** | Generation, storage, cables & tier scaling |
 | &nbsp;&nbsp;&nbsp;&nbsp;`├─` **[📦 Item Transport](./docs/mechanics/items.md)** | Routing, filters, side configs & priorities |
 | &nbsp;&nbsp;&nbsp;&nbsp;`└─` **[⛏️ Quarry & Processing](./docs/mechanics/machines.md)** | Quarry mechanics, furnaces, smelters & crushers |
-| **[⚠ Status & Roadmap](./docs/status.md)** | Current asset mismatches and upcoming plans |
+| **[⚠ Modular Releases](./architecture/modular.md)** | For Server Admins & Modpack Authors |
+| **[⚠ Status & Roadmap](./status.md)** | Current asset mismatches and upcoming plans |
 
 > **[🏠 Main README](../README.md)**

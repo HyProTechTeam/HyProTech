@@ -1,0 +1,28 @@
+{
+    "Group": "HyProTechTeam",
+    "Name": "HyProTechCore",
+    "Version": "@version@",
+    "Description": "Core logic, models, textures, and base items for HyProTech.",
+    "Authors": [
+        {
+            "Name": "Yoofe"
+        },
+        {
+            "Name": "AxeL EleXte"
+        },
+        {
+            "Name": "HyProTechTeam"
+        }
+    ],
+    "Website": "https://github.com/HyProTechTeam/HyProTech",
+    "ServerVersion": "@serverVersion@",
+    "Dependencies": {
+    },
+    "OptionalDependencies": {
+        "Ellie:HyUI": "*",
+        "DTAPGAMING:OreGenLibrary": ">=1.2.0"
+    },
+    "DisabledByDefault": false,
+    "Main": "HyProTechTeam.HyProTech",
+    "IncludesAssetPack": true
+}

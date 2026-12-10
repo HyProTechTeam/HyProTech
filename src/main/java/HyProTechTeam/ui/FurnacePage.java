@@ -43,7 +43,6 @@ import com.hypixel.hytale.server.core.universe.world.chunk.BlockComponentChunk;
 import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -368,7 +367,8 @@ public class FurnacePage extends InteractiveCustomUIPage<FurnacePage.FurnaceEven
             return null;
         }
 
-        ProcessingBenchWindow window = new ProcessingBenchWindow(benchState, benchBlock, null, pos.getX(), pos.getY(), pos.getZ(), 0, benchBlockType);
+        ProcessingBenchWindow window = new ProcessingBenchWindow(
+                benchState, benchBlock, null, world.getChunkStore(), pos.getX(), pos.getY(), pos.getZ(), 0, benchBlockType);
         BenchWindow prior = windows.putIfAbsent(playerId, window);
         if (prior != null) {
             if (prior instanceof ProcessingBenchWindow) {

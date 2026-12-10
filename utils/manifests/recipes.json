@@ -1,0 +1,27 @@
+{
+    "Group": "HyProTechTeam",
+    "Name": "HyProTechRecipes",
+    "Version": "@version@",
+    "Description": "Customizable crafting recipes and machine upgrades for HyProTech.",
+    "Authors": [
+        {
+            "Name": "Yoofe"
+        },
+        {
+            "Name": "AxeL EleXte"
+        },
+        {
+            "Name": "HyProTechTeam"
+        }
+    ],
+    "Website": "https://github.com/HyProTechTeam/HyProTech",
+    "ServerVersion": "@serverVersion@",
+    "Dependencies": {
+        "HyProTechTeam:HyProTechCore": ">=@version@",
+        "HyProTechTeam:HyProTechProto": ">=@version@"
+    },
+    "OptionalDependencies": {
+    },
+    "DisabledByDefault": false,
+    "IncludesAssetPack": true
+}

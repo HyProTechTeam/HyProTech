@@ -1,6 +1,7 @@
 package HyProTechTeam.interaction;
 
 import HyProTechTeam.BlockComponentCompat;
+import  com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
 import HyProTechTeam.HyProTechComponents;
 import HyProTechTeam.energy.EnergyNodeComponent;
@@ -46,6 +47,7 @@ public class CableNetworkUpgradeInteraction extends SimpleBlockInteraction {
             InteractionType interactionType,
             InteractionContext context,
             com.hypixel.hytale.server.core.inventory.ItemStack itemStack,
+            ChunkGrid chunkGrid,
             org.joml.Vector3i blockPos,
             CooldownHandler cooldownHandler) {
         if (world == null || context == null || commandBuffer == null) {
@@ -90,6 +92,7 @@ public class CableNetworkUpgradeInteraction extends SimpleBlockInteraction {
             InteractionContext context,
             com.hypixel.hytale.server.core.inventory.ItemStack itemStack,
             World world,
+            ChunkGrid chunkGrid,
             org.joml.Vector3i blockPos) {
         // Server-side only, and simulation must never mutate the world.
     }
