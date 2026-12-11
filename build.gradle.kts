@@ -115,13 +115,6 @@ val recipesPaths = listOf(
     "Server/MachineUpgrades/**"
 )
 
-// Синхронизируем версию в отладочном src/main/resources/manifest.json для запуска из IDE
-tasks.processResources {
-    filesMatching("manifest.json") {
-        filter<ReplaceTokens>("tokens" to manifestTokens)
-    }
-}
-
 // Вспомогательная функция для подстановки нужного шаблона manifest.json
 fun CopySpec.includeManifest(templateName: String) {
     from("utils/manifests/$templateName") {
@@ -133,7 +126,6 @@ fun CopySpec.includeManifest(templateName: String) {
 // 1. Полная сборка (по умолчанию при запуске ./gradlew build или assemble)
 tasks.named<Jar>("jar") {
     archiveBaseName.set("HyProTech")
-    exclude("manifest.json")
     includeManifest("full.json")
 }
 
@@ -142,7 +134,6 @@ val coreJar = tasks.register<Jar>("coreJar") {
     archiveBaseName.set("HyProTechCore")
     destinationDirectory.set(layout.buildDirectory.dir("release"))
     from(sourceSets.main.get().output) {
-        exclude("manifest.json")
         exclude(protoPaths)
         exclude(recipesPaths)
     }
