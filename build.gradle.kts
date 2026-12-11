@@ -53,7 +53,7 @@ val hytalePath = hytaleJarCandidates.firstOrNull(File::exists) ?: run {
     val targetJar = File(rootDir, "libs/HytaleServer.jar")
     targetJar.parentFile.mkdirs()
 
-    val repoBase = "https://hytale.com"
+    val repoBase = "https://maven.hytale.com/release/com/hypixel/hytale/Server"
     val metadataXml = URI("$repoBase/maven-metadata.xml").toURL().readText()
     val latestVersion = Regex("<release>([^<]+)</release>").find(metadataXml)?.groupValues?.get(1)
         ?: Regex("<latest>([^<]+)</latest>").find(metadataXml)?.groupValues?.get(1)
