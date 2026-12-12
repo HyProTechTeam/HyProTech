@@ -492,6 +492,10 @@ items.HyProTech_Frame_Copper.name = Frame - Copper
 items.HyProTech_Frame_Copper.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Frame_Copper.name = Frame - Copper
 server.items.HyProTech_Frame_Copper.description = A crafted component used in advanced recipes.
+items.HyProTech_Frame_Steel.name = Frame - Steel
+items.HyProTech_Frame_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Frame_Steel.name = Frame - Steel
+server.items.HyProTech_Frame_Steel.description = A crafted component used in advanced recipes.
 
 # Frames Reinforced
 items.HyProTech_Frame_Reinforced_Iron.name = Reinforced Frame - Iron
@@ -562,6 +566,10 @@ items.HyProTech_Plate_Iron.name = Plate - Iron
 items.HyProTech_Plate_Iron.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Plate_Iron.name = Plate - Iron
 server.items.HyProTech_Plate_Iron.description = A crafted component used in advanced recipes.
+items.HyProTech_Plate_Steel.name = Plate - Steel
+items.HyProTech_Plate_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Plate_Steel.name = Plate - Steel
+server.items.HyProTech_Plate_Steel.description = A crafted component used in advanced recipes.
 items.HyProTech_Plate_Titanium.name = Plate - Titanium
 items.HyProTech_Plate_Titanium.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Plate_Titanium.name = Plate - Titanium
@@ -592,6 +600,19 @@ items.HyProTech_Rod_Copper.name = Rod - Copper
 items.HyProTech_Rod_Copper.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Rod_Copper.name = Rod - Copper
 server.items.HyProTech_Rod_Copper.description = A crafted component used in advanced recipes.
+items.HyProTech_Rod_Steel.name = Rod - Steel
+items.HyProTech_Rod_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Rod_Steel.name = Rod - Steel
+server.items.HyProTech_Rod_Steel.description = A crafted component used in advanced recipes.
+items.HyProTech_Rod_Aluminum.name = Rod - Aluminum
+items.HyProTech_Rod_Aluminum.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Rod_Aluminum.name = Rod - Aluminum
+server.items.HyProTech_Rod_Aluminum.description = A crafted component used in advanced recipes.
+
+items.HyProTech_Rod_Steel.name = Rod - Steel
+items.HyProTech_Rod_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Rod_Steel.name = Rod - Steel
+server.items.HyProTech_Rod_Steel.description = A crafted component used in advanced recipes.
 
 # Rods Reinforced
 items.HyProTech_Rod_Reinforced_Iron.name = Reinforced Rod - Iron
@@ -612,6 +633,10 @@ items.HyProTech_Bolts_Iron.name = Bolts - Iron
 items.HyProTech_Bolts_Iron.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Bolts_Iron.name = Bolts - Iron
 server.items.HyProTech_Bolts_Iron.description = A crafted component used in advanced recipes.
+items.HyProTech_Bolts_Steel.name = Bolts - Steel
+items.HyProTech_Bolts_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Bolts_Steel.name = Bolts - Steel
+server.items.HyProTech_Bolts_Steel.description = A crafted component used in advanced recipes.
 
 # Strips
 items.HyProTech_Strip_Copper.name = Strip - Copper
@@ -630,6 +655,10 @@ items.HyProTech_Strip_Steel.name = Strip - Steel
 items.HyProTech_Strip_Steel.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Strip_Steel.name = Strip - Steel
 server.items.HyProTech_Strip_Steel.description = A crafted component used in advanced recipes.
+items.HyProTech_Strip_Aluminum.name = Strip - Aluminum
+items.HyProTech_Strip_Aluminum.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Strip_Aluminum.name = Strip - Aluminum
+server.items.HyProTech_Strip_Aluminum.description = A crafted component used in advanced recipes.
 items.HyProTech_Strip_Adamantite.name = Strip - Adamantite
 items.HyProTech_Strip_Adamantite.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Strip_Adamantite.name = Strip - Adamantite
@@ -671,6 +700,10 @@ items.HyProTech_Wire_Copper.name = Wire - Copper
 items.HyProTech_Wire_Copper.description = A crafted component used in advanced recipes.
 server.items.HyProTech_Wire_Copper.name = Wire - Copper
 server.items.HyProTech_Wire_Copper.description = A crafted component used in advanced recipes.
+items.HyProTech_Wire_Aluminum.name = Wire - Aluminum
+items.HyProTech_Wire_Aluminum.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Wire_Aluminum.name = Wire - Aluminum
+server.items.HyProTech_Wire_Aluminum.description = A crafted component used in advanced recipes.
 
 # Gearbox
 items.HyProTech_Gearbox.name = Gearbox
@@ -689,6 +722,47 @@ items.HyProTech_Wastes_Rubber.name = Wastes - Rubber
 items.HyProTech_Wastes_Rubber.description = Wastes - Rubber
 server.items.HyProTech_Wastes_Rubber.name = Wastes - Rubber
 server.items.HyProTech_Wastes_Rubber.description = Wastes - Rubber
+
+
+# Components
+
+# Generators
+items.HyProTech_Generator_Small.name = Generator - Small
+items.HyProTech_Generator_Small.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Generator_Small.name = Generator - Small
+server.items.HyProTech_Generator_Small.description = A crafted component used in advanced recipes.
+items.HyProTech_Generator_Medium.name = Generator - Medium
+items.HyProTech_Generator_Medium.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Generator_Medium.name = Generator - Medium
+server.items.HyProTech_Generator_Medium.description = A crafted component used in advanced recipes.
+
+# Wind Blades
+items.HyProTech_Wind_Blade_Simple.name = Wind Blade - Simple
+items.HyProTech_Wind_Blade_Simple.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Wind_Blade_Simple.name = Wind Blade - Simple
+server.items.HyProTech_Wind_Blade_Simple.description = A crafted component used in advanced recipes.
+items.HyProTech_Wind_Blade_Iron.name = Wind Blade - Iron
+items.HyProTech_Wind_Blade_Iron.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Wind_Blade_Iron.name = Wind Blade - Iron
+server.items.HyProTech_Wind_Blade_Iron.description = A crafted component used in advanced recipes.
+items.HyProTech_Wind_Blade_Aluminum.name = Wind Blade - Aluminum
+items.HyProTech_Wind_Blade_Aluminum.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Wind_Blade_Aluminum.name = Wind Blade - Aluminum
+server.items.HyProTech_Wind_Blade_Aluminum.description = A crafted component used in advanced recipes.
+items.HyProTech_Wind_Blade_Industrial.name = Wind Blade - Industrial
+items.HyProTech_Wind_Blade_Industrial.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Wind_Blade_Industrial.name = Wind Blade - Industrial
+server.items.HyProTech_Wind_Blade_Industrial.description = A crafted component used in advanced recipes.
+
+# Rotors
+items.HyProTech_Rotor_Iron.name = Rotor - Iron
+items.HyProTech_Rotor_Iron.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Rotor_Iron.name = Rotor - Iron
+server.items.HyProTech_Rotor_Iron.description = A crafted component used in advanced recipes.
+items.HyProTech_Rotor_Steel.name = Rotor - Steel
+items.HyProTech_Rotor_Steel.description = A crafted component used in advanced recipes.
+server.items.HyProTech_Rotor_Steel.name = Rotor - Steel
+server.items.HyProTech_Rotor_Steel.description = A crafted component used in advanced recipes.
 
 # Motors Components
 items.HyProTech_Motor_Rotor.name = Motor Rotor

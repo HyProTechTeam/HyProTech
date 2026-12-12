@@ -1,0 +1,22 @@
+{
+  "TimeSeconds": 0,
+  "Input": [
+    {
+      "ItemId": "HyProTech_Ingot_Aluminum",
+      "Quantity": 1
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "HyProTech_Wire_Aluminum",
+    "Quantity": 2
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "HyProTech_Workbench",
+      "Categories": [
+        "HyProTech_Parts"
+      ]
+    }
+  ]
+}

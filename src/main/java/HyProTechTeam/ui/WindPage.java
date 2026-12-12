@@ -345,7 +345,7 @@ public class WindPage extends InteractiveCustomUIPage<WindUpgradeEvent> {
                 String itemId = requirement == null ? "" : requirement.getItemId();
                 int requiredQty = requirement == null ? 0 : Math.max(0, requirement.getQuantity());
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(itemId));
-                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(itemId));
+                update.set(UPGRADE_NAME_IDS[i] + ".Text", UiItemIds.resolveItemDisplayName(itemId));
                 update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requiredQty);
             } else {
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", "");

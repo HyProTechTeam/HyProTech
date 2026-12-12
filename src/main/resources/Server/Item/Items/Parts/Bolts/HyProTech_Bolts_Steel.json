@@ -6,7 +6,7 @@
   "Categories": [
     "Items"
   ],
-  "Model": "Items/PH.blockymodel",
+  "Model": "Items/Models/Parts/Bolts.blockymodel",
   "Texture": "Items/PH.png",
   "Icon": "Icons/ItemsGenerated/PHI.png",
   "PlayerAnimationsId": "Item",

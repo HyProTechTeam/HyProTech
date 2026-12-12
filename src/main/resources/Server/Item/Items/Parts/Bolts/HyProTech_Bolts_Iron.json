@@ -6,9 +6,9 @@
   "Categories": [
     "Items"
   ],
-  "Model": "Items/PH.blockymodel",
-  "Texture": "Items/PH.png",
-  "Icon": "Icons/ItemsGenerated/PHI.png",
+  "Model": "Items/Models/Parts/Bolts.blockymodel",
+  "Texture": "Items/Textures/Materials/Iron_64.png",
+  "Icon": "Icons/ItemsGenerated/Parts/Bolts_Iron.png",
   "PlayerAnimationsId": "Item",
   "IconProperties": {
     "Scale": 1,
