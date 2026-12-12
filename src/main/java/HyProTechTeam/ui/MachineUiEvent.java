@@ -5,11 +5,11 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.simple.IntegerCodec;
 import com.hypixel.hytale.codec.codecs.simple.StringCodec;
 
-/** Carries alloy smelter UI actions and item drag or slot data. */
-public class AlloySmelterUiEvent {
+/** Carries ore crusher UI actions and item drag or slot data. */
+public class MachineUiEvent {
     // Map named UI payload fields to their event properties.
-    public static final BuilderCodec<AlloySmelterUiEvent> CODEC =
-            BuilderCodec.<AlloySmelterUiEvent>builder(AlloySmelterUiEvent.class, AlloySmelterUiEvent::new)
+    public static final BuilderCodec<MachineUiEvent> CODEC =
+            BuilderCodec.<MachineUiEvent>builder(MachineUiEvent.class, MachineUiEvent::new)
                     .append(new KeyedCodec<>("Action", new StringCodec()),
                             (event, value) -> event.action = value,
                             event -> event.action)

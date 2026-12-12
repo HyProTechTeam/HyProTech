@@ -52,7 +52,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Displays crusher status, recipes, inventory interactions and tier upgrades. */
-public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> implements WindowlessPage {
+public class OreCrusherPage extends InteractiveCustomUIPage<MachineUiEvent> implements WindowlessPage {
     private static final String ACTION_UPGRADE = "Upgrade";
     private static final String ACTION_TOGGLE = "ToggleEnabled";
     private static final String ACTION_DRAG_START = "DragStart";
@@ -179,7 +179,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
             Ref<ChunkStore> blockRef,
             ComponentType<ChunkStore, EnergyNodeComponent> energyType,
             ComponentType<ChunkStore, MachineComponent> machineType) {
-        super(playerRef, CustomPageLifetime.CanDismiss, OreCrusherUiEvent.CODEC);
+        super(playerRef, CustomPageLifetime.CanDismiss, MachineUiEvent.CODEC);
         this.blockRef = blockRef;
         this.energyType = energyType;
         this.machineType = machineType;
@@ -214,7 +214,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
 
     /** Routes inventory gestures, recipe actions, machine controls and upgrades. */
     @Override
-    public void handleDataEvent(Ref<EntityStore> playerRef, Store<EntityStore> store, OreCrusherUiEvent data) {
+    public void handleDataEvent(Ref<EntityStore> playerRef, Store<EntityStore> store, MachineUiEvent data) {
         if (data == null || data.getAction() == null) {
             return;
         }
@@ -806,7 +806,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Selects a valid recipe grid entry and resets the requested quantity. */
-    private void handleRecipeSelect(Store<EntityStore> store, OreCrusherUiEvent data) {
+    private void handleRecipeSelect(Store<EntityStore> store, MachineUiEvent data) {
         List<OreCrusherRecipes.RecipeEntry> recipes = OreCrusherRecipes.getRecipes();
         if (recipes.isEmpty()) {
             return;
@@ -1800,7 +1800,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Converts click-based transfers into drag events, retaining a short-lived cursor snapshot. */
-    private boolean handleClickDrop(Store<EntityStore> store, OreCrusherUiEvent data, GridType targetGrid) {
+    private boolean handleClickDrop(Store<EntityStore> store, MachineUiEvent data, GridType targetGrid) {
         if (store == null || data == null || targetGrid == null) {
             return false;
         }
@@ -1818,7 +1818,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
                         || data.getSourceItemGridIndex() != null;
         // When the client supplies source details, pass them straight to the drag handler.
         if (hasExplicitSource) {
-            OreCrusherUiEvent dropEvent = new OreCrusherUiEvent();
+            MachineUiEvent dropEvent = new MachineUiEvent();
             dropEvent.setAction(action);
             dropEvent.setSlotIndex(targetSlot);
             dropEvent.setTarget(data.getTarget());
@@ -1847,7 +1847,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
                 return true;
             }
 
-            OreCrusherUiEvent dropEvent = new OreCrusherUiEvent();
+            MachineUiEvent dropEvent = new MachineUiEvent();
             String sourceSectionId = gridSectionId(cursor.grid);
             Integer sourceGridIndex = gridIndexFor(cursor.grid);
             Integer quantity = cursor.quantity > 0 ? cursor.quantity : null;
@@ -1901,7 +1901,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
             return false;
         }
 
-        OreCrusherUiEvent dropEvent = new OreCrusherUiEvent();
+        MachineUiEvent dropEvent = new MachineUiEvent();
         String sourceSectionId = gridSectionId(snapshot.grid);
         Integer sourceGridIndex = gridIndexFor(snapshot.grid);
         Integer quantity = snapshot.quantity > 0 ? snapshot.quantity : null;
@@ -1969,7 +1969,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
 
 
     /** Resolves source and target slots, performs a transfer or permitted swap, and refreshes UI. */
-    private void handleDrag(Store<EntityStore> store, OreCrusherUiEvent data) {
+    private void handleDrag(Store<EntityStore> store, MachineUiEvent data) {
         boolean updateSent = false;
         try {
             if (store == null || data == null) {
@@ -2250,7 +2250,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Logs drag payload fields used to diagnose client slot and index mismatches. */
-    private void debugDragEvent(Store<EntityStore> store, OreCrusherUiEvent data) {
+    private void debugDragEvent(Store<EntityStore> store, MachineUiEvent data) {
         String msg = "DBG Drag action=" + data.getAction()
                 + " target=" + data.getTarget()
                 + " slotIndex=" + data.getSlotIndex()
@@ -2267,7 +2267,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Logs click payload fields used to diagnose client slot and index mismatches. */
-    private void debugClickEvent(String label, OreCrusherUiEvent data) {
+    private void debugClickEvent(String label, MachineUiEvent data) {
         if (data == null) {
             return;
         }
@@ -2455,7 +2455,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     /** Corrects a reported machine source when its actual stack indicates a different grid. */
     private GridType reconcileSourceGrid(
             GridType sourceGrid,
-            OreCrusherUiEvent data,
+            MachineUiEvent data,
             Inventory inventory,
             ItemContainer machineContainer) {
         if (sourceGrid == null || data == null || machineContainer == null) {
@@ -2541,7 +2541,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Records the available source grid, slot and item from a drag-start event. */
-    private void captureDragSource(OreCrusherUiEvent data) {
+    private void captureDragSource(MachineUiEvent data) {
         if (data == null) {
             return;
         }
@@ -2572,7 +2572,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Records a clicked grid slot as a potential source for a subsequent event. */
-    private void captureClickSource(GridType grid, OreCrusherUiEvent data) {
+    private void captureClickSource(GridType grid, MachineUiEvent data) {
         if (data == null || grid == null) {
             return;
         }
@@ -2616,7 +2616,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Compares event and snapshot item IDs when both are available. */
-    private boolean dragMatchesSnapshot(OreCrusherUiEvent data, DragSnapshot snapshot) {
+    private boolean dragMatchesSnapshot(MachineUiEvent data, DragSnapshot snapshot) {
         if (snapshot == null) {
             return false;
         }
@@ -2655,7 +2655,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     }
 
     /** Resolves the dragged item ID from event fields or the last captured source. */
-    private String resolveEventItemId(OreCrusherUiEvent data) {
+    private String resolveEventItemId(MachineUiEvent data) {
         if (data == null) {
             return null;
         }
@@ -2670,7 +2670,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
     private SlotRef resolvePlayerSourceRef(
             Inventory inventory,
             Integer sourceSlotId,
-            OreCrusherUiEvent data,
+            MachineUiEvent data,
             PlayerIndexMode playerIndexMode) {
         String itemId = resolveEventItemId(data);
         Integer desiredQty = data == null ? null : data.getItemStackQuantity();
@@ -2766,7 +2766,7 @@ public class OreCrusherPage extends InteractiveCustomUIPage<OreCrusherUiEvent> i
 
     /** Infers a missing source grid from the target, source slot and matching item stacks. */
     private GridType inferSourceGrid(
-            OreCrusherUiEvent data,
+            MachineUiEvent data,
             GridType targetGrid,
             Inventory inventory,
             ItemContainer machineContainer) {

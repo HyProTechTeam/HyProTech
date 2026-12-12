@@ -51,7 +51,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Displays alloy-smelter status, recipes, inventory interactions and tier upgrades. */
-public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEvent> implements WindowlessPage {
+public class AlloySmelterPage extends InteractiveCustomUIPage<MachineUiEvent> implements WindowlessPage {
     private static final String ACTION_UPGRADE = "Upgrade";
     private static final String ACTION_TOGGLE = "ToggleEnabled";
     private static final String ACTION_DRAG_START = "DragStart";
@@ -179,7 +179,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
             Ref<ChunkStore> blockRef,
             ComponentType<ChunkStore, EnergyNodeComponent> energyType,
             ComponentType<ChunkStore, MachineComponent> machineType) {
-        super(playerRef, CustomPageLifetime.CanDismiss, AlloySmelterUiEvent.CODEC);
+        super(playerRef, CustomPageLifetime.CanDismiss, MachineUiEvent.CODEC);
         this.blockRef = blockRef;
         this.energyType = energyType;
         this.machineType = machineType;
@@ -214,7 +214,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
 
     /** Routes inventory gestures, recipe actions, machine controls and upgrades. */
     @Override
-    public void handleDataEvent(Ref<EntityStore> playerRef, Store<EntityStore> store, AlloySmelterUiEvent data) {
+    public void handleDataEvent(Ref<EntityStore> playerRef, Store<EntityStore> store, MachineUiEvent data) {
         if (data == null || data.getAction() == null) {
             return;
         }
@@ -622,7 +622,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
             if (visible) {
                 AlloySmelterConfig.Requirement requirement = requirements[i];
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(requirement.getItemId()));
-                update.set(UPGRADE_NAME_IDS[i] + ".Text", formatRequirementName(requirement.getItemId()));
+                update.set(UPGRADE_NAME_IDS[i] + ".Text", UiItemIds.resolveItemDisplayName(requirement.getItemId()));
                 update.set(UPGRADE_QTY_IDS[i] + ".Text", owned[i] + "/" + requirement.getQuantity());
             } else {
                 update.set(UPGRADE_SLOT_IDS[i] + ".ItemId", "");
@@ -795,7 +795,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Selects a valid recipe and resets the requested quantity. */
-    private void handleRecipeSelect(Store<EntityStore> store, AlloySmelterUiEvent data) {
+    private void handleRecipeSelect(Store<EntityStore> store, MachineUiEvent data) {
         List<AlloySmelterRecipes.RecipeEntry> recipes = AlloySmelterRecipes.getRecipes();
         if (recipes.isEmpty()) {
             return;
@@ -2006,7 +2006,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Converts click-based transfers into drag events using a short-lived cursor snapshot. */
-    private boolean handleClickDrop(Store<EntityStore> store, AlloySmelterUiEvent data, GridType targetGrid) {
+    private boolean handleClickDrop(Store<EntityStore> store, MachineUiEvent data, GridType targetGrid) {
         if (store == null || data == null || targetGrid == null) {
             return false;
         }
@@ -2024,7 +2024,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
                         || data.getSourceItemGridIndex() != null;
         // A client-supplied source can be forwarded directly to the drag handler.
         if (hasExplicitSource) {
-            AlloySmelterUiEvent dropEvent = new AlloySmelterUiEvent();
+            MachineUiEvent dropEvent = new MachineUiEvent();
             dropEvent.setAction(action);
             dropEvent.setSlotIndex(targetSlot);
             dropEvent.setTarget(data.getTarget());
@@ -2053,7 +2053,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
                 return true;
             }
 
-            AlloySmelterUiEvent dropEvent = new AlloySmelterUiEvent();
+            MachineUiEvent dropEvent = new MachineUiEvent();
             String sourceSectionId = gridSectionId(cursor.grid);
             Integer sourceGridIndex = gridIndexFor(cursor.grid);
             Integer quantity = cursor.quantity > 0 ? cursor.quantity : null;
@@ -2107,7 +2107,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
             return false;
         }
 
-        AlloySmelterUiEvent dropEvent = new AlloySmelterUiEvent();
+        MachineUiEvent dropEvent = new MachineUiEvent();
         String sourceSectionId = gridSectionId(snapshot.grid);
         Integer sourceGridIndex = gridIndexFor(snapshot.grid);
         Integer quantity = snapshot.quantity > 0 ? snapshot.quantity : null;
@@ -2175,7 +2175,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
 
 
     /** Resolves source and target slots, performs a transfer or permitted swap, and refreshes UI. */
-    private void handleDrag(Store<EntityStore> store, AlloySmelterUiEvent data) {
+    private void handleDrag(Store<EntityStore> store, MachineUiEvent data) {
         boolean updateSent = false;
         try {
             if (store == null || data == null) {
@@ -2456,7 +2456,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Logs drag payload fields used to diagnose slot and index mismatches. */
-    private void debugDragEvent(Store<EntityStore> store, AlloySmelterUiEvent data) {
+    private void debugDragEvent(Store<EntityStore> store, MachineUiEvent data) {
         String msg = "DBG Drag action=" + data.getAction()
                 + " target=" + data.getTarget()
                 + " slotIndex=" + data.getSlotIndex()
@@ -2473,7 +2473,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Logs click payload fields used to diagnose slot and index mismatches. */
-    private void debugClickEvent(String label, AlloySmelterUiEvent data) {
+    private void debugClickEvent(String label, MachineUiEvent data) {
         if (data == null) {
             return;
         }
@@ -2661,7 +2661,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     /** Corrects a reported machine source when the stack indicates a different grid. */
     private GridType reconcileSourceGrid(
             GridType sourceGrid,
-            AlloySmelterUiEvent data,
+            MachineUiEvent data,
             Inventory inventory,
             ItemContainer machineContainer) {
         if (sourceGrid == null || data == null || machineContainer == null) {
@@ -2761,7 +2761,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Records the available source grid, slot and item from a drag-start event. */
-    private void captureDragSource(AlloySmelterUiEvent data) {
+    private void captureDragSource(MachineUiEvent data) {
         if (data == null) {
             return;
         }
@@ -2792,7 +2792,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Records a clicked grid slot as a possible source for a subsequent event. */
-    private void captureClickSource(GridType grid, AlloySmelterUiEvent data) {
+    private void captureClickSource(GridType grid, MachineUiEvent data) {
         if (data == null || grid == null) {
             return;
         }
@@ -2836,7 +2836,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Compares event and snapshot item IDs when both are available. */
-    private boolean dragMatchesSnapshot(AlloySmelterUiEvent data, DragSnapshot snapshot) {
+    private boolean dragMatchesSnapshot(MachineUiEvent data, DragSnapshot snapshot) {
         if (snapshot == null) {
             return false;
         }
@@ -2875,7 +2875,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     }
 
     /** Resolves the dragged item ID from event fields or the captured source. */
-    private String resolveEventItemId(AlloySmelterUiEvent data) {
+    private String resolveEventItemId(MachineUiEvent data) {
         if (data == null) {
             return null;
         }
@@ -2890,7 +2890,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
     private SlotRef resolvePlayerSourceRef(
             Inventory inventory,
             Integer sourceSlotId,
-            AlloySmelterUiEvent data,
+            MachineUiEvent data,
             PlayerIndexMode playerIndexMode) {
         String itemId = resolveEventItemId(data);
         Integer desiredQty = data == null ? null : data.getItemStackQuantity();
@@ -2986,7 +2986,7 @@ public class AlloySmelterPage extends InteractiveCustomUIPage<AlloySmelterUiEven
 
     /** Infers a missing source grid from the target, source slot and matching stacks. */
     private GridType inferSourceGrid(
-            AlloySmelterUiEvent data,
+            MachineUiEvent data,
             GridType targetGrid,
             Inventory inventory,
             ItemContainer machineContainer) {
