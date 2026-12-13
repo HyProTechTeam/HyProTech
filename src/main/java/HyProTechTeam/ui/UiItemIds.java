@@ -67,4 +67,17 @@ final class UiItemIds {
         }
         return name.replace('_', ' ');
     }
+    
+    /** Reads an item's stack limit, falling back to 100 for missing or invalid assets. */
+    public static int getMaxStack(String itemId) {
+        if (itemId == null || itemId.isEmpty()) {
+            return 100;
+        }
+        Item item = Item.getAssetMap().getAsset(itemId);
+        if (item == null || item == Item.UNKNOWN) {
+            return 100;
+        }
+        int max = item.getMaxStack();
+        return max > 0 ? max : 100;
+    }
 }

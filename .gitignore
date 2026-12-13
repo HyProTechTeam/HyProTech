@@ -8,6 +8,8 @@
 /.idea/
 bin/
 build/
+logs/
+telemetry/
 docs/3rd party/
 server/
 /*.log

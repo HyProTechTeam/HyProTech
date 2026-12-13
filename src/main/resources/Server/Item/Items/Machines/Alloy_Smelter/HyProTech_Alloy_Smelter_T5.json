@@ -105,15 +105,24 @@
         "HyProTech:energy_node": {
           "NodeType": "Furnace",
           "Energy": 0,
-          "Capacity": 5000,
-          "MaxTransfer": 5000,
-          "Consumption": 3,
-          "FurnaceBaseConsumption": 3,
+          "Capacity": 52000,
+          "MaxTransfer": 9600,
+          "Consumption": 4800,
+          "FurnaceBaseConsumption": 4800,
           "Progress": 0,
           "ProgressMax": 10000,
           "InputMask": 5,
           "OutputMask": 0,
           "Enabled": true
+        },
+        "HyProTech:machine": {
+          "MachineId": "HyProTech:alloy_smelter",
+          "Tier": 5,
+          "Progress": 0,
+          "ProgressMax": 20,
+          "Enabled": true,
+          "Working": false,
+          "LastAnimTier": 0
         }
       }
     },

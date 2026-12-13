@@ -1,10 +1,8 @@
 package HyProTechTeam.ui;
 
 import HyProTechTeam.BlockComponentCompat;
-import HyProTechTeam.ChunkCompat;
 import HyProTechTeam.HyProTechIds;
 import HyProTechTeam.MachineUpgradeAsset;
-import HyProTechTeam.TieredIdUtil;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
 import HyProTechTeam.energy.EnergyUnits;
@@ -63,7 +61,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
     private static final long FURNACE_HUD_SHOW_GRACE_MS = 250L;
     private static final boolean ENABLE_FURNACE_HUD = false;
 
-    private static int tick_delay = 0;
+    private static int tickDelay = 0;
 
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
     private final ComponentType<ChunkStore, ItemNodeComponent> itemType;
@@ -104,12 +102,11 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             Store<EntityStore> store,
             CommandBuffer<EntityStore> commandBuffer) {
         // Tick delay to save resources for update
-        tick_delay++;
-        if ( tick_delay <= 5 ) {
+        tickDelay++;
+        if (tickDelay <= 5) {
             return;
-        } else {
-            tick_delay = 0;
         }
+        tickDelay = 0;
 
         Player player = chunk.getComponent(entityIndex, Player.getComponentType());
         if (player == null) {
@@ -117,6 +114,9 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         }
 
         Ref<EntityStore> entityRef = chunk.getReferenceTo(entityIndex);
+        if (entityRef == null || !entityRef.isValid()) {
+            return;
+        }
         PlayerRef playerRef = store.getComponent(entityRef, PlayerRef.getComponentType());
         if (playerRef == null) {
             return;
@@ -310,60 +310,50 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             return;
         }
 
-        Store<ChunkStore> chunkStore = world.getChunkStore().getStore();
+        ChunkStore chunkStoreWrapper = world.getChunkStore();
+        Store<ChunkStore> chunkStore = chunkStoreWrapper == null ? null : chunkStoreWrapper.getStore();
+        if (chunkStore == null) {
+            return;
+        }
+
         try {
             // Resolve by world position first for pages whose block can be replaced during upgrades.
             if (page instanceof BatteryPage) {
                 BatteryPage batteryPage = (BatteryPage) page;
-                Vector3i pos = batteryPage.resolveBlockPosition(world);
-                EnergyNodeComponent node = pos == null
-                        ? null
-                        : getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-                if (node == null) {
-                    Ref<ChunkStore> ref = batteryPage.resolveBlockRef(world);
-                    node = chunkStore.getComponent(ref, energyType);
-                }
+                EnergyNodeComponent node = resolveEnergyForPage(world, chunkStore, batteryPage);
                 if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.BATTERY) {
                     batteryPage.update(node);
                 }
             } else if (page instanceof SolarPage) {
                 SolarPage solarPage = (SolarPage) page;
-                Vector3i pos = solarPage.resolveBlockPosition(world);
-                EnergyNodeComponent node = pos == null
-                        ? null
-                        : getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-                if (node == null) {
-                    Ref<ChunkStore> ref = solarPage.resolveBlockRef(world);
-                    node = chunkStore.getComponent(ref, energyType);
-                }
+                EnergyNodeComponent node = resolveEnergyForPage(world, chunkStore, solarPage);
                 if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.SOLAR) {
                     solarPage.update(node);
                 }
             } else if (page instanceof WindPage) {
                 WindPage windPage = (WindPage) page;
-                Vector3i pos = windPage.resolveBlockPosition(world);
-                EnergyNodeComponent node = pos == null
-                        ? null
-                        : getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-                if (node == null) {
-                    Ref<ChunkStore> ref = windPage.resolveBlockRef(world);
-                    node = chunkStore.getComponent(ref, energyType);
-                }
+                EnergyNodeComponent node = resolveEnergyForPage(world, chunkStore, windPage);
                 if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.WIND) {
                     windPage.update(node);
                 }
             } else if (page instanceof CablePage) {
                 // Cable pages read their component directly from the tracked block reference.
                 CablePage cablePage = (CablePage) page;
-                EnergyNodeComponent node = chunkStore.getComponent(cablePage.getBlockRef(), energyType);
-                if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.CABLE) {
-                    cablePage.update(node);
+                Ref<ChunkStore> ref = cablePage.getBlockRef();
+                if (ref != null && ref.isValid()) {
+                    EnergyNodeComponent node = chunkStore.getComponent(ref, energyType);
+                    if (node != null && node.getNodeType() == EnergyNodeComponent.NodeType.CABLE) {
+                        cablePage.update(node);
+                    }
                 }
             } else if (page instanceof ItemCablePage) {
                 ItemCablePage itemCablePage = (ItemCablePage) page;
-                ItemNodeComponent node = chunkStore.getComponent(itemCablePage.getBlockRef(), itemType);
-                if (node != null) {
-                    itemCablePage.update(node);
+                Ref<ChunkStore> ref = itemCablePage.getBlockRef();
+                if (ref != null && ref.isValid()) {
+                    ItemNodeComponent node = chunkStore.getComponent(ref, itemType);
+                    if (node != null) {
+                        itemCablePage.update(node);
+                    }
                 }
             } else if (page instanceof CableUpgradePage) {
                 CableUpgradePage cableUpgradePage = (CableUpgradePage) page;
@@ -381,63 +371,26 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             } else if (page instanceof OreCrusherPage) {
                 // Processing machines display both energy and machine progress components.
                 OreCrusherPage oreCrusherPage = (OreCrusherPage) page;
-                Vector3i pos = oreCrusherPage.resolveBlockPosition(world);
-                EnergyNodeComponent node = pos == null
-                        ? null
-                        : getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-                if (node == null) {
-                    Ref<ChunkStore> ref = oreCrusherPage.resolveBlockRef(world);
-                    node = chunkStore.getComponent(ref, energyType);
-                }
-                if (node != null) {
-                    MachineComponent machine = pos == null
-                            ? null
-                            : getMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
-                    if (machine == null) {
-                        Ref<ChunkStore> ref = oreCrusherPage.resolveBlockRef(world);
-                        machine = chunkStore.getComponent(ref, machineType);
-                    }
+                EnergyNodeComponent node = resolveEnergyForPage(world, chunkStore, oreCrusherPage);
+                MachineComponent machine = resolveMachineForPage(world, chunkStore, oreCrusherPage);
+                if (node != null && machine != null) {
                     oreCrusherPage.update(node, machine);
                 }
             } else if (page instanceof AlloySmelterPage) {
                 AlloySmelterPage alloySmelterPage = (AlloySmelterPage) page;
-                Vector3i pos = alloySmelterPage.resolveBlockPosition(world);
-                EnergyNodeComponent node = pos == null
-                        ? null
-                        : getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-                if (node == null) {
-                    Ref<ChunkStore> ref = alloySmelterPage.resolveBlockRef(world);
-                    node = chunkStore.getComponent(ref, energyType);
-                }
-                if (node != null) {
-                    MachineComponent machine = pos == null
-                            ? null
-                            : getMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
-                    if (machine == null) {
-                        Ref<ChunkStore> ref = alloySmelterPage.resolveBlockRef(world);
-                        machine = chunkStore.getComponent(ref, machineType);
-                    }
-                    alloySmelterPage.update(node, machine);
+                EnergyNodeComponent node = resolveEnergyForPage(world, chunkStore, alloySmelterPage);
+                MachineComponent machine = resolveMachineForPage(world, chunkStore, alloySmelterPage);
+                if (node != null && machine != null) {
+                    alloySmelterPage.update(node, machine, false);
                 }
             } else if (page instanceof QuarryPage) {
                 QuarryPage quarryPage = (QuarryPage) page;
-                Vector3i pos = quarryPage.resolveBlockPosition(world);
-                EnergyNodeComponent node = pos == null
-                        ? null
-                        : getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-                if (node == null) {
-                    Ref<ChunkStore> ref = quarryPage.resolveBlockRef(world);
-                    node = chunkStore.getComponent(ref, energyType);
-                }
+                EnergyNodeComponent node = resolveEnergyForPage(world, chunkStore, quarryPage);
                 if (node != null && EnergyNodeComponent.isMachineLike(node.getNodeType())) {
-                    AreaMachineComponent machine = pos == null
-                            ? null
-                            : getAreaMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
-                    if (machine == null) {
-                        Ref<ChunkStore> ref = quarryPage.resolveBlockRef(world);
-                        machine = chunkStore.getComponent(ref, areaMachineType);
+                    AreaMachineComponent machine = resolveAreaMachineForPage(world, chunkStore, quarryPage);
+                    if (machine != null) {
+                        quarryPage.update(node, machine);
                     }
-                    quarryPage.update(node, machine);
                 }
             }
         } catch (IllegalStateException e) {
@@ -446,13 +399,76 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         }
     }
 
+    private EnergyNodeComponent resolveEnergyForPage(
+            World world,
+            Store<ChunkStore> chunkStore,
+            GenericMachineUi<?> page) {
+        if (world == null || chunkStore == null || page == null || energyType == null) {
+            return null;
+        }
+        Vector3i pos = page.resolveBlockPosition(world);
+        if (pos != null) {
+            EnergyNodeComponent node = getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
+            if (node != null) {
+                return node;
+            }
+        }
+        Ref<ChunkStore> ref = page.resolveBlockRef(world);
+        if (ref == null || !ref.isValid()) {
+            return null;
+        }
+        return chunkStore.getComponent(ref, energyType);
+    }
+
+    private MachineComponent resolveMachineForPage(
+            World world,
+            Store<ChunkStore> chunkStore,
+            GenericMachineUi<?> page) {
+        if (world == null || chunkStore == null || page == null || machineType == null) {
+            return null;
+        }
+        Vector3i pos = page.resolveBlockPosition(world);
+        if (pos != null) {
+            MachineComponent machine = getMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
+            if (machine != null) {
+                return machine;
+            }
+        }
+        Ref<ChunkStore> ref = page.resolveBlockRef(world);
+        if (ref == null || !ref.isValid()) {
+            return null;
+        }
+        return chunkStore.getComponent(ref, machineType);
+    }
+
+    private AreaMachineComponent resolveAreaMachineForPage(
+            World world,
+            Store<ChunkStore> chunkStore,
+            GenericMachineUi<?> page) {
+        if (world == null || chunkStore == null || page == null || areaMachineType == null) {
+            return null;
+        }
+        Vector3i pos = page.resolveBlockPosition(world);
+        if (pos != null) {
+            AreaMachineComponent machine = getAreaMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
+            if (machine != null) {
+                return machine;
+            }
+        }
+        Ref<ChunkStore> ref = page.resolveBlockRef(world);
+        if (ref == null || !ref.isValid()) {
+            return null;
+        }
+        return chunkStore.getComponent(ref, areaMachineType);
+    }
+
     /** Requests dismissal when the page can no longer safely resolve its block. */
     private void dismissCustomPage(Player player, PlayerRef playerRef, Store<EntityStore> store) {
         if (player == null || playerRef == null) {
             return;
         }
         Ref<EntityStore> playerEntityRef = playerRef.getReference();
-        if (playerEntityRef == null) {
+        if (playerEntityRef == null || !playerEntityRef.isValid()) {
             return;
         }
         try {
@@ -592,10 +608,16 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
                 continue;
             }
             ProcessingBenchWindow benchWindow = (ProcessingBenchWindow) window;
-            if (benchWindow.getBlockType() != null
-                    && TieredIdUtil.isTieredId(
-                            benchWindow.getBlockType().getId(),
-                            HyProTechIds.BLOCK_ELECTRIC_FURNACE)) {
+            if (benchWindow.getBlockType() == null || benchWindow.getBlockType().getId() == null) {
+                continue;
+            }
+            String blockId = benchWindow.getBlockType().getId();
+            MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+            if (asset != null && HyProTechIds.BLOCK_ELECTRIC_FURNACE.equalsIgnoreCase(asset.getBaseBlockId())) {
+                return benchWindow;
+            }
+            if (HyProTechIds.BLOCK_ELECTRIC_FURNACE.equalsIgnoreCase(
+                    MachineUpgradeAsset.extractCleanBlockId(blockId))) {
                 return benchWindow;
             }
         }
@@ -736,7 +758,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
         int localX = ChunkUtil.localCoordinate((long) x);
         int localZ = ChunkUtil.localCoordinate((long) z);
-        int blockIndex = ChunkCompat.indexBlockInColumn(localX, y, localZ);
+        int blockIndex = BlockComponentCompat.index(localX, y, localZ);
 
         IntOpenHashSet set = visited.get(chunkIndex);
         if (set == null) {
@@ -772,10 +794,7 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             int y,
             int z,
             ComponentType<ChunkStore, T> type) {
-        if (world == null) {
-            return null;
-        }
-        if (type == null) {
+        if (world == null || type == null) {
             return null;
         }
         if (y < ChunkUtil.MIN_Y || y >= ChunkUtil.HEIGHT) {

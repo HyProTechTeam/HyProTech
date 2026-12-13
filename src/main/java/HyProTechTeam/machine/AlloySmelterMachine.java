@@ -1,24 +1,33 @@
 package HyProTechTeam.machine;
 
 import HyProTechTeam.BlockIdUtil;
+import HyProTechTeam.HyProTechComponents;
 import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
-import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.doctorreborn.hytale.api.energy.v1.EnergyStorage;
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.math.util.ChunkUtil;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.MaterialQuantity;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
-import com.doctorreborn.hytale.api.energy.v1.EnergyStorage;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
-/** Implements the alloy smelter's tier settings, energy use, and processing cycle. */
-public final class AlloySmelterMachine implements MachineDefinition {
+/** Implements the alloy smelter's prototype-driven tier settings, energy use, and processing cycle. */
+public final class AlloySmelterMachine extends MasterMachine {
     public static final String ID = "HyProTech:alloy_smelter";
     private static final short INPUT_SLOT_START = 0;
     private static final int INPUT_SLOT_COUNT = AlloySmelterConfig.INPUT_SLOT_COUNT;
     private static final short OUTPUT_SLOT_START = (short) INPUT_SLOT_COUNT;
     private static final int OUTPUT_SLOT_COUNT = AlloySmelterConfig.OUTPUT_SLOT_COUNT;
+    private static final int DEFAULT_PROCESSING_TICKS = 200;
 
     /** Returns the registry ID for this machine definition. */
     @Override
@@ -26,41 +35,70 @@ public final class AlloySmelterMachine implements MachineDefinition {
         return ID;
     }
 
-    /** Accepts the machine's base, tiered, and state block IDs. */
+    /** Accepts the machine's base, tiered, and state block IDs via MachineUpgradeAsset or BlockIdUtil. */
     @Override
     public boolean matchesBlockId(String blockId) {
-        return TieredIdUtil.isTieredId(blockId, HyProTechIds.BLOCK_ALLOY_SMELTER)
-                || isIdOrState(blockId, HyProTechIds.BLOCK_ALLOY_SMELTER);
+        if (blockId == null || blockId.isEmpty()) {
+            return false;
+        }
+        MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+        if (asset != null && HyProTechIds.BLOCK_ALLOY_SMELTER.equalsIgnoreCase(asset.getBaseBlockId())) {
+            return true;
+        }
+        return isIdOrState(blockId, HyProTechIds.BLOCK_ALLOY_SMELTER);
     }
 
-    /** Creates machine state at the minimum tier with its initial processing delay. */
+    /** Creates machine state at tier 0 using the base block prototype when available. */
     @Override
     public MachineComponent createMachineComponent() {
-        MachineComponent component = new MachineComponent();
-        component.setMachineId(ID);
-        component.setTier(AlloySmelterConfig.MIN_TIER);
-        component.setProgressMax(AlloySmelterConfig.getProcessingDelayTicks(AlloySmelterConfig.MIN_TIER));
+        BlockType baseType = resolveBlockTypeById(HyProTechIds.BLOCK_ALLOY_SMELTER);
+        Holder<ChunkStore> protoHolder = baseType == null ? null : baseType.getBlockEntity();
+        MachineComponent protoMachine = (protoHolder != null && HyProTechComponents.MACHINE != null)
+                ? protoHolder.getComponent(HyProTechComponents.MACHINE)
+                : null;
+
+        MachineComponent component = protoMachine != null
+                ? (MachineComponent) protoMachine.cloneSerializable()
+                : new MachineComponent();
+
+        if (component.getMachineId().isEmpty()) {
+            component.setMachineId(ID);
+        }
+        component.setTier(0);
+        if (component.getProgressMax() <= 0) {
+            component.setProgressMax(DEFAULT_PROCESSING_TICKS);
+        }
         return component;
     }
 
-    /** Creates the initial machine energy node using tier-specific configuration. */
+    /** Creates the initial machine energy node using the base block prototype when available. */
     @Override
     public EnergyNodeComponent createEnergyNode() {
-        EnergyNodeComponent node = new EnergyNodeComponent();
+        BlockType baseType = resolveBlockTypeById(HyProTechIds.BLOCK_ALLOY_SMELTER);
+        Holder<ChunkStore> protoHolder = baseType == null ? null : baseType.getBlockEntity();
+        EnergyNodeComponent protoEnergy = (protoHolder != null && HyProTechComponents.ENERGY != null)
+                ? protoHolder.getComponent(HyProTechComponents.ENERGY)
+                : null;
+
+        EnergyNodeComponent node = protoEnergy != null
+                ? (EnergyNodeComponent) protoEnergy.cloneSerializable()
+                : new EnergyNodeComponent();
+
         node.setNodeType(EnergyNodeComponent.NodeType.MACHINE);
-        node.setCapacity(AlloySmelterConfig.getCapacityForTier(AlloySmelterConfig.MIN_TIER));
-        node.setMaxTransfer(AlloySmelterConfig.getMaxTransferForTier(AlloySmelterConfig.MIN_TIER));
-        node.setConsumption(AlloySmelterConfig.getConsumptionPerSecond(AlloySmelterConfig.MIN_TIER));
         node.setInputMask(EnergySide.ALL_MASK);
         node.setOutputMask(EnergySide.ALL_MASK);
         return node;
     }
 
-    /** Reconciles the machine and energy node with the current tier configuration. */
+    /** Reconciles the machine and energy node with defaults without reading legacy tier tables. */
     @Override
     public void configureDefaults(MachineComponent machine, EnergyNodeComponent energy) {
+        super.configureDefaults(machine, energy);
         if (machine == null || energy == null) {
             return;
+        }
+        if (machine.getMachineId().isEmpty()) {
+            machine.setMachineId(ID);
         }
         if (energy.getNodeType() != EnergyNodeComponent.NodeType.MACHINE) {
             energy.setNodeType(EnergyNodeComponent.NodeType.MACHINE);
@@ -71,40 +109,102 @@ public final class AlloySmelterMachine implements MachineDefinition {
         if (energy.getOutputMask() != EnergySide.ALL_MASK) {
             energy.setOutputMask(EnergySide.ALL_MASK);
         }
-        // Apply tier settings and clamp stored energy if the configured capacity shrinks.
-        int tier = AlloySmelterConfig.clampTier(machine.getTier());
-        if (machine.getTier() != tier) {
-            machine.setTier(tier);
+        if (machine.getProgressMax() <= 0) {
+            machine.setProgressMax(DEFAULT_PROCESSING_TICKS);
         }
-        int capacity = AlloySmelterConfig.getCapacityForTier(tier);
-        if (energy.getCapacity() != capacity) {
-            energy.setCapacity(capacity);
-            if (energy.getEnergy() > capacity) {
-                energy.setEnergy(capacity);
+    }
+
+    /** Synchronizes tier and prototype-defined stats from the loaded block in the world. */
+    private boolean applyPrototypeSettings(
+            BlockType originBlockType,
+            MachineComponent machine,
+            EnergyNodeComponent energy) {
+        if (machine == null || energy == null) {
+            return false;
+        }
+        boolean changed = false;
+
+        int resolvedTier = resolveTierFromBlockType(originBlockType);
+        if (resolvedTier >= 0 && machine.getTier() != resolvedTier) {
+            machine.setTier(resolvedTier);
+            changed = true;
+        }
+
+        Holder<ChunkStore> protoHolder = originBlockType == null ? null : originBlockType.getBlockEntity();
+        if (protoHolder != null) {
+            if (HyProTechComponents.ENERGY != null) {
+                EnergyNodeComponent protoEnergy = protoHolder.getComponent(HyProTechComponents.ENERGY);
+                if (protoEnergy != null) {
+                    int protoCap = protoEnergy.getCapacity();
+                    if (protoCap > 0 && energy.getCapacity() != protoCap) {
+                        energy.setCapacity(protoCap);
+                        if (energy.getEnergy() > protoCap) {
+                            energy.setEnergy(protoCap);
+                        }
+                        changed = true;
+                    }
+                    int protoConsumption = protoEnergy.getConsumption();
+                    if (protoConsumption > 0 && energy.getConsumption() != protoConsumption) {
+                        energy.setConsumption(protoConsumption);
+                        changed = true;
+                    }
+                    int protoTransfer = protoEnergy.getMaxTransfer();
+                    if (protoTransfer > 0 && energy.getMaxTransfer() != protoTransfer) {
+                        energy.setMaxTransfer(protoTransfer);
+                        changed = true;
+                    }
+                }
+            }
+            if (HyProTechComponents.MACHINE != null) {
+                MachineComponent protoMachine = protoHolder.getComponent(HyProTechComponents.MACHINE);
+                if (protoMachine != null) {
+                    int protoProgressMax = protoMachine.getProgressMax();
+                    if (protoProgressMax > 0 && machine.getProgressMax() != protoProgressMax) {
+                        machine.setProgressMax(protoProgressMax);
+                        if (machine.getProgress() > protoProgressMax) {
+                            machine.setProgress(0);
+                        }
+                        changed = true;
+                    }
+                }
             }
         }
-        int consumption = AlloySmelterConfig.getConsumptionPerSecond(tier);
-        if (energy.getConsumption() != consumption) {
-            energy.setConsumption(consumption);
-        }
-        int maxTransfer = AlloySmelterConfig.getMaxTransferForTier(tier);
-        if (energy.getMaxTransfer() != maxTransfer) {
-            energy.setMaxTransfer(maxTransfer);
-        }
-        // Keep the machine and energy progress fields synchronized for consumers such as UI.
-        int desiredProgressMax = AlloySmelterConfig.getProcessingDelayTicks(tier);
-        if (machine.getProgressMax() != desiredProgressMax) {
-            machine.setProgressMax(desiredProgressMax);
-            if (machine.getProgress() > desiredProgressMax) {
-                machine.setProgress(0);
-            }
-        }
-        if (energy.getProgressMax() != desiredProgressMax) {
-            energy.setProgressMax(desiredProgressMax);
+
+/*         if (energy.getProgressMax() != machine.getProgressMax()) {
+            energy.setProgressMax(machine.getProgressMax());
+            changed = true;
         }
         if (energy.getProgress() != machine.getProgress()) {
             energy.setProgress(machine.getProgress());
+            changed = true;
+        } */
+        return changed;
+    }
+
+    private int resolveTierFromBlockType(BlockType blockType) {
+        if (blockType == null || blockType.getId() == null) {
+            return -1;
         }
+        String blockId = blockType.getId();
+        MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+        if (asset != null) {
+            int tier = asset.resolveTierFromBlockId(blockId);
+            if (tier >= 0) {
+                return tier;
+            }
+        }
+        return getProtoTier(blockType, HyProTechComponents.MACHINE);
+    }
+
+    private static BlockType resolveBlockTypeById(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return null;
+        }
+        int index = BlockType.getAssetMap().getIndex(blockId);
+        if (index == Integer.MIN_VALUE) {
+            return null;
+        }
+        return BlockType.getAssetMap().getAsset(index);
     }
 
     /** Validates input and output space, consumes energy, and advances one processing tick. */
@@ -119,7 +219,6 @@ public final class AlloySmelterMachine implements MachineDefinition {
             return false;
         }
 
-        // Record relevant values before configuration so changed settings can be persisted.
         int beforeProgress = machine.getProgress();
         int beforeProgressMax = machine.getProgressMax();
         int beforeTier = machine.getTier();
@@ -128,6 +227,17 @@ public final class AlloySmelterMachine implements MachineDefinition {
         int beforeMaxTransfer = energy.getMaxTransfer();
 
         configureDefaults(machine, energy);
+
+        World world = context.getWorld();
+        BlockType originBlockType = null;
+        if (world != null) {
+            long chunkIndex = ChunkUtil.indexChunkFromBlock(context.getX(), context.getZ());
+            BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+            if (accessor != null) {
+                originBlockType = accessor.getBlockType(context.getX(), context.getY(), context.getZ());
+            }
+        }
+        applyPrototypeSettings(originBlockType, machine, energy);
 
         boolean changed = beforeProgress != machine.getProgress()
                 || beforeProgressMax != machine.getProgressMax()
@@ -170,7 +280,7 @@ public final class AlloySmelterMachine implements MachineDefinition {
             return changed;
         }
 
-        int tier = AlloySmelterConfig.clampTier(machine.getTier());
+        int tier = Math.max(0, machine.getTier());
         String primaryInputId = resolvePrimaryInputId(recipe);
         if (!canFitOutputs(container, recipe, tier, primaryInputId)) {
             if (changed) {
@@ -198,16 +308,19 @@ public final class AlloySmelterMachine implements MachineDefinition {
                 cost = 1;
             }
         }
+
         // Try the transactional adapter first; fall back to the node's stored amount.
-        if (cost > 0 && !consumeEnergy(context.getEnergyStorage(), cost)) {
-            int available = energy.getEnergy();
-            if (available >= cost) {
-                energy.setEnergy(available - cost);
-            } else {
-                if (changed) {
-                    context.markDirty();
+        if (cost > 0) {
+            boolean consumed = consumeEnergy(context.getEnergyStorage(), cost);
+            if (!consumed) {
+                int available = energy.getEnergy();
+                if (available < cost) {
+                    if (changed) {
+                        context.markDirty();
+                    }
+                    return changed;
                 }
-                return changed;
+                energy.setEnergy(available - cost);
             }
         }
 
@@ -216,7 +329,6 @@ public final class AlloySmelterMachine implements MachineDefinition {
         int progress = machine.getProgress() + 1;
         if (progress < progressMax) {
             machine.setProgress(progress);
-            changed = true;
             context.markDirty();
             return true;
         }
@@ -226,7 +338,7 @@ public final class AlloySmelterMachine implements MachineDefinition {
         boolean outputAdded = applyOutputs(container, recipe, tier, primaryInputId);
         if (outputAdded) {
             consumeInputs(container, recipe);
-            MachineItemAccess.markContainerDirty(context.getWorld(), context.getX(), context.getY(), context.getZ());
+            MachineItemAccess.markContainerDirty(world, context.getX(), context.getY(), context.getZ());
             changed = true;
         }
         context.markDirty();
@@ -290,7 +402,8 @@ public final class AlloySmelterMachine implements MachineDefinition {
                 if (stack == null || ItemStack.isEmpty(stack)) {
                     continue;
                 }
-                if (!stack.getItemId().equalsIgnoreCase(input.getItemId())) {
+                String stackId = stack.getItemId();
+                if (stackId == null || !stackId.equalsIgnoreCase(input.getItemId())) {
                     continue;
                 }
                 int remove = Math.min(remaining, stack.getQuantity());
@@ -311,7 +424,8 @@ public final class AlloySmelterMachine implements MachineDefinition {
             if (stack == null || ItemStack.isEmpty(stack)) {
                 continue;
             }
-            if (itemId.equalsIgnoreCase(stack.getItemId())) {
+            String stackId = stack.getItemId();
+            if (stackId != null && itemId.equalsIgnoreCase(stackId)) {
                 total += stack.getQuantity();
             }
         }
@@ -376,7 +490,6 @@ public final class AlloySmelterMachine implements MachineDefinition {
                 continue;
             }
             int qty = Math.max(1, output.getQuantity());
-            ItemStack stack = new ItemStack(output.getItemId(), qty);
             boolean placed = false;
             for (int i = 0; i < OUTPUT_SLOT_COUNT; i++) {
                 short slot = (short) (OUTPUT_SLOT_START + i);
@@ -384,9 +497,11 @@ public final class AlloySmelterMachine implements MachineDefinition {
                     continue;
                 }
                 ItemStack existing = container.getItemStack(slot);
-                if (existing != null && !ItemStack.isEmpty(existing)
-                        && !existing.getItemId().equalsIgnoreCase(output.getItemId())) {
-                    continue;
+                if (existing != null && !ItemStack.isEmpty(existing)) {
+                    String existingId = existing.getItemId();
+                    if (existingId != null && !existingId.equalsIgnoreCase(output.getItemId())) {
+                        continue;
+                    }
                 }
                 if (addToOutputSlots(container, output.getItemId(), qty)) {
                     placed = true;
@@ -417,10 +532,10 @@ public final class AlloySmelterMachine implements MachineDefinition {
             int tier,
             String inputItemId,
             boolean rollBonuses) {
-        List<MaterialQuantity> list = new java.util.ArrayList<>();
+        List<MaterialQuantity> list = new ArrayList<>();
+        // Temporary stub: keep reading output multiplier and bonus drops from AlloySmelterConfig until migrated.
         int multiplier = Math.max(1, AlloySmelterConfig.getOutputMultiplierForTier(tier));
 
-        // Support both the legacy single output and the newer output array.
         MaterialQuantity[] outputs = recipe.outputs;
         if (outputs == null || outputs.length == 0) {
             list.add(new MaterialQuantity(
@@ -441,12 +556,11 @@ public final class AlloySmelterMachine implements MachineDefinition {
 
         List<AlloySmelterConfig.BonusDrop> bonuses =
                 AlloySmelterConfig.getBonusDropsForInput(inputItemId);
-        if (bonuses.isEmpty()) {
+        if (bonuses == null || bonuses.isEmpty()) {
             return list;
         }
 
-        // Capacity checks include eligible bonuses; actual processing rolls their chances.
-        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         for (AlloySmelterConfig.BonusDrop bonus : bonuses) {
             if (bonus == null) {
                 continue;

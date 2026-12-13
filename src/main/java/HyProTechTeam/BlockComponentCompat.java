@@ -9,7 +9,6 @@ import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.math.vector.Vector3i;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
-import com.hypixel.hytale.server.core.universe.world.chunk.ChunkColumn;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockComponentSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
@@ -17,19 +16,16 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 
 /**
- * 0.7.5 compatibility wrapper for per-block components.
+ * 0.8.x compatibility wrapper for per-block components.
  *
- * <p>Hytale replaced the chunk-wide, {@code int}-keyed {@code BlockComponentChunk} store with
- * per-section {@link BlockComponentSection}s keyed by a 15-bit section-local index
- * ({@code ChunkUtil.indexBlock}). This class re-creates the read/write operations HyProTech used to
- * call on {@code BlockComponentChunk} ({@code getComponent}, {@code storeEntityHolder},
- * {@code getEntityReference}, {@code markNeedsSaving}, ...) on top of the new storage.</p>
- *
- * <p>Read access goes through {@link SectionReader#getBlockComponentHolder(int, int, int)}, which
- * returns a <em>copy</em>; writing must therefore go back through the section (or through the
- * block's ECS reference when one is loaded) — {@link #put} handles both.</p>
+ * <p>Hytale replaced the chunk-wide, {@code int}-keyed {@code BlockComponentChunk} store and the
+ * deprecated {@code ChunkColumn} component with per-section {@link BlockComponentSection}s indexed
+ * directly through {@link ChunkStore#getChunkSectionReference(int, int, int)}.</p>
  */
 public final class BlockComponentCompat {
+
+    private static final int MIN_SECTION_Y = ChunkUtil.MIN_Y >> ChunkUtil.BITS;
+    private static final int MAX_SECTION_Y = (ChunkUtil.HEIGHT - 1) >> ChunkUtil.BITS;
 
     private BlockComponentCompat() {
     }
@@ -47,9 +43,6 @@ public final class BlockComponentCompat {
         try {
             return new SectionReader(chunkStore).getBlockComponentHolder(x, y, z);
         } catch (IllegalStateException ex) {
-            // 0.7.5's copyBlockHolder validates the stored Ref and throws when the block entity was
-            // removed/unloaded in the meantime. Treat that as "no components"; callers recreate on
-            // demand (the old API returned null in this situation too).
             return null;
         }
     }
@@ -153,18 +146,7 @@ public final class BlockComponentCompat {
         }
     }
 
-    /**
-     * Finds the world position of the block owning the given block-entity reference.
-     *
-     * <p>0.7.5 keeps no reverse {@code Ref -> block index} lookup (the old
-     * {@code BlockComponentChunk.getEntityReferences()} map is gone), so this scans the loaded
-     * chunks' sections with {@link #forEachBlock}. That is the only way to see both storage forms:
-     * a block whose components are a section {@link Holder}, and a block whose components live on
-     * its block-entity {@link Ref} (which is how HyProTech's own blocks are stored).</p>
-     *
-     * <p>TODO(0.7.5): replace with an engine reverse lookup if one is ever exposed; this scan is
-     * O(loaded sections) and is intended for low-frequency callers such as UI page creation.</p>
-     */
+    /** Finds the world position of the block owning the given block-entity reference. */
     public static Vector3i findBlockPosition(World world, Ref<ChunkStore> blockRef) {
         if (world == null || blockRef == null || !blockRef.isValid()) {
             return null;
@@ -216,7 +198,7 @@ public final class BlockComponentCompat {
             return null;
         }
         Ref<ChunkStore> sectionRef = new SectionReader(chunkStore).sectionAt(x, y, z);
-        if (sectionRef == null) {
+        if (sectionRef == null || !sectionRef.isValid()) {
             return null;
         }
         return store.getComponent(sectionRef, BlockComponentSection.getComponentType());
@@ -224,32 +206,21 @@ public final class BlockComponentCompat {
 
     // ---------------------------------------------------- column index helpers
 
-    /** Shift of the world Y inside an absolute-in-column block index. */
     private static final int COLUMN_BITS = 10;
 
-    /**
-     * Absolute-in-column block index: {@code (worldY << 10) | (localZ << 5) | localX}.
-     *
-     * <p>This is the Feb-2026 {@code ChunkUtil.indexBlockInColumn(x, y, z)} layout (absolute world
-     * Y) the mod's chunk-level code was written against. 0.7.5's {@code ChunkUtil.indexBlock} is a
-     * section-local index, so code that keeps per-column indices uses this helper instead.</p>
-     */
     public static int index(int localX, int worldY, int localZ) {
         return (worldY << COLUMN_BITS) | ((localZ & ChunkUtil.SIZE_MASK) << ChunkUtil.BITS)
                 | (localX & ChunkUtil.SIZE_MASK);
     }
 
-    /** Local X (0..31) of an absolute-in-column block index. */
     public static int localX(int blockIndex) {
         return blockIndex & ChunkUtil.SIZE_MASK;
     }
 
-    /** Absolute world Y of an absolute-in-column block index. */
     public static int localY(int blockIndex) {
         return blockIndex >>> COLUMN_BITS;
     }
 
-    /** Local Z (0..31) of an absolute-in-column block index. */
     public static int localZ(int blockIndex) {
         return (blockIndex >>> ChunkUtil.BITS) & ChunkUtil.SIZE_MASK;
     }
@@ -270,23 +241,27 @@ public final class BlockComponentCompat {
     }
 
     /**
-     * Enumerates the blocks that have components in one loaded chunk column.
-     *
-     * <p>Replacement for the removed {@code BlockComponentChunk.getEntityHolders()} +
-     * {@code getEntityReferences()} iteration: walks the chunk's {@link ChunkColumn} sections and
-     * reports every holder entry and every block-entity reference, converting the section-local
-     * index back to an absolute-in-column index ({@link #index(int, int, int)}).</p>
+     * Enumerates the blocks that have components in one loaded chunk column by walking all
+     * vertical sections directly through {@link ChunkStore#getChunkSectionReference(int, int, int)}.
      */
     public static void forEachBlock(
             Store<ChunkStore> store, Ref<ChunkStore> chunkRef, BlockVisitor visitor) {
         if (store == null || chunkRef == null || !chunkRef.isValid() || visitor == null) {
             return;
         }
-        ChunkColumn column = store.getComponent(chunkRef, ChunkColumn.getComponentType());
-        if (column == null) {
+        ChunkStore chunkStore = store.getExternalData();
+        if (chunkStore == null) {
             return;
         }
-        for (Ref<ChunkStore> sectionRef : column.getSections()) {
+        WorldChunk worldChunk = store.getComponent(chunkRef, WorldChunk.getComponentType());
+        if (worldChunk == null) {
+            return;
+        }
+        int chunkX = worldChunk.getX();
+        int chunkZ = worldChunk.getZ();
+
+        for (int sectionY = MIN_SECTION_Y; sectionY <= MAX_SECTION_Y; sectionY++) {
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReference(chunkX, sectionY, chunkZ);
             if (sectionRef == null || !sectionRef.isValid()) {
                 continue;
             }
@@ -296,14 +271,11 @@ public final class BlockComponentCompat {
                 continue;
             }
             ChunkSection chunkSection = store.getComponent(sectionRef, ChunkSection.getComponentType());
-            if (chunkSection == null) {
-                continue;
-            }
+            int baseSectionY = chunkSection != null ? chunkSection.getY() : sectionY;
 
             Short2ObjectMap<Holder<ChunkStore>> holders = section.getBlockHolders();
-            int holderCount = holders.size();
-            if (holderCount > 0) {
-                // Snapshot the entries: the visitor may add/remove components while it runs.
+            if (holders != null && !holders.isEmpty()) {
+                int holderCount = holders.size();
                 short[] keys = new short[holderCount];
                 Holder<ChunkStore>[] values = new Holder[holderCount];
                 int index = 0;
@@ -313,20 +285,15 @@ public final class BlockComponentCompat {
                     index++;
                 }
                 for (int i = 0; i < index; i++) {
-                    visitor.visit(absoluteIndex(chunkSection, keys[i]), values[i], null);
+                    visitor.visit(absoluteIndex(baseSectionY, keys[i]), values[i], null);
                 }
             }
 
-            // 0.7.5 exposes no read-only accessor for the block references; takeBlockReferences()
-            // is the only enumeration route. It copies the map and clears the section's, so put it
-            // straight back with loadBlockReference(), which does not mark anything dirty.
-            // TODO(0.7.5): replace with an engine reference iterator if one is ever exposed.
             Short2ObjectMap<Ref<ChunkStore>> references = section.takeBlockReferences();
             if (references == null) {
                 continue;
             }
             try {
-                // Put the references back first (loadBlockReference does not mark anything dirty).
                 for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
                     Ref<ChunkStore> blockRef = entry.getValue();
                     if (blockRef != null && blockRef.isValid()) {
@@ -334,12 +301,9 @@ public final class BlockComponentCompat {
                     }
                 }
                 for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
-                    visitor.visit(absoluteIndex(chunkSection, entry.getShortKey()), null, entry.getValue());
+                    visitor.visit(absoluteIndex(baseSectionY, entry.getShortKey()), null, entry.getValue());
                 }
             } finally {
-                // takeBlockReferences() clears the live map; if the visitor throws we must not
-                // orphan every block entity of this section. Restore any reference that is still
-                // valid and no longer registered.
                 for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
                     Ref<ChunkStore> blockRef = entry.getValue();
                     if (blockRef != null && blockRef.isValid()
@@ -351,11 +315,11 @@ public final class BlockComponentCompat {
         }
     }
 
-    private static int absoluteIndex(ChunkSection chunkSection, short sectionBlockIndex) {
+    private static int absoluteIndex(int sectionY, short sectionBlockIndex) {
         int localX = sectionBlockIndex & ChunkUtil.SIZE_MASK;
         int localZ = (sectionBlockIndex >>> ChunkUtil.BITS) & ChunkUtil.SIZE_MASK;
         int localY = (sectionBlockIndex >>> COLUMN_BITS) & ChunkUtil.SIZE_MASK;
-        int worldY = chunkSection.getY() * ChunkUtil.SIZE + localY;
+        int worldY = sectionY * ChunkUtil.SIZE + localY;
         return index(localX, worldY, localZ);
     }
 
@@ -372,16 +336,15 @@ public final class BlockComponentCompat {
             return 0;
         }
         Store<ChunkStore> store = chunkStore.getStore();
-        Ref<ChunkStore> chunkRef = chunkStore.getChunkReference(chunkIndex);
-        if (store == null || chunkRef == null || !chunkRef.isValid()) {
+        if (store == null) {
             return 0;
         }
-        ChunkColumn column = store.getComponent(chunkRef, ChunkColumn.getComponentType());
-        if (column == null) {
-            return 0;
-        }
+        int chunkX = ChunkUtil.xOfChunkIndex(chunkIndex);
+        int chunkZ = ChunkUtil.zOfChunkIndex(chunkIndex);
         int removed = 0;
-        for (Ref<ChunkStore> sectionRef : column.getSections()) {
+
+        for (int sectionY = MIN_SECTION_Y; sectionY <= MAX_SECTION_Y; sectionY++) {
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReference(chunkX, sectionY, chunkZ);
             if (sectionRef == null || !sectionRef.isValid()) {
                 continue;
             }
@@ -424,11 +387,6 @@ public final class BlockComponentCompat {
 
     // --------------------------------------------------------------- chunk view
 
-    /**
-     * Adapter around one loaded chunk column that re-creates the operations the mod used to call on
-     * the removed {@code BlockComponentChunk}. Block indices passed to its methods are
-     * absolute-in-column indices ({@link #index(int, int, int)}).
-     */
     public static final class ChunkView {
         private final World world;
         private final ChunkStore chunkStore;
@@ -454,7 +412,6 @@ public final class BlockComponentCompat {
             this.chunkIndex = chunkIndex;
         }
 
-        /** Returns a view for the given loaded chunk column, or {@code null} when it is not loaded. */
         public static ChunkView of(World world, long chunkIndex) {
             if (world == null) {
                 return null;
@@ -476,7 +433,6 @@ public final class BlockComponentCompat {
                     chunkIndex);
         }
 
-        /** Returns a view for the given loaded chunk column, or {@code null} when it is not loaded. */
         public static ChunkView of(World world, int chunkX, int chunkZ) {
             return of(world, ChunkUtil.indexChunk(chunkX, chunkZ));
         }
@@ -513,7 +469,6 @@ public final class BlockComponentCompat {
             return sectionAt(sectionY(blockIndex));
         }
 
-        /** Reads a block component (block entity first, then the section holder). */
         public <T extends Component<ChunkStore>> T getComponent(
                 int blockIndex, ComponentType<ChunkStore, T> type) {
             if (type == null) {
@@ -532,13 +487,11 @@ public final class BlockComponentCompat {
             return holder == null ? null : holder.getComponent(type);
         }
 
-        /** The block's per-section holder, or {@code null} when a block entity owns its components. */
         public Holder<ChunkStore> getEntityHolder(int blockIndex) {
             BlockComponentSection section = sectionFor(blockIndex);
             return section == null ? null : section.getBlockHolder(sectionIndex(blockIndex));
         }
 
-        /** The block's ECS reference, or {@code null} when it has no block entity. */
         public Ref<ChunkStore> getEntityReference(int blockIndex) {
             BlockComponentSection section = sectionFor(blockIndex);
             return section == null ? null : section.getBlockReference(sectionIndex(blockIndex));
@@ -551,7 +504,6 @@ public final class BlockComponentCompat {
             }
         }
 
-        /** Stores (replaces) the per-section holder for the block (old storeEntityHolder). */
         public void storeEntityHolder(int blockIndex, Holder<ChunkStore> holder) {
             BlockComponentSection section = sectionFor(blockIndex);
             if (section != null && holder != null) {
@@ -573,10 +525,6 @@ public final class BlockComponentCompat {
             }
         }
 
-        /**
-         * Writes a component for the given block: to the block entity when it exists, otherwise to
-         * the per-section holder (creating one when the block has no block components yet).
-         */
         public <T extends Component<ChunkStore>> boolean putComponent(
                 int blockIndex, ComponentType<ChunkStore, T> type, T value) {
             if (type == null || value == null) {
@@ -609,7 +557,6 @@ public final class BlockComponentCompat {
             return true;
         }
 
-        /** Drops every block component (holder and block-entity reference) stored for the block. */
         public boolean removeAllBlockComponents(int blockIndex) {
             BlockComponentSection section = sectionFor(blockIndex);
             if (section == null) {
@@ -629,7 +576,6 @@ public final class BlockComponentCompat {
             return changed;
         }
 
-        /** Marks the components of one block as needing to be persisted. */
         public void markNeedsSaving(int blockIndex) {
             BlockComponentSection section = sectionFor(blockIndex);
             if (section != null) {
@@ -637,21 +583,12 @@ public final class BlockComponentCompat {
             }
         }
 
-        /** Marks all block components of this chunk column as needing to be persisted. */
         public void markNeedsSaving() {
-            ChunkColumn column = store.getComponent(chunkRef, ChunkColumn.getComponentType());
-            if (column != null) {
-                for (Ref<ChunkStore> sectionRef : column.getSections()) {
-                    if (sectionRef == null || !sectionRef.isValid()) {
-                        continue;
-                    }
-                    BlockComponentSection section =
-                            store.getComponent(sectionRef, BlockComponentSection.getComponentType());
-                    if (section != null) {
-                        section.markAllBlocksNeedsSaving();
-                    }
+            for (int sectionY = MIN_SECTION_Y; sectionY <= MAX_SECTION_Y; sectionY++) {
+                BlockComponentSection section = sectionAt(sectionY);
+                if (section != null) {
+                    section.markAllBlocksNeedsSaving();
                 }
-                return;
             }
             WorldChunk worldChunk = store.getComponent(chunkRef, WorldChunk.getComponentType());
             if (worldChunk != null) {

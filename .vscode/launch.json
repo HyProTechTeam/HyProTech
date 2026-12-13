@@ -4,12 +4,12 @@
     // Для получения дополнительной информации посетите: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-    
         {
             "type": "java",
-            "name": "Current File",
-            "request": "launch",
-            "mainClass": "${file}"
+            "name": "Attach to Hytale Server",
+            "request": "attach",
+            "hostName": "localhost",
+            "port": 5005
         }
     ]
 }

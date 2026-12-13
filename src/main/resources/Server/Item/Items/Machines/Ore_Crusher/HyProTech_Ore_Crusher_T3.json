@@ -105,15 +105,24 @@
         "HyProTech:energy_node": {
           "NodeType": "Furnace",
           "Energy": 0,
-          "Capacity": 5000,
-          "MaxTransfer": 5000,
-          "Consumption": 3,
-          "FurnaceBaseConsumption": 3,
+          "Capacity": 24000,
+          "MaxTransfer": 4000,
+          "Consumption": 2000,
+          "FurnaceBaseConsumption": 2000,
           "Progress": 0,
-          "ProgressMax": 10000,
+          "ProgressMax": 0,
           "InputMask": 5,
           "OutputMask": 0,
           "Enabled": true
+        },
+        "HyProTech:machine": {
+          "MachineId": "HyProTech:ore_crusher",
+          "Tier": 3,
+          "Progress": 0,
+          "ProgressMax": 92,
+          "Enabled": true,
+          "Working": false,
+          "LastAnimTier": 0
         }
       }
     },

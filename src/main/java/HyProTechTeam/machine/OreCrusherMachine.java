@@ -1,23 +1,36 @@
 package HyProTechTeam.machine;
 
 import HyProTechTeam.BlockIdUtil;
+import HyProTechTeam.HyProTechComponents;
 import HyProTechTeam.HyProTechIds;
-import HyProTechTeam.TieredIdUtil;
+import HyProTechTeam.MachineUpgradeAsset;
 import HyProTechTeam.energy.EnergyNodeComponent;
 import HyProTechTeam.energy.EnergySide;
-import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.doctorreborn.hytale.api.energy.v1.EnergyStorage;
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.math.util.ChunkUtil;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.MaterialQuantity;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
-import com.doctorreborn.hytale.api.energy.v1.EnergyStorage;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.accessor.BlockAccessor;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Implements the ore crusher's tier settings, energy use, and processing cycle. */
-public final class OreCrusherMachine implements MachineDefinition {
+public final class OreCrusherMachine extends MasterMachine {
     public static final String ID = "HyProTech:ore_crusher";
+
     private static final short INPUT_SLOT = 0;
     private static final short OUTPUT_SLOT_START = 1;
     private static final int OUTPUT_SLOT_COUNT = OreCrusherConfig.OUTPUT_SLOT_COUNT;
+    private static final int DEFAULT_PROCESSING_TICKS = 200;
+    private static final int DEFAULT_CAPACITY = 10000;
+    private static final int DEFAULT_MAX_TRANSFER = 1000;
+    private static final int DEFAULT_CONSUMPTION = 40;
 
     /** Returns the registry ID for this machine definition. */
     @Override
@@ -28,81 +41,100 @@ public final class OreCrusherMachine implements MachineDefinition {
     /** Accepts the machine's base, tiered, and state block IDs. */
     @Override
     public boolean matchesBlockId(String blockId) {
-        return TieredIdUtil.isTieredId(blockId, HyProTechIds.BLOCK_ORE_CRUSHER)
-                || isIdOrState(blockId, HyProTechIds.BLOCK_ORE_CRUSHER);
+        if (blockId == null || blockId.isEmpty()) {
+            return false;
+        }
+        MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+        if (asset != null && HyProTechIds.BLOCK_ORE_CRUSHER.equalsIgnoreCase(asset.getBaseBlockId())) {
+            return true;
+        }
+        String cleanId = MachineUpgradeAsset.extractCleanBlockId(blockId);
+        if (cleanId != null && HyProTechIds.BLOCK_ORE_CRUSHER.equalsIgnoreCase(cleanId)) {
+            return true;
+        }
+        return BlockIdUtil.isIdOrState(blockId, HyProTechIds.BLOCK_ORE_CRUSHER);
     }
 
-    /** Creates machine state at the minimum tier with its initial processing delay. */
+    /** Creates machine state at tier 0 using the base block prototype when available. */
     @Override
     public MachineComponent createMachineComponent() {
         MachineComponent component = new MachineComponent();
         component.setMachineId(ID);
-        component.setTier(OreCrusherConfig.MIN_TIER);
-        component.setProgressMax(OreCrusherConfig.getProcessingDelayTicks(OreCrusherConfig.MIN_TIER));
+        component.setTier(0);
+
+        int progressMax = DEFAULT_PROCESSING_TICKS;
+        BlockType baseType = resolveBlockTypeById(HyProTechIds.BLOCK_ORE_CRUSHER);
+        if (baseType != null && baseType.getBlockEntity() != null && HyProTechComponents.MACHINE != null) {
+            MachineComponent proto = baseType.getBlockEntity().getComponent(HyProTechComponents.MACHINE);
+            if (proto != null && proto.getProgressMax() > 0) {
+                progressMax = proto.getProgressMax();
+            }
+        }
+        component.setProgressMax(progressMax);
         return component;
     }
 
-    /** Creates the initial machine energy node using tier-specific configuration. */
+    /** Creates the initial machine energy node using the base block prototype when available. */
     @Override
     public EnergyNodeComponent createEnergyNode() {
         EnergyNodeComponent node = new EnergyNodeComponent();
         node.setNodeType(EnergyNodeComponent.NodeType.MACHINE);
-        node.setCapacity(OreCrusherConfig.getCapacityForTier(OreCrusherConfig.MIN_TIER));
-        node.setMaxTransfer(OreCrusherConfig.getMaxTransferForTier(OreCrusherConfig.MIN_TIER));
-        node.setConsumption(OreCrusherConfig.getConsumptionPerSecond(OreCrusherConfig.MIN_TIER));
         node.setInputMask(EnergySide.ALL_MASK);
         node.setOutputMask(EnergySide.ALL_MASK);
+
+        int capacity = DEFAULT_CAPACITY;
+        int maxTransfer = DEFAULT_MAX_TRANSFER;
+        int consumption = DEFAULT_CONSUMPTION;
+
+        BlockType baseType = resolveBlockTypeById(HyProTechIds.BLOCK_ORE_CRUSHER);
+        if (baseType != null && baseType.getBlockEntity() != null && HyProTechComponents.ENERGY != null) {
+            EnergyNodeComponent proto = baseType.getBlockEntity().getComponent(HyProTechComponents.ENERGY);
+            if (proto != null) {
+                if (proto.getCapacity() > 0) {
+                    capacity = proto.getCapacity();
+                }
+                if (proto.getMaxTransfer() > 0) {
+                    maxTransfer = proto.getMaxTransfer();
+                }
+                if (proto.getConsumption() > 0) {
+                    consumption = proto.getConsumption();
+                }
+            }
+        }
+
+        node.setCapacity(capacity);
+        node.setMaxTransfer(maxTransfer);
+        node.setConsumption(consumption);
         return node;
     }
 
-    /** Reconciles the machine and energy node with the current tier configuration. */
+    /** Reconciles the machine and energy node with safe non-zero defaults. */
     @Override
     public void configureDefaults(MachineComponent machine, EnergyNodeComponent energy) {
+        super.configureDefaults(machine, energy);
         if (machine == null || energy == null) {
             return;
         }
-        if (energy.getNodeType() != EnergyNodeComponent.NodeType.MACHINE) {
-            energy.setNodeType(EnergyNodeComponent.NodeType.MACHINE);
+        if (machine.getMachineId() == null || machine.getMachineId().isEmpty()) {
+            machine.setMachineId(ID);
         }
-        if (energy.getInputMask() != EnergySide.ALL_MASK) {
-            energy.setInputMask(EnergySide.ALL_MASK);
+        if (machine.getProgressMax() <= 0) {
+            machine.setProgressMax(DEFAULT_PROCESSING_TICKS);
         }
-        if (energy.getOutputMask() != EnergySide.ALL_MASK) {
-            energy.setOutputMask(EnergySide.ALL_MASK);
+        if (machine.getProgress() > machine.getProgressMax()) {
+            machine.setProgress(0);
         }
-        // Apply tier settings and clamp stored energy if the configured capacity shrinks.
-        int tier = OreCrusherConfig.clampTier(machine.getTier());
-        if (machine.getTier() != tier) {
-            machine.setTier(tier);
+        if (energy.getCapacity() <= 0) {
+            energy.setCapacity(DEFAULT_CAPACITY);
         }
-        int capacity = OreCrusherConfig.getCapacityForTier(tier);
-        if (energy.getCapacity() != capacity) {
-            energy.setCapacity(capacity);
-            if (energy.getEnergy() > capacity) {
-                energy.setEnergy(capacity);
-            }
+        if (energy.getEnergy() > energy.getCapacity()) {
+            energy.setEnergy(energy.getCapacity());
         }
-        int consumption = OreCrusherConfig.getConsumptionPerSecond(tier);
-        if (energy.getConsumption() != consumption) {
-            energy.setConsumption(consumption);
+        if (energy.getMaxTransfer() <= 0) {
+            energy.setMaxTransfer(DEFAULT_MAX_TRANSFER);
         }
-        int maxTransfer = OreCrusherConfig.getMaxTransferForTier(tier);
-        if (energy.getMaxTransfer() != maxTransfer) {
-            energy.setMaxTransfer(maxTransfer);
-        }
-        // Keep the machine and energy progress fields synchronized for consumers such as UI.
-        int desiredProgressMax = OreCrusherConfig.getProcessingDelayTicks(tier);
-        if (machine.getProgressMax() != desiredProgressMax) {
-            machine.setProgressMax(desiredProgressMax);
-            if (machine.getProgress() > desiredProgressMax) {
-                machine.setProgress(0);
-            }
-        }
-        if (energy.getProgressMax() != desiredProgressMax) {
-            energy.setProgressMax(desiredProgressMax);
-        }
-        if (energy.getProgress() != machine.getProgress()) {
-            energy.setProgress(machine.getProgress());
+        if (energy.getConsumption() <= 0) {
+            energy.setConsumption(DEFAULT_CONSUMPTION);
         }
     }
 
@@ -118,7 +150,6 @@ public final class OreCrusherMachine implements MachineDefinition {
             return false;
         }
 
-        // Record relevant values before configuration so changed settings can be persisted.
         int beforeProgress = machine.getProgress();
         int beforeProgressMax = machine.getProgressMax();
         int beforeTier = machine.getTier();
@@ -126,7 +157,16 @@ public final class OreCrusherMachine implements MachineDefinition {
         int beforeConsumption = energy.getConsumption();
         int beforeMaxTransfer = energy.getMaxTransfer();
 
-        configureDefaults(machine, energy);
+        //configureDefaults(machine, energy);
+
+        BlockType originBlockType = resolveLoadedBlockType(
+                context.getWorld(),
+                context.getX(),
+                context.getY(),
+                context.getZ());
+        if (originBlockType != null) {
+            applyPrototypeStats(originBlockType, machine, energy);
+        }
 
         boolean changed = beforeProgress != machine.getProgress()
                 || beforeProgressMax != machine.getProgressMax()
@@ -135,7 +175,6 @@ public final class OreCrusherMachine implements MachineDefinition {
                 || beforeConsumption != energy.getConsumption()
                 || beforeMaxTransfer != energy.getMaxTransfer();
 
-        // A disabled machine resets progress and does no processing.
         if (!machine.isEnabled()) {
             if (machine.getProgress() != 0) {
                 machine.setProgress(0);
@@ -147,7 +186,6 @@ public final class OreCrusherMachine implements MachineDefinition {
             return changed;
         }
 
-        // Without the required inventory and matching inputs, no recipe can advance.
         ItemContainer container = context.getItemContainer();
         if (container == null || container.getCapacity() <= INPUT_SLOT) {
             if (changed) {
@@ -168,7 +206,6 @@ public final class OreCrusherMachine implements MachineDefinition {
             return changed;
         }
 
-        // Match the current input against the crusher recipe registry.
         OreCrusherRecipes.RecipeEntry recipe = OreCrusherRecipes.findByInput(input.getItemId());
         if (recipe == null) {
             if (machine.getProgress() != 0) {
@@ -193,7 +230,7 @@ public final class OreCrusherMachine implements MachineDefinition {
             return changed;
         }
 
-        int tier = OreCrusherConfig.clampTier(machine.getTier());
+        int tier = Math.max(0, machine.getTier());
         if (!canFitOutputs(container, recipe, tier, input.getItemId())) {
             if (changed) {
                 context.markDirty();
@@ -201,7 +238,6 @@ public final class OreCrusherMachine implements MachineDefinition {
             return changed;
         }
 
-        // Convert per-second consumption to this tick's cost, rounding positive costs up to one.
         int consumptionPerSecond = Math.max(0, energy.getConsumption());
         int cost = 0;
         if (consumptionPerSecond > 0 && deltaSeconds > 0f) {
@@ -210,39 +246,94 @@ public final class OreCrusherMachine implements MachineDefinition {
                 cost = 1;
             }
         }
-        // Try the transactional adapter first; fall back to the node's stored amount.
         if (cost > 0 && !consumeEnergy(context.getEnergyStorage(), cost)) {
             int available = energy.getEnergy();
-            if (available >= cost) {
-                energy.setEnergy(available - cost);
-            } else {
+            if (available < cost) {
                 if (changed) {
                     context.markDirty();
                 }
                 return changed;
             }
+            energy.setEnergy(available - cost);
         }
 
-        // Advance by one processing step; produce output when the threshold is reached.
         int progressMax = Math.max(1, machine.getProgressMax());
         int progress = machine.getProgress() + 1;
         if (progress < progressMax) {
             machine.setProgress(progress);
-            changed = true;
             context.markDirty();
             return true;
         }
 
-        // Consume input only when applying the outputs reports success.
         machine.setProgress(0);
         boolean outputAdded = applyOutputs(container, recipe, tier, input.getItemId());
         if (outputAdded) {
             container.removeItemStackFromSlot(INPUT_SLOT, requiredInput);
             MachineItemAccess.markContainerDirty(context.getWorld(), context.getX(), context.getY(), context.getZ());
-            changed = true;
         }
         context.markDirty();
-        return changed;
+        return true;
+    }
+
+    /** Synchronizes machine and energy stats from the installed block prototype. */
+    private void applyPrototypeStats(
+            BlockType blockType,
+            MachineComponent machine,
+            EnergyNodeComponent energy) {
+        if (blockType == null || machine == null || energy == null) {
+            return;
+        }
+
+        String blockId = blockType.getId();
+        int resolvedTier = -1;
+        if (blockId != null && !blockId.isEmpty()) {
+            MachineUpgradeAsset asset = MachineUpgradeAsset.findForBlockId(blockId);
+            if (asset != null) {
+                resolvedTier = asset.resolveTierFromBlockId(blockId);
+            }
+        }
+        if (resolvedTier < 0) {
+            resolvedTier = getProtoTier(blockType, HyProTechComponents.MACHINE);
+        }
+        if (resolvedTier >= 0 && machine.getTier() != resolvedTier) {
+            machine.setTier(resolvedTier);
+        }
+
+        Holder<ChunkStore> protoHolder = blockType.getBlockEntity();
+        if (protoHolder == null) {
+            return;
+        }
+
+        if (HyProTechComponents.MACHINE != null) {
+            MachineComponent protoMachine = protoHolder.getComponent(HyProTechComponents.MACHINE);
+            if (protoMachine != null && protoMachine.getProgressMax() > 0) {
+                int desiredProgressMax = protoMachine.getProgressMax();
+                if (machine.getProgressMax() != desiredProgressMax) {
+                    machine.setProgressMax(desiredProgressMax);
+                    if (machine.getProgress() > desiredProgressMax) {
+                        machine.setProgress(0);
+                    }
+                }
+            }
+        }
+
+        if (HyProTechComponents.ENERGY != null) {
+            EnergyNodeComponent protoEnergy = protoHolder.getComponent(HyProTechComponents.ENERGY);
+            if (protoEnergy != null) {
+                if (protoEnergy.getCapacity() > 0 && energy.getCapacity() != protoEnergy.getCapacity()) {
+                    energy.setCapacity(protoEnergy.getCapacity());
+                    if (energy.getEnergy() > protoEnergy.getCapacity()) {
+                        energy.setEnergy(protoEnergy.getCapacity());
+                    }
+                }
+                if (protoEnergy.getConsumption() > 0 && energy.getConsumption() != protoEnergy.getConsumption()) {
+                    energy.setConsumption(protoEnergy.getConsumption());
+                }
+                if (protoEnergy.getMaxTransfer() > 0 && energy.getMaxTransfer() != protoEnergy.getMaxTransfer()) {
+                    energy.setMaxTransfer(protoEnergy.getMaxTransfer());
+                }
+            }
+        }
     }
 
     /** Checks each possible output against the output slot range before processing. */
@@ -289,7 +380,6 @@ public final class OreCrusherMachine implements MachineDefinition {
                 continue;
             }
             int qty = Math.max(1, output.getQuantity());
-            ItemStack stack = new ItemStack(output.getItemId(), qty);
             boolean placed = false;
             for (int i = 0; i < OUTPUT_SLOT_COUNT; i++) {
                 short slot = (short) (OUTPUT_SLOT_START + i);
@@ -330,10 +420,9 @@ public final class OreCrusherMachine implements MachineDefinition {
             int tier,
             String inputItemId,
             boolean rollBonuses) {
-        List<MaterialQuantity> list = new java.util.ArrayList<>();
+        List<MaterialQuantity> list = new ArrayList<>();
         int multiplier = Math.max(1, OreCrusherConfig.getOutputMultiplierForTier(tier));
 
-        // Support both the legacy single output and the newer output array.
         MaterialQuantity[] outputs = recipe.outputs;
         if (outputs == null || outputs.length == 0) {
             list.add(new MaterialQuantity(
@@ -359,8 +448,7 @@ public final class OreCrusherMachine implements MachineDefinition {
             return list;
         }
 
-        // Capacity checks include eligible bonuses; actual processing rolls their chances.
-        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         for (OreCrusherConfig.BonusDrop bonus : bonuses) {
             if (bonus == null) {
                 continue;
@@ -373,7 +461,7 @@ public final class OreCrusherMachine implements MachineDefinition {
                 continue;
             }
             String bonusItemId = bonus.getItemId();
-            if ("__ore_powder__".equals(bonusItemId)) {
+            if ("__ore_powder__".equalsIgnoreCase(bonusItemId)) {
                 bonusItemId = OreCrusherConfig.resolvePowderId(inputItemId, recipeOutputId);
             }
             if (bonusItemId == null || bonusItemId.isEmpty()) {
@@ -385,13 +473,32 @@ public final class OreCrusherMachine implements MachineDefinition {
         return list;
     }
 
+    /** Reads the block type strictly from a loaded chunk (API 0.7.5). */
+    private static BlockType resolveLoadedBlockType(World world, int x, int y, int z) {
+        if (world == null || y < ChunkUtil.MIN_Y || y >= ChunkUtil.HEIGHT) {
+            return null;
+        }
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(x, z);
+        BlockAccessor accessor = BlockAccessor.loaded(world, chunkIndex);
+        if (accessor == null) {
+            return null;
+        }
+        return accessor.getBlockType(x, y, z);
+    }
+
+    private static BlockType resolveBlockTypeById(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return null;
+        }
+        int index = BlockType.getAssetMap().getIndex(blockId);
+        if (index == Integer.MIN_VALUE) {
+            return null;
+        }
+        return BlockType.getAssetMap().getAsset(index);
+    }
+
     /** Delegates all-or-nothing energy extraction to the shared transactional helper. */
     private boolean consumeEnergy(EnergyStorage storage, int amount) {
         return MachineCommonUtil.consumeEnergy(storage, amount);
-    }
-
-    /** Matches a base block ID or one of its state variants. */
-    private static boolean isIdOrState(String blockId, String baseId) {
-        return BlockIdUtil.isIdOrState(blockId, baseId);
     }
 }

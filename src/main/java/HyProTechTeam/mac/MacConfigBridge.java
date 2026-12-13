@@ -1235,13 +1235,6 @@ public final class MacConfigBridge {
                 tierCount,
                 0.01);
 
-        OreCrusherConfig.Requirement[][] requirements = buildRequirementTable(
-                value == null ? null : value.upgradeRequirements,
-                base == null ? null : base.upgradeRequirements,
-                tierCount,
-                OreCrusherConfig.Requirement::new,
-                OreCrusherConfig.Requirement.class);
-
         OreCrusherConfig.BonusDrop[] bonusDrops = buildBonusDropArray(
                 value == null ? null : value.bonusDrops,
                 base == null ? null : base.bonusDrops,
@@ -1259,7 +1252,6 @@ public final class MacConfigBridge {
         setField(data, "consumptionPerSecond", consumptionPerSecond);
         setField(data, "outputMultiplier", outputMultiplier);
         setField(data, "processingSeconds", processingSeconds);
-        setField(data, "upgradeRequirements", requirements);
         setField(data, "bonusDrops", bonusDrops);
         setField(data, "powderBonusDrop", powderDrop);
         return data;
@@ -2141,29 +2133,10 @@ public final class MacConfigBridge {
                 OreCrusherConfig.MIN_TIER,
                 OreCrusherConfig.MAX_TIER,
                 OreCrusherConfig::getTierName);
-        defaults.oreCrusher.capacity = buildIntList(
-                OreCrusherConfig.MIN_TIER,
-                OreCrusherConfig.MAX_TIER,
-                OreCrusherConfig::getCapacityForTier);
-        defaults.oreCrusher.consumptionPerSecond = buildIntList(
-                OreCrusherConfig.MIN_TIER,
-                OreCrusherConfig.MAX_TIER,
-                OreCrusherConfig::getConsumptionPerSecond);
         defaults.oreCrusher.outputMultiplier = buildIntList(
                 OreCrusherConfig.MIN_TIER,
                 OreCrusherConfig.MAX_TIER,
                 OreCrusherConfig::getOutputMultiplierForTier);
-        defaults.oreCrusher.processingSeconds = buildDoubleList(
-                OreCrusherConfig.MIN_TIER,
-                OreCrusherConfig.MAX_TIER,
-                OreCrusherConfig::getProcessingSecondsForTier);
-        defaults.oreCrusher.upgradeRequirements = buildRequirementGroups(
-                OreCrusherConfig.MIN_TIER,
-                OreCrusherConfig.MAX_TIER,
-                tier -> toSettingRequirements(
-                        OreCrusherConfig.getUpgradeRequirements(tier),
-                        OreCrusherConfig.Requirement::getItemId,
-                        OreCrusherConfig.Requirement::getQuantity));
         defaults.oreCrusher.bonusDrops = toSettingBonusDrops(
                 OreCrusherConfig.getBonusDropConfig(),
                 OreCrusherConfig.BonusDrop::getItemId,
@@ -2182,29 +2155,10 @@ public final class MacConfigBridge {
                 AlloySmelterConfig.MIN_TIER,
                 AlloySmelterConfig.MAX_TIER,
                 AlloySmelterConfig::getTierName);
-        defaults.alloySmelter.capacity = buildIntList(
-                AlloySmelterConfig.MIN_TIER,
-                AlloySmelterConfig.MAX_TIER,
-                AlloySmelterConfig::getCapacityForTier);
-        defaults.alloySmelter.consumptionPerSecond = buildIntList(
-                AlloySmelterConfig.MIN_TIER,
-                AlloySmelterConfig.MAX_TIER,
-                AlloySmelterConfig::getConsumptionPerSecond);
         defaults.alloySmelter.outputMultiplier = buildIntList(
                 AlloySmelterConfig.MIN_TIER,
                 AlloySmelterConfig.MAX_TIER,
                 AlloySmelterConfig::getOutputMultiplierForTier);
-        defaults.alloySmelter.processingSeconds = buildDoubleList(
-                AlloySmelterConfig.MIN_TIER,
-                AlloySmelterConfig.MAX_TIER,
-                AlloySmelterConfig::getProcessingSecondsForTier);
-        defaults.alloySmelter.upgradeRequirements = buildRequirementGroups(
-                AlloySmelterConfig.MIN_TIER,
-                AlloySmelterConfig.MAX_TIER,
-                tier -> toSettingRequirements(
-                        AlloySmelterConfig.getUpgradeRequirements(tier),
-                        AlloySmelterConfig.Requirement::getItemId,
-                        AlloySmelterConfig.Requirement::getQuantity));
         defaults.alloySmelter.bonusDrops = toSettingBonusDrops(
                 AlloySmelterConfig.getBonusDropConfig(),
                 AlloySmelterConfig.BonusDrop::getItemId,

@@ -1,0 +1,83 @@
+{
+  "BaseBlockId": "HyProTech_Ore_Crusher",
+  "TierPrefix": "_T",
+  "MaxAllowedTier": 5,
+  "Tiers": {
+    "1": {
+      "Requirements": [
+        { "ItemId": "Ingredient_Bar_Copper", "Quantity": 20 },
+        { "ItemId": "Ingredient_Bar_Iron", "Quantity": 10 },
+        { "ItemId": "Ingredient_Leather_Medium", "Quantity": 10 },
+        { "ItemId": "Ingredient_Bar_Silver", "Quantity": 6 }
+      ],
+      "Refunds": [
+        { "ItemId": "Ingredient_Bar_Copper", "Quantity": 20 },
+        { "ItemId": "Ingredient_Bar_Iron", "Quantity": 10 },
+        { "ItemId": "Ingredient_Leather_Medium", "Quantity": 10 },
+        { "ItemId": "Ingredient_Bar_Silver", "Quantity": 6 }
+      ]
+    },
+    "2": {
+      "Requirements": [
+        { "ItemId": "Ingredient_Bar_Iron", "Quantity": 20 },
+        { "ItemId": "Ingredient_Bar_Silver", "Quantity": 10 },
+        { "ItemId": "Ingredient_Bar_Gold", "Quantity": 8 },
+        { "ItemId": "Ingredient_Bar_Cobalt", "Quantity": 6 }
+      ],
+      "Refunds": [
+        { "ItemId": "Ingredient_Bar_Iron", "Quantity": 20 },
+        { "ItemId": "Ingredient_Bar_Silver", "Quantity": 10 },
+        { "ItemId": "Ingredient_Bar_Gold", "Quantity": 8 },
+        { "ItemId": "Ingredient_Bar_Cobalt", "Quantity": 6 }
+      ]
+    },
+    "3": {
+      "Requirements": [
+        { "ItemId": "Ingredient_Bar_Cobalt", "Quantity": 12 },
+        { "ItemId": "Ingredient_Bar_Adamantite", "Quantity": 4 },
+        { "ItemId": "HyProTech_Slag", "Quantity": 12 },
+        { "ItemId": "HyProTech_Ore_Chips", "Quantity": 8 },
+        { "ItemId": "HyProTech_Powder_Cobalt", "Quantity": 10 }
+      ],
+      "Refunds": [
+        { "ItemId": "Ingredient_Bar_Cobalt", "Quantity": 12 },
+        { "ItemId": "Ingredient_Bar_Adamantite", "Quantity": 4 },
+        { "ItemId": "HyProTech_Slag", "Quantity": 12 },
+        { "ItemId": "HyProTech_Ore_Chips", "Quantity": 8 },
+        { "ItemId": "HyProTech_Powder_Cobalt", "Quantity": 10 }
+      ]
+    },
+    "4": {
+      "Requirements": [
+        { "ItemId": "Ingredient_Bar_Adamantite", "Quantity": 10 },
+        { "ItemId": "Ingredient_Bar_Thorium", "Quantity": 6 },
+        { "ItemId": "HyProTech_Slag", "Quantity": 18 },
+        { "ItemId": "HyProTech_Ore_Chips", "Quantity": 12 },
+        { "ItemId": "HyProTech_Powder_Iron", "Quantity": 16 }
+      ],
+      "Refunds": [
+        { "ItemId": "Ingredient_Bar_Adamantite", "Quantity": 10 },
+        { "ItemId": "Ingredient_Bar_Thorium", "Quantity": 6 },
+        { "ItemId": "HyProTech_Slag", "Quantity": 18 },
+        { "ItemId": "HyProTech_Ore_Chips", "Quantity": 12 },
+        { "ItemId": "HyProTech_Powder_Iron", "Quantity": 16 }
+      ]
+    },
+    "5": {
+      "Requirements": [
+        { "ItemId": "Ingredient_Bar_Adamantite", "Quantity": 20 },
+        { "ItemId": "Ingredient_Bar_Thorium", "Quantity": 10 },
+        { "ItemId": "HyProTech_Slag", "Quantity": 25 },
+        { "ItemId": "HyProTech_Ore_Chips", "Quantity": 18 },
+        { "ItemId": "HyProTech_Powder_Gold", "Quantity": 20 }
+      ],
+      "Refunds": [
+        { "ItemId": "Ingredient_Bar_Adamantite", "Quantity": 20 },
+        { "ItemId": "Ingredient_Bar_Thorium", "Quantity": 10 },
+        { "ItemId": "HyProTech_Slag", "Quantity": 25 },
+        { "ItemId": "HyProTech_Ore_Chips", "Quantity": 18 },
+        { "ItemId": "HyProTech_Powder_Gold", "Quantity": 20 }
+      ]
+    }
+  }
+}
