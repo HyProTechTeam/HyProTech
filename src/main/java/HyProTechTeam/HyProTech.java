@@ -26,7 +26,6 @@ import HyProTechTeam.machine.OreCrusherConfig;
 import HyProTechTeam.machine.QuarryConfig;
 import HyProTechTeam.machineSimple.FurnaceConfig;
 import HyProTechTeam.machineSimple.EssenceCondenserConfig;
-import HyProTechTeam.mac.MacConfigBridge;
 import HyProTechTeam.sound.HyProTechSounds;
 import HyProTechTeam.interaction.CableSideToolInteraction;
 import HyProTechTeam.interaction.CableNetworkUpgradeInteraction;
@@ -455,17 +454,6 @@ public class HyProTech extends JavaPlugin {
                 alloySmelterConfig,
                 AlloySmelterConfig.ConfigData::new));
         QuarryConfig.applyConfig(loadConfig(CONFIG_QUARRY, quarryConfig, QuarryConfig.ConfigData::new));
-        MacConfigBridge.applyIfPresent(
-                this,
-                new MacConfigBridge.ConfigBundle(
-                        batteryConfig,
-                        solarConfig,
-                        windConfig,
-                        cableConfig,
-                        furnaceConfig,
-                        oreCrusherConfig,
-                        alloySmelterConfig,
-                        quarryConfig));
     }
 
     /** Loads one file, uses a fallback on failure, and saves defaults when the file is absent. */
