@@ -39,7 +39,8 @@ import java.util.List;
 
 /**
  * Base interactive UI page for all HyProTech machines.
- * Handles world/block resolution, ECS component access, and data-driven tier upgrades.
+ * Handles world/block resolution, ECS component access, and data-driven tier
+ * upgrades.
  */
 public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
     protected static final String ACTION_UPGRADE = "Upgrade";
@@ -49,25 +50,36 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
             "#UpgradeReqRow1",
             "#UpgradeReqRow2",
             "#UpgradeReqRow3",
-            "#UpgradeReqRow4"
+            "#UpgradeReqRow4",
+            "#UpgradeReqRow5",
+            "#UpgradeReqRow6"
     };
+
     protected static final String[] UPGRADE_SLOT_IDS = {
-            "#UpgradeReqSlot1",
-            "#UpgradeReqSlot2",
-            "#UpgradeReqSlot3",
-            "#UpgradeReqSlot4"
+            "#UpgradeReqRow1 #Slot",
+            "#UpgradeReqRow2 #Slot",
+            "#UpgradeReqRow3 #Slot",
+            "#UpgradeReqRow4 #Slot",
+            "#UpgradeReqRow5 #Slot",
+            "#UpgradeReqRow6 #Slot"
     };
+
     protected static final String[] UPGRADE_NAME_IDS = {
-            "#UpgradeReqName1",
-            "#UpgradeReqName2",
-            "#UpgradeReqName3",
-            "#UpgradeReqName4"
+            "#UpgradeReqRow1 #Name",
+            "#UpgradeReqRow2 #Name",
+            "#UpgradeReqRow3 #Name",
+            "#UpgradeReqRow4 #Name",
+            "#UpgradeReqRow5 #Name",
+            "#UpgradeReqRow6 #Name"
     };
+
     protected static final String[] UPGRADE_QTY_IDS = {
-            "#UpgradeReqQty1",
-            "#UpgradeReqQty2",
-            "#UpgradeReqQty3",
-            "#UpgradeReqQty4"
+            "#UpgradeReqRow1 #Value",
+            "#UpgradeReqRow2 #Value",
+            "#UpgradeReqRow3 #Value",
+            "#UpgradeReqRow4 #Value",
+            "#UpgradeReqRow5 #Value",
+            "#UpgradeReqRow6 #Value"
     };
 
     protected Ref<ChunkStore> blockRef;
@@ -97,17 +109,24 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         this.blockPosition = new Vector3i(blockPosition);
     }
 
-    /** Optional fallback base block ID if the block in world cannot be resolved yet. */
+    /**
+     * Optional fallback base block ID if the block in world cannot be resolved yet.
+     */
     protected String getDefaultBaseBlockId() {
         return null;
     }
 
-    /** Selector for the current tier label (e.g. "#QuarryTier" or "#CrusherTier"). */
+    /**
+     * Selector for the current tier label (e.g. "#QuarryTier" or "#CrusherTier").
+     */
     protected String getTierLabelSelector() {
         return "#MachineTier";
     }
 
-    /** Selector for the next tier label (e.g. "#QuarryNextTier" or "#CrusherNextTier"). */
+    /**
+     * Selector for the next tier label (e.g. "#QuarryNextTier" or
+     * "#CrusherNextTier").
+     */
     protected String getNextTierLabelSelector() {
         return "#NextTier";
     }
@@ -128,8 +147,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
     }
 
     /**
-     * Formats the stats preview string for the target tier using its block prototype.
-     * Subclasses override this to read machine-specific stats from {@code targetPrototype}.
+     * Formats the stats preview string for the target tier using its block
+     * prototype.
+     * Subclasses override this to read machine-specific stats from
+     * {@code targetPrototype}.
      */
     protected abstract String buildNextTierStatsText(
             BlockType targetType,
@@ -157,7 +178,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
                 EventData.of("Action", ACTION_UPGRADE));
     }
 
-    /** Initializes upgrade panel widgets to a safe default state before world data arrives. */
+    /**
+     * Initializes upgrade panel widgets to a safe default state before world data
+     * arrives.
+     */
     protected void initUpgradePanelDefaults(UICommandBuilder update) {
         if (update == null) {
             return;
@@ -179,7 +203,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         }
     }
 
-    /** Resolves the upgrade asset from the loaded world block or falls back to base block ID. */
+    /**
+     * Resolves the upgrade asset from the loaded world block or falls back to base
+     * block ID.
+     */
     protected MachineUpgradeAsset resolveUpgradeAsset(World world) {
         String blockId = resolveLoadedBlockId(world);
         if (blockId != null && !blockId.isEmpty()) {
@@ -195,7 +222,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         return MachineUpgradeAsset.findByBaseBlockId(fallbackBaseId);
     }
 
-    /** Resolves current tier from the loaded block ID, falling back to component tier. */
+    /**
+     * Resolves current tier from the loaded block ID, falling back to component
+     * tier.
+     */
     protected int resolveCurrentTier(World world, MachineUpgradeAsset asset, int fallbackComponentTier) {
         String blockId = resolveLoadedBlockId(world);
         if (blockId != null && !blockId.isEmpty()) {
@@ -211,7 +241,8 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
     }
 
     /**
-     * Reconciles stored machine tier with the actual world block ID and updates the upgrade panel.
+     * Reconciles stored machine tier with the actual world block ID and updates the
+     * upgrade panel.
      * Returns {@code true} if any upgrade UI element changed.
      */
     protected boolean updateUpgradePanel(
@@ -228,12 +259,11 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
 
         int componentTier = resolveStoredComponentTier(world);
         int currentTier = resolveCurrentTier(world, asset, componentTier);
-        if ( componentTier != currentTier ) {
+        if (componentTier != currentTier) {
             reconcileComponentTiers(world, currentTier);
         }
 
-        MachineUpgradeAsset.TransitionPlan plan =
-                asset == null ? null : asset.planUpgradeFromTier(currentTier, 1);
+        MachineUpgradeAsset.TransitionPlan plan = asset == null ? null : asset.planUpgradeFromTier(currentTier, 1);
 
         boolean hasNextTier = plan != null;
         int nextTier = hasNextTier ? plan.getTargetTier() : currentTier;
@@ -245,8 +275,7 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
             targetBlockType = null;
         }
 
-        Holder<ChunkStore> targetPrototype =
-                targetBlockType == null ? null : targetBlockType.getBlockEntity();
+        Holder<ChunkStore> targetPrototype = targetBlockType == null ? null : targetBlockType.getBlockEntity();
 
         String statsText = hasNextTier
                 ? buildNextTierStatsText(targetBlockType, targetPrototype, asset, nextTier)
@@ -255,8 +284,8 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
             statsText = "";
         }
 
-        List<MachineUpgradeAsset.ItemAmount> requirements =
-                hasNextTier && plan.getItems() != null ? plan.getItems() : List.of();
+        List<MachineUpgradeAsset.ItemAmount> requirements = hasNextTier && plan.getItems() != null ? plan.getItems()
+                : List.of();
         int visibleCount = Math.min(requirements.size(), UPGRADE_ROW_IDS.length);
         int[] ownedCounts = new int[visibleCount];
         boolean canUpgrade = hasNextTier && playerInventory != null;
@@ -332,8 +361,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
     }
 
     /**
-     * Validates upgrade requirements, resolves exact inventory item IDs (case-insensitive),
-     * consumes items, and executes the tier transition via {@link UpgradePersistence}.
+     * Validates upgrade requirements, resolves exact inventory item IDs
+     * (case-insensitive),
+     * consumes items, and executes the tier transition via
+     * {@link UpgradePersistence}.
      */
     protected boolean executeUpgrade(Ref<EntityStore> playerEntityRef, Store<EntityStore> store) {
         if (store == null) {
@@ -484,8 +515,7 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         if (pos == null) {
             return blockRef;
         }
-        Ref<ChunkStore> currentRef =
-                BlockComponentCompat.blockReference(world, pos.getX(), pos.getY(), pos.getZ());
+        Ref<ChunkStore> currentRef = BlockComponentCompat.blockReference(world, pos.getX(), pos.getY(), pos.getZ());
         if (currentRef != null && currentRef.isValid()) {
             if (blockRef == null || !blockRef.isValid() || currentRef.getIndex() != blockRef.getIndex()) {
                 blockRef = currentRef;
@@ -495,7 +525,8 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
     }
 
     /**
-     * Reads the current block type strictly through a loaded-chunk check (API 0.7.5).
+     * Reads the current block type strictly through a loaded-chunk check (API
+     * 0.7.5).
      */
     protected BlockType resolveLoadedBlockType(World world) {
         if (world == null) {
@@ -513,7 +544,9 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         return accessor.getBlockType(pos.getX(), pos.getY(), pos.getZ());
     }
 
-    /** Reads the current block ID strictly through a loaded-chunk check (API 0.7.5). */
+    /**
+     * Reads the current block ID strictly through a loaded-chunk check (API 0.7.5).
+     */
     protected String resolveLoadedBlockId(World world) {
         BlockType blockType = resolveLoadedBlockType(world);
         return blockType == null ? null : blockType.getId();
@@ -531,7 +564,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         return BlockType.getAssetMap().getAsset(index);
     }
 
-    /** Reads any block component by position with fallback to the tracked {@link Ref}. */
+    /**
+     * Reads any block component by position with fallback to the tracked
+     * {@link Ref}.
+     */
     protected <C extends Component<ChunkStore>> C resolveBlockComponent(
             World world,
             ComponentType<ChunkStore, C> componentType) {
@@ -569,7 +605,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         }
     }
 
-    /** Persists a block component by position (if chunk is loaded) or via {@link Ref}. */
+    /**
+     * Persists a block component by position (if chunk is loaded) or via
+     * {@link Ref}.
+     */
     protected <C extends Component<ChunkStore>> void storeBlockComponent(
             World world,
             ComponentType<ChunkStore, C> componentType,
@@ -615,7 +654,10 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         storeBlockComponent(world, HyProTechComponents.ENERGY, node);
     }
 
-    /** Resolves the machine component by position, falling back to the current reference. */
+    /**
+     * Resolves the machine component by position, falling back to the current
+     * reference.
+     */
     protected MachineComponent resolveMachine(World world) {
         return resolveBlockComponent(world, HyProTechComponents.MACHINE);
     }
@@ -662,7 +704,9 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         return combined;
     }
 
-    /** Counts matching items in a container using case-insensitive ID comparison. */
+    /**
+     * Counts matching items in a container using case-insensitive ID comparison.
+     */
     protected int countItemIgnoreCase(ItemContainer container, String itemId) {
         if (container == null || itemId == null || itemId.isEmpty()) {
             return 0;
@@ -730,5 +774,7 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         update.set(selector + ".Text", text == null ? "" : text);
     }
 
-    public Vector3i getBlockPosition() { return blockPosition; }
+    public Vector3i getBlockPosition() {
+        return blockPosition;
+    }
 }

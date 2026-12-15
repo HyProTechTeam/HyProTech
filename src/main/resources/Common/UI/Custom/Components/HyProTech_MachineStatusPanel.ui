@@ -1,0 +1,72 @@
+$C = "../Common.ui";
+$M = "../HyProTech_Master.ui";
+
+@StatusPanel = Group {
+  Anchor: (Left: 0, Right: 0);
+  Background: $M.@PanelBorderColor;
+  Padding: (Full: 1);
+
+  Group #Body {
+    Anchor: (Full: 0);
+    Background: $M.@PanelFillColor;
+    LayoutMode: Top;
+    Padding: (Top: 8, Left: 12, Right: 12, Bottom: 8);
+
+    Label #MachineTier {
+      Style: (
+        FontSize: 16,
+        RenderBold: true,
+        TextColor: $M.@TextColorTitle
+      );
+      Text: "Tier: Basic";
+    }
+
+    Group { Anchor: (Height: 4); }
+    $M.@PanelDivider {}
+    Group { Anchor: (Height: 8); }
+
+    Label #MachineEnergy {
+      Style: (
+        FontSize: 13,
+        TextColor: $M.@TextColorSecondary,
+        Wrap: true
+      );
+      Anchor: (Left: 0, Right: 0);
+      Padding: (Top: 4);
+      Text: "Energy: 0 / 0";
+    }
+
+    Label #MachineConsumption {
+      Style: (
+        FontSize: 13,
+        TextColor: $M.@TextColorSecondary
+      );
+      Padding: (Top: 2);
+      Text: "Consumption: 0 J/s";
+    }
+
+    Label #MachineStatus {
+      Style: (
+        FontSize: 13,
+        TextColor: $M.@TextColorSecondary
+      );
+      Padding: (Top: 2);
+      Text: "Status: ON";
+    }
+
+    Group #ExtraStatus {
+      LayoutMode: Top;
+      Anchor: (Left: 0, Right: 0);
+    }
+
+    Group #ToggleContainer {
+      LayoutMode: Left;
+      Padding: (Top: 6);
+
+      $C.@SmallSecondaryTextButton #MachineToggleButton {
+        Anchor: (Width: 120, Height: 26);
+        Text: "TURN OFF";
+      }
+    }
+  }
+};

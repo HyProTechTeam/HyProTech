@@ -1,0 +1,90 @@
+$C = "../Common.ui";
+$M = "../HyProTech_Master.ui";
+
+@UpgradePanel = Group {
+  Anchor: (Left: 0, Right: 0);
+  Background: $M.@PanelBorderColor;
+  Padding: (Full: 1);
+
+  Group #Body {
+    Anchor: (Full: 0);
+    Background: $M.@PanelFillColor;
+    LayoutMode: Top;
+    Padding: (Top: 8, Left: 12, Right: 12, Bottom: 8);
+
+    Label #MachineNextTier {
+      Style: (
+        FontSize: 14,
+        RenderBold: true,
+        TextColor: $M.@TextColorPrimary
+      );
+      Text: "Next: Reinforced";
+    }
+
+    Group { Anchor: (Height: 4); }
+    $M.@PanelDivider {}
+    Group { Anchor: (Height: 8); }
+
+    Label #MachineUpgradeStats {
+      Style: (
+        FontSize: 13,
+        TextColor: $M.@TextColorSecondary,
+        Wrap: true
+      );
+      Anchor: (Left: 0, Right: 0);
+      Padding: (Top: 4);
+      Text: "";
+    }
+
+    Label #UpgradeReqHeader {
+      Style: (
+        FontSize: 14,
+        RenderBold: true,
+        TextColor: $M.@TextColorPrimary
+      );
+      Padding: (Top: 10);
+      Text: "Requirements";
+    }
+
+    Group #UpgradeReqScrollList {
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      Anchor: (Left: 0, Right: 0, Height: 152);
+      Padding: (Top: 6, Right: 4);
+
+      $M.@ItemInfoRow #UpgradeReqRow1 {}
+
+      Group { Anchor: (Height: 4); }
+      $M.@ItemInfoRow #UpgradeReqRow2 {}
+
+      Group { Anchor: (Height: 4); }
+      $M.@ItemInfoRow #UpgradeReqRow3 {}
+
+      Group { Anchor: (Height: 4); }
+      $M.@ItemInfoRow #UpgradeReqRow4 {}
+
+      Group { Anchor: (Height: 4); }
+      $M.@ItemInfoRow #UpgradeReqRow5 {}
+
+      Group { Anchor: (Height: 4); }
+      $M.@ItemInfoRow #UpgradeReqRow6 {}
+
+      Label #UpgradeReqEmpty {
+        Style: (
+          FontSize: 13,
+          TextColor: $M.@TextColorSecondary
+        );
+        Padding: (Top: 6);
+        Text: "No further upgrades.";
+        Visible: false;
+      }
+    }
+
+    Group { Anchor: (Height: 8); }
+
+    $C.@TextButton #UpgradeButton {
+      Anchor: (Left: 0, Right: 0, Height: 34);
+      Text: "Upgrade";
+    }
+  }
+};

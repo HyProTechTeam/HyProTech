@@ -1,0 +1,374 @@
+$C = "Common.ui";
+$M = "HyProTech_Master.ui";
+$Status = "Components/HyProTech_MachineStatusPanel.ui";
+$Upgrade = "Components/HyProTech_UpgradePanel.ui";
+
+// Alloy smelter layout; the matching Java page populates data and binds actions.
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 1000, Height: 940);
+
+    #Title {
+      Group {
+        $C.@Title {
+          @Text = "Alloy Smelter";
+        }
+      }
+    }
+
+    #Content {
+      LayoutMode: Left;
+      Padding: (Top: 12, Left: 12, Right: 12, Bottom: 12);
+
+      Group #LeftColumn {
+        Anchor: (Width: $M.@LeftColumnWidth);
+        LayoutMode: Top;
+
+        // Recipe selector and the hidden machine inventory grids.
+        $M.@SectionCard #InputPanel {
+          #Body {
+            $M.@SectionHeader {
+              @TitleText = "Recipe Selector";
+            }
+
+            Group {
+              LayoutMode: Top;
+              Anchor: (Left: 0, Right: 0);
+
+              // Clicking an icon selects a recipe whose details are shown below.
+              ItemGrid #RecipeGrid {
+                Anchor: (Left: 0, Right: 0, Height: 260);
+                SlotsPerRow: 4;
+                AreItemsDraggable: false;
+                ShowScrollbar: true;
+                InfoDisplay: None;
+                RenderItemQualityBackground: false;
+                Style: (
+                  SlotSize: $M.@InvSlotSize,
+                  SlotIconSize: $M.@InvSlotSize,
+                  SlotSpacing: $M.@InvSlotGap,
+                  SlotBackground: "Common/BlockSelectorSlotBackground.png"
+                );
+              }
+
+              Group { Anchor: (Height: 6); }
+
+              Label #RecipeGridHint {
+                Style: (
+                  FontSize: 12,
+                  TextColor: $M.@TextColorSecondary,
+                  Wrap: true
+                );
+                Anchor: (Left: 0, Right: 0);
+                Text: "Select an alloy to load inputs from your inventory.";
+              }
+            }
+
+            Group { Anchor: (Height: 8); }
+
+            // Machine grids are initially hidden and can be controlled by page logic.
+            Group #HiddenMachineGrids {
+              Anchor: (Left: 0, Right: 0, Height: 108);
+              LayoutMode: Top;
+              Visible: false;
+
+              Group {
+                LayoutMode: Center;
+                Anchor: (Left: 0, Right: 0, Height: 84);
+
+                Group {
+                  LayoutMode: Left;
+                  Anchor: (Width: 424, Height: 92);
+
+                  // The page fills this grid from the machine's input container slots.
+                  ItemGrid #InputGrid {
+                    Anchor: (Width: 92, Height: 92);
+                    SlotsPerRow: 2;
+                    AreItemsDraggable: true;
+                    ShowScrollbar: false;
+                    InfoDisplay: None;
+                    RenderItemQualityBackground: false;
+                    Style: (
+                      SlotSize: $M.@ItemSlotInner,
+                      SlotIconSize: $M.@ItemSlotInner,
+                      SlotSpacing: 4,
+                      SlotBackground: "Common/BlockSelectorSlotBackground.png"
+                    );
+                  }
+
+                  Group { Anchor: (Width: 10); }
+
+                  Label {
+                    Anchor: (Width: 24, Height: 44);
+                    Style: (
+                      FontSize: 18,
+                      RenderBold: true,
+                      TextColor: $M.@TextColorSecondary,
+                      HorizontalAlignment: Center,
+                      VerticalAlignment: Center
+                    );
+                    Text: "->";
+                  }
+
+                  Group { Anchor: (Width: 10); }
+
+                  // The page fills this grid from the machine's output container slots.
+                  ItemGrid #OutputGrid {
+                    Anchor: (Width: 288, Height: 44);
+                    SlotsPerRow: 6;
+                    AreItemsDraggable: true;
+                    ShowScrollbar: false;
+                    InfoDisplay: None;
+                    RenderItemQualityBackground: false;
+                    Style: (
+                      SlotSize: $M.@ItemSlotInner,
+                      SlotIconSize: $M.@ItemSlotInner,
+                      SlotSpacing: 4,
+                      SlotBackground: "Common/BlockSelectorSlotBackground.png"
+                    );
+                  }
+                }
+              }
+
+              Group { Anchor: (Height: 4); }
+
+              Group {
+                LayoutMode: Center;
+                Anchor: (Left: 0, Right: 0, Height: 26);
+
+                // Move available input stacks back to the player's inventory.
+                $C.@SmallSecondaryTextButton #TakeInputButton {
+                  Anchor: (Width: 140, Height: 26);
+                  Text: "Take Input";
+                }
+
+                Group { Anchor: (Width: 8); }
+
+                // Collect available machine output into the player's inventory.
+                $C.@SmallSecondaryTextButton #TakeOutputButton {
+                  Anchor: (Width: 140, Height: 26);
+                  Text: "Take Output";
+                }
+              }
+            }
+          }
+        }
+
+        Group { Anchor: (Height: $M.@PanelGap); }
+
+        // Selected recipe details, requirements, quantity, and player inventory grid.
+        $M.@SectionCard #InventoryPanel {
+          #Body {
+            $M.@SectionHeader {
+              @TitleText = "Recipe Details";
+            }
+
+            // Placeholder shown when no recipe details are selected.
+            Group #RecipeDetailsEmpty {
+              Anchor: (Left: 0, Right: 0, Height: 22);
+              LayoutMode: Center;
+
+              Label #RecipeEmptyText {
+                Style: (
+                  FontSize: 12,
+                  TextColor: $M.@TextColorSecondary
+                );
+                Text: "Select a recipe to see requirements.";
+              }
+            }
+
+            // Recipe details include ingredient rows and quantity controls.
+            Group #RecipeDetails {
+              LayoutMode: Top;
+              Anchor: (Left: 0, Right: 0);
+              Visible: false;
+
+              $M.@ItemInfoRow #RecipeOutputRow {
+                Anchor: (Height: 36);
+              }
+
+              Group { Anchor: (Height: 6); }
+
+              $M.@ItemInfoRow #RecipeReqRow1 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #RecipeReqRow2 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #RecipeReqRow3 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #RecipeReqRow4 { Anchor: (Height: 32); }
+
+              Group { Anchor: (Height: 8); }
+
+              // Quantity controls adjust how many copies of the selected recipe to load.
+              Group #RecipeQtyRow {
+                LayoutMode: Top;
+                Anchor: (Left: 0, Right: 0, Height: 58);
+
+                Group {
+                  LayoutMode: Left;
+                  Anchor: (Left: 0, Right: 0, Height: 26);
+
+                  $C.@SmallSecondaryTextButton #RecipeQtyMinus {
+                    Anchor: (Width: 32, Height: 26);
+                    Text: "-";
+                  }
+
+                  Group { Anchor: (Width: 6); }
+
+                  Label #RecipeQtyLabel {
+                    Anchor: (Width: 44, Height: 26);
+                    Style: (
+                      FontSize: 12,
+                      TextColor: $M.@TextColorPrimary,
+                      HorizontalAlignment: Center
+                    );
+                    Text: "x1";
+                  }
+
+                  Group { Anchor: (Width: 6); }
+
+                  $C.@SmallSecondaryTextButton #RecipeQtyPlus {
+                    Anchor: (Width: 32, Height: 26);
+                    Text: "+";
+                  }
+
+                  Group { Anchor: (Width: 8); }
+
+                  $C.@SmallSecondaryTextButton #RecipeQtyPlusTen {
+                    Anchor: (Width: 50, Height: 26);
+                    Text: "+10";
+                  }
+
+                  Group { Anchor: (Width: 6); }
+
+                  $C.@SmallSecondaryTextButton #RecipeQtyAll {
+                    Anchor: (Width: 50, Height: 26);
+                    Text: "ALL";
+                  }
+                }
+
+                Group { Anchor: (Height: 6); }
+
+                Group {
+                  LayoutMode: Center;
+                  Anchor: (Left: 0, Right: 0, Height: 26);
+
+                  // Request insertion of the selected recipe's ingredients into the machine.
+                  $C.@SmallSecondaryTextButton #RecipeConfirmButton {
+                    Anchor: (Width: 140, Height: 26);
+                    Text: "Load Recipe";
+                  }
+                }
+              }
+
+              Group { Anchor: (Height: 6); }
+
+              // The page displays requested and available recipe materials here.
+              Label #RecipeCostText {
+                Style: (
+                  FontSize: 12,
+                  TextColor: $M.@TextColorSecondary,
+                  Wrap: true
+                );
+                Anchor: (Left: 0, Right: 0);
+                Text: "";
+              }
+            }
+
+            Group #HiddenInventoryGrid {
+              Anchor: (Height: 0);
+              Visible: false;
+
+              ItemGrid #PlayerInventoryGrid {
+                Anchor: (Left: 0, Right: 0, Height: 0);
+                SlotsPerRow: 9;
+                AreItemsDraggable: true;
+                RenderItemQualityBackground: false;
+                InfoDisplay: None;
+                Style: (
+                  SlotSize: $M.@InvSlotSize,
+                  SlotIconSize: $M.@InvSlotSize,
+                  SlotSpacing: $M.@InvSlotGap,
+                  SlotBackground: "Common/BlockSelectorSlotBackground.png"
+                );
+              }
+            }
+          }
+        }
+
+        Group { Anchor: (Height: $M.@PanelGap); }
+
+        // Bonus rows display configured secondary outputs.
+        $M.@SectionCard #BonusPanel {
+          #Body {
+            $M.@SectionHeader #BonusHeader {
+              @TitleText = "Bonus Drops";
+            }
+
+            Group {
+              LayoutMode: Top;
+
+              $M.@ItemInfoRow #BonusRow1 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #BonusRow2 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #BonusRow3 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #BonusRow4 { Anchor: (Height: 32); }
+              Group { Anchor: (Height: 4); }
+              $M.@ItemInfoRow #BonusRow5 { Anchor: (Height: 32); }
+
+              // Placeholder shown when the current input has no displayed bonus drops.
+              Label #BonusEmpty {
+                Style: (
+                  FontSize: 13,
+                  TextColor: $M.@TextColorSecondary
+                );
+                Padding: (Top: 6);
+                Text: "";
+                Visible: false;
+              }
+            }
+          }
+        }
+      }
+
+      Group { Anchor: (Width: 16); }
+
+      Group #RightColumn {
+        Anchor: (Width: $M.@RightColumnWidth);
+        LayoutMode: Top;
+
+        // Shared machine status panel with Smelter-specific Progress & Yield injected.
+        $Status.@StatusPanel #StatusPanel {
+          #ExtraStatus {
+            Label #SmelterProgress {
+              Style: (
+                FontSize: 13,
+                TextColor: $M.@TextColorSecondary
+              );
+              Padding: (Top: 2);
+              Text: "Progress: 0%";
+            }
+
+            Label #SmelterYield {
+              Style: (
+                FontSize: 13,
+                TextColor: $M.@TextColorSecondary
+              );
+              Padding: (Top: 2);
+              Text: "Yield: 2x";
+            }
+          }
+        }
+
+        Group { Anchor: (Height: $M.@PanelGap); }
+
+        // Shared upgrade panel with scrollable requirements list.
+        $Upgrade.@UpgradePanel #UpgradePanel {}
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

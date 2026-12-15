@@ -15,7 +15,6 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.math.vector.Vector3i;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -47,7 +46,7 @@ public class AlloySmelterPage extends BaseDnDPage {
     private static final String ACTION_RECIPE_QTY_PLUS_TEN = "RecipeQtyPlusTen";
     private static final String ACTION_RECIPE_QTY_ALL = "RecipeQtyAll";
 
-    private static final String PAGE_LAYOUT = "HyProTech_AlloySmelter_HyUI_v2.ui";
+    private static final String PAGE_LAYOUT = "HPT_AlloySmelter.ui";
     private static final long UPDATE_INTERVAL_MS = 250L;
     private static final int DEFAULT_PROCESSING_TICKS = 200;
 
@@ -65,26 +64,12 @@ public class AlloySmelterPage extends BaseDnDPage {
             "#BonusRow4",
             "#BonusRow5"
     };
-    private static final String[] BONUS_SLOT_IDS = {
-            "#BonusSlot1",
-            "#BonusSlot2",
-            "#BonusSlot3",
-            "#BonusSlot4",
-            "#BonusSlot5"
-    };
-    private static final String[] BONUS_NAME_IDS = {
-            "#BonusName1",
-            "#BonusName2",
-            "#BonusName3",
-            "#BonusName4",
-            "#BonusName5"
-    };
-    private static final String[] BONUS_CHANCE_IDS = {
-            "#BonusChance1",
-            "#BonusChance2",
-            "#BonusChance3",
-            "#BonusChance4",
-            "#BonusChance5"
+
+    private static final String[] RECIPE_REQ_ROW_IDS = {
+            "#RecipeReqRow1",
+            "#RecipeReqRow2",
+            "#RecipeReqRow3",
+            "#RecipeReqRow4"
     };
 
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;
@@ -121,17 +106,17 @@ public class AlloySmelterPage extends BaseDnDPage {
 
     @Override
     protected String getTierLabelSelector() {
-        return "#CrusherTier";
+        return "#MachineTier";
     }
 
     @Override
     protected String getNextTierLabelSelector() {
-        return "#CrusherNextTier";
+        return "#MachineNextTier";
     }
 
     @Override
     protected String getUpgradeStatsSelector() {
-        return "#CrusherUpgradeStats";
+        return "#MachineUpgradeStats";
     }
 
     @Override
@@ -257,7 +242,7 @@ public class AlloySmelterPage extends BaseDnDPage {
 
     /** Updates changed status, recipes, slots, bonus drops and upgrade information. */
     public void update(EnergyNodeComponent node, MachineComponent machine, boolean force) {
-        if (node == null || machine == null ) {
+        if (node == null || machine == null) {
             return;
         }
 
@@ -276,9 +261,7 @@ public class AlloySmelterPage extends BaseDnDPage {
 
         UICommandBuilder update = new UICommandBuilder();
         boolean changed = false;
-        if (node != null) {
-            changed |= updateEnergy(update, node);
-        }
+        changed |= updateEnergy(update, node);
         changed |= updateProgress(update, machine);
         changed |= updateYield(update, world, machine);
         changed |= updateControls(update, machine);
@@ -298,12 +281,12 @@ public class AlloySmelterPage extends BaseDnDPage {
 
     /** Initializes labels and empty grids before live machine state is available. */
     private void initStaticUi(UICommandBuilder update) {
-        update.set("#CrusherEnergy.Text", "Energy: 0 / 0");
-        update.set("#CrusherConsumption.Text", "Consumption: 0 J/s");
-        update.set("#CrusherProgress.Text", "Progress: 0%");
-        update.set("#CrusherYield.Text", "Yield: 2x");
-        update.set("#CrusherStatus.Text", "Status: ON");
-        update.set("#CrusherToggleButton.Text", DISABLE_LABEL);
+        update.set("#MachineEnergy.Text", "Energy: 0 / 0");
+        update.set("#MachineConsumption.Text", "Consumption: 0 J/s");
+        update.set("#SmelterProgress.Text", "Progress: 0%");
+        update.set("#SmelterYield.Text", "Yield: 2x");
+        update.set("#MachineStatus.Text", "Status: ON");
+        update.set("#MachineToggleButton.Text", DISABLE_LABEL);
         update.set("#HiddenMachineGrids.Visible", true);
         initUpgradePanelDefaults(update);
         update.set("#InputGrid.Slots", buildEmptySlots(1, true));
@@ -394,7 +377,7 @@ public class AlloySmelterPage extends BaseDnDPage {
         int energy = node.getEnergy();
         int capacity = node.getCapacity();
         if (energy != lastEnergy || capacity != lastCapacity) {
-            update.set("#CrusherEnergy.Text",
+            update.set("#MachineEnergy.Text",
                     "Energy: " + EnergyUnits.formatEnergyWithCapacity(energy, capacity));
             lastEnergy = energy;
             lastCapacity = capacity;
@@ -403,7 +386,7 @@ public class AlloySmelterPage extends BaseDnDPage {
 
         int consumption = node.getConsumption();
         if (consumption != lastConsumption) {
-            update.set("#CrusherConsumption.Text",
+            update.set("#MachineConsumption.Text",
                     "Consumption: " + EnergyUnits.formatJoulesPerSecond(consumption));
             lastConsumption = consumption;
             changed = true;
@@ -418,11 +401,10 @@ public class AlloySmelterPage extends BaseDnDPage {
                 ? machine.getProgressMax()
                 : DEFAULT_PROCESSING_TICKS;
         int progress = machine == null ? 0 : Math.max(0, machine.getProgress());
-        playerRef.sendMessage(Message.raw( "Progress is: " + progress));
         if (progress != lastProgress || progressMax != lastProgressMax) {
             int clamped = Math.min(progress, progressMax);
             int percent = (int) Math.round(100.0 * clamped / progressMax);
-            update.set("#CrusherProgress.Text", "Progress: " + percent + "%");
+            update.set("#SmelterProgress.Text", "Progress: " + percent + "%");
             lastProgress = progress;
             lastProgressMax = progressMax;
             return true;
@@ -437,7 +419,7 @@ public class AlloySmelterPage extends BaseDnDPage {
         int tier = resolveCurrentTier(world, asset, fallbackTier);
         int yield = resolveOutputMultiplierForTier(tier);
         if (yield != lastYield) {
-            update.set("#CrusherYield.Text", "Yield: " + yield + "x");
+            update.set("#SmelterYield.Text", "Yield: " + yield + "x");
             lastYield = yield;
             return true;
         }
@@ -448,15 +430,15 @@ public class AlloySmelterPage extends BaseDnDPage {
     private boolean updateControls(UICommandBuilder update, MachineComponent machine) {
         boolean enabled = machine == null || machine.isEnabled();
         if (lastEnabled == null || enabled != lastEnabled) {
-            update.set("#CrusherStatus.Text", enabled ? "Status: ON" : "Status: OFF");
-            update.set("#CrusherToggleButton.Text", enabled ? DISABLE_LABEL : ENABLE_LABEL);
+            update.set("#MachineStatus.Text", enabled ? "Status: ON" : "Status: OFF");
+            update.set("#MachineToggleButton.Text", enabled ? DISABLE_LABEL : ENABLE_LABEL);
             lastEnabled = enabled;
             return true;
         }
         return false;
     }
 
-    /** Displays bonus drops and tier-dependent chances for the first available input. */
+    /** Displays bonus drops and tier-dependent chances using @ItemInfoRow sub-selectors. */
     private boolean updateBonusPanel(
             UICommandBuilder update,
             World world,
@@ -488,33 +470,34 @@ public class AlloySmelterPage extends BaseDnDPage {
         }
         lastBonusKey = bonusKey;
 
-        update.set("#BonusHeader.Text", "Bonus Drops");
+        update.set("#BonusHeader #HeaderLabel.Text", "Bonus Drops");
         boolean hasDrops = !drops.isEmpty();
         update.set("#BonusEmpty.Visible", !hasDrops);
         update.set("#BonusEmpty.Text", hasDrops ? "" : "Insert alloy input to see bonus drops.");
 
         int count = Math.min(drops.size(), BONUS_ROW_IDS.length);
         for (int i = 0; i < BONUS_ROW_IDS.length; i++) {
+            String rowSelector = BONUS_ROW_IDS[i];
             boolean visible = i < count;
-            update.set(BONUS_ROW_IDS[i] + ".Visible", visible);
+            update.set(rowSelector + ".Visible", visible);
             if (!visible) {
                 continue;
             }
             AlloySmelterConfig.BonusDrop drop = drops.get(i);
             if (drop == null) {
-                update.set(BONUS_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(null));
-                update.set(BONUS_NAME_IDS[i] + ".Text", "");
-                update.set(BONUS_CHANCE_IDS[i] + ".Text", "");
+                update.set(rowSelector + " #Slot.ItemId", UiItemIds.safeItemId(null));
+                update.set(rowSelector + " #Name.Text", "");
+                update.set(rowSelector + " #Value.Text", "");
                 continue;
             }
             String bonusItemId = drop.getItemId();
             if ("__random_crystal__".equalsIgnoreCase(bonusItemId)) {
                 bonusItemId = "Ingredient_Crystal_Blue";
             }
-            update.set(BONUS_SLOT_IDS[i] + ".ItemId", UiItemIds.safeItemId(bonusItemId));
-            update.set(BONUS_NAME_IDS[i] + ".Text", formatBonusName(bonusItemId));
+            update.set(rowSelector + " #Slot.ItemId", UiItemIds.safeItemId(bonusItemId));
+            update.set(rowSelector + " #Name.Text", formatBonusName(bonusItemId));
             int percent = (int) Math.round(drop.getChance(tier) * 100);
-            update.set(BONUS_CHANCE_IDS[i] + ".Text", percent + "%");
+            update.set(rowSelector + " #Value.Text", percent + "%");
         }
 
         return true;
@@ -548,7 +531,7 @@ public class AlloySmelterPage extends BaseDnDPage {
         return true;
     }
 
-    /** Displays selected output, ingredient requirements and available craft count. */
+    /** Displays selected output, ingredient requirements and available craft count using @ItemInfoRow. */
     private boolean updateRecipeDetails(UICommandBuilder update, ItemContainer inventory) {
         AlloySmelterRecipes.RecipeEntry entry = getSelectedRecipeEntry();
         if (entry == null) {
@@ -576,9 +559,9 @@ public class AlloySmelterPage extends BaseDnDPage {
 
         update.set("#RecipeDetailsEmpty.Visible", false);
         update.set("#RecipeDetails.Visible", true);
-        update.set("#RecipeOutputSlot.ItemId", UiItemIds.safeItemId(entry.outputItemId));
-        update.set("#RecipeOutputName.Text", formatItemName(entry.outputItemId));
-        update.set("#RecipeOutputQty.Text", "x" + outputQty);
+        update.set("#RecipeOutputRow #Slot.ItemId", UiItemIds.safeItemId(entry.outputItemId));
+        update.set("#RecipeOutputRow #Name.Text", formatItemName(entry.outputItemId));
+        update.set("#RecipeOutputRow #Value.Text", "x" + outputQty);
 
         MaterialQuantity[] inputs = entry.inputs == null ? MaterialQuantity.EMPTY_ARRAY : entry.inputs;
         int row = 0;
@@ -586,20 +569,23 @@ public class AlloySmelterPage extends BaseDnDPage {
             if (input == null || input.getItemId() == null || input.getItemId().isEmpty()) {
                 continue;
             }
-            if (row >= 4) {
+            if (row >= RECIPE_REQ_ROW_IDS.length) {
                 break;
             }
+            String rowSelector = RECIPE_REQ_ROW_IDS[row];
             int qty = Math.max(1, input.getQuantity()) * quantity;
-            update.set("#RecipeReqRow" + (row + 1) + ".Visible", true);
-            update.set("#RecipeReqSlot" + (row + 1) + ".ItemId", UiItemIds.safeItemId(input.getItemId()));
-            update.set("#RecipeReqText" + (row + 1) + ".Text",
-                    formatItemName(input.getItemId()) + " x" + qty);
+            update.set(rowSelector + ".Visible", true);
+            update.set(rowSelector + " #Slot.ItemId", UiItemIds.safeItemId(input.getItemId()));
+            update.set(rowSelector + " #Name.Text", formatItemName(input.getItemId()));
+            update.set(rowSelector + " #Value.Text", "x" + qty);
             row++;
         }
-        for (int i = row; i < 4; i++) {
-            update.set("#RecipeReqRow" + (i + 1) + ".Visible", false);
-            update.set("#RecipeReqSlot" + (i + 1) + ".ItemId", "");
-            update.set("#RecipeReqText" + (i + 1) + ".Text", "");
+        for (int i = row; i < RECIPE_REQ_ROW_IDS.length; i++) {
+            String rowSelector = RECIPE_REQ_ROW_IDS[i];
+            update.set(rowSelector + ".Visible", false);
+            update.set(rowSelector + " #Slot.ItemId", "");
+            update.set(rowSelector + " #Name.Text", "");
+            update.set(rowSelector + " #Value.Text", "");
         }
 
         update.set("#RecipeQtyLabel.Text", "x" + quantity);
@@ -609,13 +595,14 @@ public class AlloySmelterPage extends BaseDnDPage {
 
     /** Clears recipe icons and labels when no recipe is selected. */
     private void clearRecipeDetails(UICommandBuilder update) {
-        update.set("#RecipeOutputSlot.ItemId", "");
-        update.set("#RecipeOutputName.Text", "");
-        update.set("#RecipeOutputQty.Text", "");
-        for (int i = 1; i <= 4; i++) {
-            update.set("#RecipeReqRow" + i + ".Visible", false);
-            update.set("#RecipeReqSlot" + i + ".ItemId", "");
-            update.set("#RecipeReqText" + i + ".Text", "");
+        update.set("#RecipeOutputRow #Slot.ItemId", "");
+        update.set("#RecipeOutputRow #Name.Text", "");
+        update.set("#RecipeOutputRow #Value.Text", "");
+        for (String rowSelector : RECIPE_REQ_ROW_IDS) {
+            update.set(rowSelector + ".Visible", false);
+            update.set(rowSelector + " #Slot.ItemId", "");
+            update.set(rowSelector + " #Name.Text", "");
+            update.set(rowSelector + " #Value.Text", "");
         }
         update.set("#RecipeQtyLabel.Text", "x1");
         update.set("#RecipeCostText.Text", "");
@@ -1167,7 +1154,7 @@ public class AlloySmelterPage extends BaseDnDPage {
         bindUpgradeButton(uiEventBuilder);
         uiEventBuilder.addEventBinding(
                 CustomUIEventBindingType.Activating,
-                "#CrusherToggleButton",
+                "#MachineToggleButton",
                 EventData.of("Action", ACTION_TOGGLE_ENABLED));
         uiEventBuilder.addEventBinding(
                 CustomUIEventBindingType.Activating,

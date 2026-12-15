@@ -1,19 +1,104 @@
 $C = "Common.ui";
-// HyProTech master tokens for standard HyUI layouts.
+
+// HyProTech master tokens and reusable primitives for standard HyUI layouts.
 @ReqSlotSize = 32;
+@StorageSlotSize = 32;
+
 // Sizes and colors shared by the standard item, inventory, and panel layouts.
 @ItemSlotSize = 48;
 @ItemSlotInner = 44;
 @SlotBorderColor = #000000(0);
 @SlotInnerColor = #0b1623(0.6);
+
 @InvSlotSize = 36;
 @InvSlotGap = 4;
 @InvSlotBorder = #2a3d54(0.9);
 @InvSlotInner = #0b1623(0.45);
 @InvGridHeight = 196;
+
 @PanelBorderColor = #2a3d54(0.85);
 @PanelFillColor = #0b1623(0.35);
 @PanelDividerColor = #2b3542(0.75);
+
 @LeftColumnWidth = 640;
 @RightColumnWidth = 320;
 @PanelGap = 10;
+
+// Shared typography colors.
+@TextColorTitle = #d6cfb2;
+@TextColorPrimary = #c7b59a;
+@TextColorSecondary = #96a9be;
+@TextColorHighlight = #ffffff;
+
+// Reusable horizontal divider line.
+@PanelDivider = Group {
+  Anchor: (Height: 1);
+  Background: @PanelDividerColor;
+};
+
+// Reusable section header with bottom divider.
+@SectionHeader = Group {
+  @TitleText = "";
+  LayoutMode: Top;
+  Anchor: (Left: 0, Right: 0);
+
+  Label #HeaderLabel {
+    Style: (
+      FontSize: 14,
+      RenderBold: true,
+      TextColor: @TextColorPrimary
+    );
+    Text: @TitleText;
+  }
+
+  Group { Anchor: (Height: 4); }
+  @PanelDivider {}
+  Group { Anchor: (Height: 8); }
+};
+
+// Standard bordered card container; insert content inside #Body.
+@SectionCard = Group {
+  Anchor: (Left: 0, Right: 0);
+  Background: @PanelBorderColor;
+  Padding: (Full: 1);
+
+  Group #Body {
+    Anchor: (Full: 0);
+    Background: @PanelFillColor;
+    LayoutMode: Top;
+    Padding: (Top: 8, Left: 12, Right: 12, Bottom: 8);
+  }
+};
+
+// Reusable item row with icon slot, item name, and right-aligned value/quantity.
+@ItemInfoRow = Group {
+  LayoutMode: Left;
+  Anchor: (Left: 0, Right: 0, Height: 34);
+
+  ItemSlot #Slot {
+    Anchor: (Width: @ReqSlotSize, Height: @ReqSlotSize);
+    ShowQualityBackground: false;
+    HitTestVisible: false;
+  }
+
+  Group { Anchor: (Width: 8); }
+
+  Label #Name {
+    FlexWeight: 1;
+    Style: (
+      FontSize: 13,
+      TextColor: @TextColorPrimary
+    );
+    Text: "";
+  }
+
+  Label #Value {
+    Anchor: (Width: 70);
+    Style: (
+      FontSize: 13,
+      TextColor: @TextColorSecondary,
+      HorizontalAlignment: End
+    );
+    Text: "";
+  }
+};
