@@ -63,13 +63,6 @@ public final class BatteryUpgradeConfig {
         }
     }
 
-    // One array contains the cost for a tier; the table contains one array per tier.
-    private static final ArrayCodec<Requirement> REQUIREMENT_ARRAY_CODEC =
-            ArrayCodec.ofBuilderCodec(Requirement.CODEC, Requirement[]::new);
-    private static final ArrayCodec<Requirement[]> REQUIREMENT_TABLE_CODEC =
-            new ArrayCodec<>(REQUIREMENT_ARRAY_CODEC, Requirement[][]::new);
-
-    private static final Requirement[] NO_REQUIREMENTS = new Requirement[0];
     // Array indices correspond to tiers 0 through 5 throughout this class.
     private static final String[] DEFAULT_TIER_NAMES = {
             "Basic",
@@ -95,38 +88,11 @@ public final class BatteryUpgradeConfig {
             1_280_000,
             5_000_000
     };
-    // Each row is the cost to upgrade from that row's tier; the last tier has no successor.
-    private static final Requirement[][] DEFAULT_UPGRADE_REQUIREMENTS = {
-            new Requirement[] {
-                    req("Ingredient_Bar_Copper", 1),
-                    req("Ingredient_Leather_Medium", 1)
-            },
-            new Requirement[] {
-                    req("Ingredient_Bar_Iron", 1),
-                    req("Ingredient_Fire_Essence", 1)
-            },
-            new Requirement[] {
-                    req("Ingredient_Bar_Silver", 1),
-                    req("Ingredient_Bar_Cobalt", 1)
-            },
-            new Requirement[] {
-                    req("Ingredient_Bar_Gold", 1),
-                    req("Ingredient_Bar_Thorium", 1),
-                    req("Ingredient_Fire_Essence", 1)
-            },
-            new Requirement[] {
-                    req("Ingredient_Bar_Adamantite", 1),
-                    req("Ingredient_Bar_Cobalt", 1),
-                    req("Ingredient_Leather_Medium", 1)
-            },
-            new Requirement[0]
-    };
-
+ 
     // Keep active values separate from defaults so loading configuration cannot alter the defaults.
     private static String[] tierNames = DEFAULT_TIER_NAMES.clone();
     private static int[] capacity = DEFAULT_CAPACITY.clone();
     private static int[] maxTransfer = DEFAULT_MAX_TRANSFER.clone();
-    private static Requirement[][] upgradeRequirements = copyRequirements(DEFAULT_UPGRADE_REQUIREMENTS);
 
     /** Serializable configuration; missing fields retain their initialized defaults. */
     public static final class ConfigData {
@@ -157,21 +123,12 @@ public final class BatteryUpgradeConfig {
                             },
                             config -> config.maxTransfer)
                     .add()
-                    .append(new KeyedCodec<>("UpgradeRequirements", REQUIREMENT_TABLE_CODEC),
-                            (config, value) -> {
-                                if (value != null) {
-                                    config.upgradeRequirements = value;
-                                }
-                            },
-                            config -> config.upgradeRequirements)
-                    .add()
                     .build();
 
         // Give each decoded configuration its own copies of the default arrays and costs.
         private String[] tierNames = DEFAULT_TIER_NAMES.clone();
         private int[] capacity = DEFAULT_CAPACITY.clone();
         private int[] maxTransfer = DEFAULT_MAX_TRANSFER.clone();
-        private Requirement[][] upgradeRequirements = copyRequirements(DEFAULT_UPGRADE_REQUIREMENTS);
 
         public ConfigData() {
         }
@@ -193,7 +150,6 @@ public final class BatteryUpgradeConfig {
         tierNames = ConfigArrays.mergeStringArray(data.tierNames, DEFAULT_TIER_NAMES, TIER_COUNT);
         capacity = ConfigArrays.mergeIntArray(data.capacity, DEFAULT_CAPACITY, TIER_COUNT, 0);
         maxTransfer = ConfigArrays.mergeIntArray(data.maxTransfer, DEFAULT_MAX_TRANSFER, TIER_COUNT, 0);
-        upgradeRequirements = mergeRequirements(data.upgradeRequirements, DEFAULT_UPGRADE_REQUIREMENTS);
     }
 
     /** Restricts an arbitrary tier to the valid range before indexing an array. */
@@ -227,48 +183,10 @@ public final class BatteryUpgradeConfig {
         return maxTransfer[clampTier(tier)];
     }
 
-    /** Returns the cost of upgrading from this tier, or an empty array at the maximum tier. */
-    public static Requirement[] getUpgradeRequirements(int currentTier) {
-        int safeTier = clampTier(currentTier);
-        if (safeTier >= MAX_TIER) {
-            return NO_REQUIREMENTS;
-        }
-        Requirement[] requirements = upgradeRequirements[safeTier];
-        if (requirements == null) {
-            return NO_REQUIREMENTS;
-        }
-        return requirements;
-    }
-
-    /** Starts with sanitized defaults, then replaces rows supplied by the configuration. */
-    private static Requirement[][] mergeRequirements(Requirement[][] value, Requirement[][] defaults) {
-        Requirement[][] result = new Requirement[TIER_COUNT][];
-        for (int i = 0; i < TIER_COUNT; i++) {
-            Requirement[] fallback = defaults != null && i < defaults.length ? defaults[i] : NO_REQUIREMENTS;
-            result[i] = sanitizeRequirements(fallback);
-        }
-        // Ignore extra rows; a null or empty supplied row sanitizes to an empty cost.
-        if (value != null) {
-            int limit = Math.min(value.length, TIER_COUNT);
-            for (int i = 0; i < limit; i++) {
-                Requirement[] cleaned = sanitizeRequirements(value[i]);
-                if (cleaned != null) {
-                    result[i] = cleaned;
-                }
-            }
-        }
-        return result;
-    }
-
-    /** Copies and sanitizes both the table and its individual requirement objects. */
-    private static Requirement[][] copyRequirements(Requirement[][] source) {
-        return mergeRequirements(source, source);
-    }
-
     /** Drops missing entries, blank IDs, and non-positive quantities from a cost row. */
     private static Requirement[] sanitizeRequirements(Requirement[] requirements) {
         if (requirements == null || requirements.length == 0) {
-            return NO_REQUIREMENTS;
+            return null;
         }
         // Create new requirement objects rather than sharing mutable decoded entries.
         List<Requirement> cleaned = new ArrayList<>(requirements.length);
@@ -284,7 +202,7 @@ public final class BatteryUpgradeConfig {
             cleaned.add(new Requirement(itemId, quantity));
         }
         if (cleaned.isEmpty()) {
-            return NO_REQUIREMENTS;
+            return null;
         }
         return cleaned.toArray(new Requirement[0]);
     }
