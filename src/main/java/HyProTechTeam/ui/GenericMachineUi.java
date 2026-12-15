@@ -629,34 +629,7 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         if (world == null || HyProTechComponents.AREA_MACHINE == null) {
             return null;
         }
-        AreaMachineComponent area = resolveBlockComponent(world, HyProTechComponents.AREA_MACHINE);
-        if (area != null) {
-            return area;
-        }
-        Vector3i pos = resolveBlockPosition(world);
-        if (pos == null || HyProTechComponents.MACHINE == null) {
-            return null;
-        }
-        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
-        if (BlockAccessor.loaded(world, chunkIndex) == null) {
-            return null;
-        }
-        MachineComponent legacy =
-                BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.MACHINE);
-        if (legacy == null) {
-            return null;
-        }
-        AreaMachineComponent migrated = new AreaMachineComponent();
-        migrated.setMachineId(legacy.getMachineId());
-        migrated.setTier(legacy.getTier());
-        migrated.setProgress(legacy.getProgress());
-        migrated.setProgressMax(legacy.getProgressMax());
-        migrated.setEnabled(legacy.isEnabled());
-        migrated.setWorking(legacy.isWorking());
-        migrated.setLastAnimTier(legacy.getLastAnimTier());
-        BlockComponentCompat.put(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.AREA_MACHINE, migrated);
-        BlockComponentCompat.remove(world, pos.getX(), pos.getY(), pos.getZ(), HyProTechComponents.MACHINE);
-        return migrated;
+        return resolveBlockComponent(world, HyProTechComponents.AREA_MACHINE);
     }
 
     protected void storeAreaMachine(World world, AreaMachineComponent areaMachine) {
@@ -756,4 +729,6 @@ public abstract class GenericMachineUi<T> extends InteractiveCustomUIPage<T> {
         }
         update.set(selector + ".Text", text == null ? "" : text);
     }
+
+    public Vector3i getBlockPosition() { return blockPosition; }
 }

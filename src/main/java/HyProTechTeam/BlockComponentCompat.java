@@ -15,6 +15,9 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 
+import com.hypixel.hytale.logger.HytaleLogger;
+import java.util.logging.Level;
+
 /**
  * 0.8.x compatibility wrapper for per-block components.
  *
@@ -23,9 +26,12 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
  * directly through {@link ChunkStore#getChunkSectionReference(int, int, int)}.</p>
  */
 public final class BlockComponentCompat {
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
     private static final int MIN_SECTION_Y = ChunkUtil.MIN_Y >> ChunkUtil.BITS;
     private static final int MAX_SECTION_Y = (ChunkUtil.HEIGHT - 1) >> ChunkUtil.BITS;
+    private static final int SECTION_BLOCK_COUNT = ChunkUtil.SIZE * ChunkUtil.SIZE * ChunkUtil.SIZE;
+
 
     private BlockComponentCompat() {
     }
@@ -60,6 +66,13 @@ public final class BlockComponentCompat {
             return null;
         }
         Holder<ChunkStore> holder = holder(chunkStore, x, y, z);
+        if ( holder == null ) {
+            return null;
+        }
+/*         T comp = holder.getComponent(type);
+        if (comp == null) {
+            LOGGER.at(Level.WARNING).log("Missing comp type=%s archetype=%s", type, holder.getArchetype());
+        } */
         return holder == null ? null : holder.getComponent(type);
     }
 
@@ -289,27 +302,11 @@ public final class BlockComponentCompat {
                 }
             }
 
-            Short2ObjectMap<Ref<ChunkStore>> references = section.takeBlockReferences();
-            if (references == null) {
-                continue;
-            }
-            try {
-                for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
-                    Ref<ChunkStore> blockRef = entry.getValue();
-                    if (blockRef != null && blockRef.isValid()) {
-                        section.loadBlockReference(entry.getShortKey(), blockRef);
-                    }
-                }
-                for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
-                    visitor.visit(absoluteIndex(baseSectionY, entry.getShortKey()), null, entry.getValue());
-                }
-            } finally {
-                for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
-                    Ref<ChunkStore> blockRef = entry.getValue();
-                    if (blockRef != null && blockRef.isValid()
-                            && section.getBlockReference(entry.getShortKey()) == null) {
-                        section.loadBlockReference(entry.getShortKey(), blockRef);
-                    }
+            for (int rawIndex = 0; rawIndex < SECTION_BLOCK_COUNT; rawIndex++) {
+                short sectionBlockIndex = (short) rawIndex;
+                Ref<ChunkStore> blockRef = section.getBlockReference(sectionBlockIndex);
+                if (blockRef != null && blockRef.isValid()) {
+                    visitor.visit(absoluteIndex(baseSectionY, sectionBlockIndex), null, blockRef);
                 }
             }
         }
@@ -327,7 +324,7 @@ public final class BlockComponentCompat {
      * Removes block references whose entity has become invalid (the block entity was unloaded or
      * removed while the section kept the reference), returning the number of cleaned entries.
      */
-    public static int removeInvalidReferences(World world, long chunkIndex) {
+   public static int removeInvalidReferences(World world, long chunkIndex) {
         if (world == null) {
             return 0;
         }
@@ -353,33 +350,18 @@ public final class BlockComponentCompat {
             if (section == null) {
                 continue;
             }
-            Short2ObjectMap<Ref<ChunkStore>> references = section.takeBlockReferences();
-            if (references == null) {
-                continue;
-            }
             boolean changed = false;
-            try {
-                for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
-                    Ref<ChunkStore> blockRef = entry.getValue();
-                    if (blockRef != null && blockRef.isValid()) {
-                        section.loadBlockReference(entry.getShortKey(), blockRef);
-                    } else {
-                        section.tombstoneBlock(entry.getShortKey());
-                        removed++;
-                        changed = true;
-                    }
+            for (int rawIndex = 0; rawIndex < SECTION_BLOCK_COUNT; rawIndex++) {
+                short sectionBlockIndex = (short) rawIndex;
+                Ref<ChunkStore> blockRef = section.getBlockReference(sectionBlockIndex);
+                if (blockRef != null && !blockRef.isValid()) {
+                    section.removeBlockReference(sectionBlockIndex, blockRef);
+                    removed++;
+                    changed = true;
                 }
-            } finally {
-                for (Short2ObjectMap.Entry<Ref<ChunkStore>> entry : references.short2ObjectEntrySet()) {
-                    Ref<ChunkStore> blockRef = entry.getValue();
-                    if (blockRef != null && blockRef.isValid()
-                            && section.getBlockReference(entry.getShortKey()) == null) {
-                        section.loadBlockReference(entry.getShortKey(), blockRef);
-                    }
-                }
-                if (changed) {
-                    section.markNeedsSaving();
-                }
+            }
+            if (changed) {
+                section.markNeedsSaving();
             }
         }
         return removed;

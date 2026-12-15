@@ -245,12 +245,12 @@ public final class MachineItemAccess {
         if (container != null && container.getCapacity() == ORE_CRUSHER_STORAGE_CAPACITY) {
             return;
         }
-
-        SimpleItemContainer replacement = new SimpleItemContainer(ORE_CRUSHER_STORAGE_CAPACITY);
+        // TODO fix that or delete
+/*         SimpleItemContainer replacement = new SimpleItemContainer(ORE_CRUSHER_STORAGE_CAPACITY);
         if (container != null) {
             copyContainerItems(world, x, y, z, container, replacement, ORE_CRUSHER_STORAGE_CAPACITY);
         }
-        state.setItemContainer(replacement);
+        state.setItemContainer(replacement); */
     }
 
     /** Replaces an incorrectly sized smelter inventory and copies slots that fit. */

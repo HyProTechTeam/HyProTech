@@ -49,7 +49,7 @@ public class OreCrusherPage extends BaseDnDPage {
 
     private static final String PAGE_LAYOUT = "HyProTech_OreCrusher_HyUI_v2.ui";
     private static final long UPDATE_INTERVAL_MS = 250L;
-    private static final int DEFAULT_PROCESSING_TICKS = 250;
+    private static final int DEFAULT_PROCESSING_TICKS = 200;
 
     private static final String ENABLE_LABEL = "TURN ON";
     private static final String DISABLE_LABEL = "TURN OFF";
@@ -206,7 +206,8 @@ public class OreCrusherPage extends BaseDnDPage {
 
         MachineComponent machine = resolveMachine(world);
         if (machine == null) {
-            machine = new MachineComponent();
+            //machine = new MachineComponent();
+            return;
         }
         EnergyNodeComponent node = resolveEnergyNode(world);
 

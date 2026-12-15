@@ -67,7 +67,7 @@ public final class OreCrusherMachine extends MasterMachine {
         if (baseType != null && baseType.getBlockEntity() != null && HyProTechComponents.MACHINE != null) {
             MachineComponent proto = baseType.getBlockEntity().getComponent(HyProTechComponents.MACHINE);
             if (proto != null && proto.getProgressMax() > 0) {
-                progressMax = proto.getProgressMax();
+                return (MachineComponent) proto.cloneSerializable();
             }
         }
         component.setProgressMax(progressMax);

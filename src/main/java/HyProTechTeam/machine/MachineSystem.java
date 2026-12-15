@@ -21,8 +21,13 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
+import com.hypixel.hytale.logger.HytaleLogger;
+import java.util.logging.Level;
+
 /** Ticks machine blocks in loaded chunks and persists component changes. */
 public class MachineSystem extends EntityTickingSystem<ChunkStore> {
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
+
     private final ComponentType<ChunkStore, MachineComponent> machineType;
     private final ComponentType<ChunkStore, AreaMachineComponent> areaMachineType;
     private final ComponentType<ChunkStore, EnergyNodeComponent> energyType;

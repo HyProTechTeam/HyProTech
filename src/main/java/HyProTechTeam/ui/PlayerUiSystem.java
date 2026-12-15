@@ -50,8 +50,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.hypixel.hytale.logger.HytaleLogger;
+import java.util.logging.Level;
+
+
 /** Refreshes player-facing block information, machine pages and the optional furnace HUD. */
 public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
+
     private static final double LOOK_DISTANCE = 6.0;
     private static final long SOLAR_UPDATE_INTERVAL_MS = 1000L;
     private static final long FURNACE_UPDATE_INTERVAL_MS = 100L;
@@ -406,18 +412,32 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
         if (world == null || chunkStore == null || page == null || energyType == null) {
             return null;
         }
-        Vector3i pos = page.resolveBlockPosition(world);
-        if (pos != null) {
-            EnergyNodeComponent node = getEnergyNodeAt(world, pos.getX(), pos.getY(), pos.getZ());
-            if (node != null) {
-                return node;
+        Ref<ChunkStore> ref = page.getBlockRef();
+        if (ref != null && ref.isValid()) {
+            try {
+                EnergyNodeComponent direct = chunkStore.getComponent(ref, energyType);
+                if (direct != null) {
+                    return direct;
+                }
+            } catch (IllegalStateException ignored) {
+                // Fall back to world position lookup when ref becomes stale.
             }
         }
-        Ref<ChunkStore> ref = page.resolveBlockRef(world);
-        if (ref == null || !ref.isValid()) {
+        Vector3i pos = page.getBlockPosition();
+        if (pos == null && ref != null) {
+            pos = BlockComponentCompat.findBlockPosition(world, ref);
+            if (pos != null) {
+                page.setBlockPosition(pos);
+            }
+        }
+        if (pos == null) {
             return null;
         }
-        return chunkStore.getComponent(ref, energyType);
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+        if (BlockAccessor.loaded(world, chunkIndex) == null) {
+            return null;
+        }
+        return BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), energyType);
     }
 
     private MachineComponent resolveMachineForPage(
@@ -425,20 +445,42 @@ public class PlayerUiSystem extends EntityTickingSystem<EntityStore> {
             Store<ChunkStore> chunkStore,
             GenericMachineUi<?> page) {
         if (world == null || chunkStore == null || page == null || machineType == null) {
+                    LOGGER.at(Level.WARNING)
+                        .log("Can't resolve machine. Missing data: world=%s chunkStore=%s page=%s machineType=%s ",
+                            world,
+                            chunkStore,
+                            page,
+                            machineType
+                        );
             return null;
         }
-        Vector3i pos = page.resolveBlockPosition(world);
-        if (pos != null) {
-            MachineComponent machine = getMachineAt(world, pos.getX(), pos.getY(), pos.getZ());
-            if (machine != null) {
-                return machine;
+        Ref<ChunkStore> ref = page.getBlockRef();
+        if (ref != null && ref.isValid()) {
+            try {
+                MachineComponent direct = chunkStore.getComponent(ref, machineType);
+                if (direct != null) {
+                    return direct;
+                }
+            } catch (IllegalStateException ignored) {
+                // Fall back to world position lookup when ref becomes stale.
+                    LOGGER.at(Level.WARNING).log("IllegalStateException at resolveMachineForPage");
             }
         }
-        Ref<ChunkStore> ref = page.resolveBlockRef(world);
-        if (ref == null || !ref.isValid()) {
+        Vector3i pos = page.getBlockPosition();
+        if (pos == null && ref != null) {
+            pos = BlockComponentCompat.findBlockPosition(world, ref);
+            if (pos != null) {
+                page.setBlockPosition(pos);
+            }
+        }
+        if (pos == null) {
             return null;
         }
-        return chunkStore.getComponent(ref, machineType);
+        long chunkIndex = ChunkUtil.indexChunkFromBlock(pos.getX(), pos.getZ());
+        if (BlockAccessor.loaded(world, chunkIndex) == null) {
+            return null;
+        }
+        return BlockComponentCompat.get(world, pos.getX(), pos.getY(), pos.getZ(), machineType);
     }
 
     private AreaMachineComponent resolveAreaMachineForPage(
