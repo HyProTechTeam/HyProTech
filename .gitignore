@@ -26,3 +26,5 @@ server/
 # ALLOW .gitignore ITSELF
 !.gitignore
 /checkui
+hytale-downloader-windows-amd64.exe
+.hytale-downloader-credentials.json
